@@ -288,10 +288,16 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
 /* Actual connector brand marks */
 .cnt.brand-logo{padding:9px;background:rgba(127,127,127,.10);color:var(--ink);overflow:hidden}
+.cnapi-status{display:block;margin-top:4px;color:#0a84ff!important;font-size:11px!important;font-weight:600;letter-spacing:.005em}
 .cnt.brand-logo .cn-logo{display:block;width:100%;height:100%;object-fit:contain}
 .cnt.brand-logo .cn-fallback{width:100%;height:100%;place-items:center;font-size:15px;font-weight:750}
 .cnt.brand-logo .cn-fallback:not([hidden]){display:grid}
 </style>
+<meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
+<meta name="krishn-api-base-url" content="">
+<script src="./runtime-config.js"></script>
+<script>document.documentElement.classList.add("auth-pending");</script>
+<style>html.auth-pending .app{visibility:hidden!important}</style>
 </head>
 <body>
 <div class="app">
@@ -392,6 +398,8 @@ function tick(){requestAnimationFrame(tick);if(!c.offsetParent)return;if(c.clien
 // profile dropdown
 const pf=$("#pf"),menu=$("#menu");
 pf.onclick=()=>{menu.hidden=!menu.hidden;pf.setAttribute("aria-expanded",!menu.hidden)};
+const menuSignOut=menu.querySelector(".row.red");
+if(menuSignOut)menuSignOut.onclick=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");askLogout()};
 document.addEventListener("click",e=>{if(!e.target.closest(".pfw")){menu.hidden=true;pf.setAttribute("aria-expanded","false")}});
 
 // theme toggle
@@ -484,10 +492,10 @@ cws.addEventListener("touchend",endDrag);cws.addEventListener("touchcancel",endD
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 $("#cwp").onclick=()=>toast("Preview not available");
 // connectors screen
-const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma"]]],
-["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows.","","github"],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines.","","gitlab"],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor.","","vscode-official"],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking.","","linear"],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base.","","confluence"]]],
-["Database & Backend",[["Prisma","P","#2d3748","Type-safe database ORM, schema management and migrations.","","prisma"],["Neon","N","#00e699","Serverless PostgreSQL database and branching.","#04130d","neon"],["Supabase","S","#3ecf8e","Authentication, PostgreSQL database, storage and backend services.","#04130d","supabase"]]],
-["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs.","","openai-official"],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs.","","googlegemini"],["Replicate","R","#111114","Run and integrate hosted open-source AI models.","","replicate"]]]];
+const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine","godot"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs","threejs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma","figma"]]],
+["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows.","","github","github"],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines.","","gitlab","gitlab"],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor.","","vscode-official","vscode"],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking.","","linear","linear"],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base.","","confluence","confluence"]]],
+["Database & Backend",[["Prisma","P","#2d3748","Type-safe database ORM, schema management and migrations.","","prisma","prisma"],["Neon","N","#00e699","Serverless PostgreSQL database and branching.","#04130d","neon","neon"],["Supabase","S","#3ecf8e","Authentication, PostgreSQL database, storage and backend services.","#04130d","supabase","supabase"]]],
+["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs.","","openai-official","openai"],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs.","","googlegemini","gemini"],["Replicate","R","#111114","Run and integrate hosted open-source AI models.","","replicate","replicate"]]]];
 const cnOn=new Set();try{JSON.parse(localStorage.getItem("cn")||"[]").forEach(n=>cnOn.add(n))}catch(e){}
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){$("#cnc").textContent="15 connectors · "+cnOn.size+" connected"}
@@ -498,7 +506,12 @@ function connectorLogo(x){
   "https://cdn.simpleicons.org/"+slug;
  return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="cn-fallback" hidden>'+x[1]+'</span></span>';
 }
-function rowH(x){const on=cnOn.has(x[0]);return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small></span><button class="cnb'+(on?' on':'')+'" data-n="'+x[0]+'">'+(on?'Connected':'Connect')+'</button></div>'}
+function rowH(x){
+ const on=cnOn.has(x[0]),apiId=x[6]||x[5],state=window.KRISHN_API_CONNECTORS?.[apiId]?.status;
+ const labels={configured:"Server credentials ready","needs-credentials":"Needs server credentials","needs-local-agent":"Local agent required","needs-configuration":"Setup required","frontend-integration":"Frontend SDK","client-action":"Device action"};
+ const apiLine=state?'<small class="cnapi-status">API · '+(labels[state]||state)+'</small>':"";
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small>'+apiLine+'</span><button class="cnb'+(on?' on':'')+'" data-n="'+x[0]+'">'+(on?'Connected':'Connect')+'</button></div>'
+}
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
 const IC_BR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
@@ -685,7 +698,7 @@ applyUser();
 const lgn=E("div","stg pgx lgin");lgn.id="lgin";lgn.hidden=true;app.appendChild(lgn);lgn.style.zIndex=140;
 function showLogin(){lgn.innerHTML="";const c=card(`<span class="av big" style="margin:0 auto 12px">${esc(u.name[0].toUpperCase())}</span><b style="font-size:24px">Welcome back</b><small>Log in to keep building</small>`);c.classList.add("cen");lgn.append(c);["Continue with Google","Continue with GitHub","Continue with Apple"].forEach(t=>{const b=btn(t,"g",()=>login(t.replace("Continue with ","")));b.style.margin="8px 8px 0";lgn.append(b)});lgn.append(fld("Email",u.email,{type:"email",ph:"you@example.com"}),btn("Continue with email","w",()=>login("email")));closePages();shut();closeDlg();lgn.hidden=false}
 function login(how){lgn.hidden=true;aud("Logged in with "+how);note("Welcome back, "+u.name)}
-function logout(){aud("Logged out");showLogin()}
+async function logout(){const clerk=window.KRISHN_AUTH?.clerk;try{if(clerk)await clerk.signOut()}catch(e){console.error("[auth] sign-out failed",e)}window.KRISHN_AUTH=null;window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
 function askLogout(){ask("Log out?","You'll need to log in again to keep building.","Log out",false,logout)}
 
 // --- Profile (tap the user card) ---
@@ -1022,6 +1035,31 @@ addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerC
 
 paintLB();
 
+})();
+</script>
+<script>
+(async function bootKrishnAuth(){
+ const root=document.documentElement,appBase=new URL("./",location.href),cfg=window.KRISHN_STUDIO_CONFIG||{};
+ const key=(cfg.CLERK_PUBLISHABLE_KEY||document.querySelector('meta[name="clerk-publishable-key"]')?.content||"").trim();
+ const apiBase=(cfg.API_BASE_URL||document.querySelector('meta[name="krishn-api-base-url"]')?.content||"").trim().replace(/\/+$/,"");
+ const goLogin=()=>location.replace(new URL("login.html",appBase).href);
+ const getClerk=async()=>{
+  if(window.Clerk){await window.Clerk.load();return window.Clerk}
+  const part=key.split("_")[2];if(!part)throw new Error("The Clerk Publishable Key is not valid.");
+  const domain=atob(part.replace(/-/g,"+").replace(/_/g,"/")).replace(/\$$/,"");
+  await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://"+domain+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";s.async=true;s.crossOrigin="anonymous";s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=()=>reject(new Error("Clerk could not load."));document.head.appendChild(s)});
+  if(!window.Clerk)throw new Error("Clerk SDK did not initialize.");await window.Clerk.load();return window.Clerk;
+ };
+ try{
+  if(!key||key.includes("REPLACE_WITH")){window.KRISHN_AUTH_STATUS="not-configured";root.classList.remove("auth-pending");return}
+  const clerk=await getClerk();if(!clerk.isSignedIn||!clerk.session){goLogin();return}
+  const user=clerk.user||{},full=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||"KRISHN STUDIO user",email=user.primaryEmailAddress?.emailAddress||user.emailAddresses?.[0]?.emailAddress||"",name=user.firstName||user.username||full.split(" ")[0]||"User";
+  window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};
+  if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
+  window.KRISHN_API={baseUrl:apiBase,async sessionToken(){return clerk.session?.getToken?.()},async request(path,options){if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session?.getToken?.();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,headers})}};
+  if(apiBase){const token=await clerk.session.getToken(),meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null}else console.warn("[api] /v1/me returned",meRes.status);const catalogRes=await fetch(apiBase+"/v1/connectors",{headers:{Accept:"application/json"}});if(catalogRes.ok){const catalog=await catalogRes.json(),map={};(catalog.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;if(typeof paintCN==="function")paintCN()}}
+  window.KRISHN_AUTH_STATUS=window.KRISHN_AUTH.apiUser?"verified":"signed-in";root.classList.remove("auth-pending");if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!window.KRISHN_AUTH.apiUser)toast("Signed in · API session verification needs host setup.");
+ }catch(e){console.error("[auth] startup failed",e);root.classList.remove("auth-pending");window.KRISHN_AUTH_STATUS="error";if(typeof toast==="function")toast(e.message||"Authentication could not initialize")}
 })();
 </script>
 </body>

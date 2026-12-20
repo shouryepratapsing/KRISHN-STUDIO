@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in · Krishn Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
+<style>
+:root{--bg:#f4f4f5;--ink:#16161a;--ink3:#6b6b78;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.95);--line:rgba(0,0,0,.08);--shadow:0 10px 30px -12px rgba(30,20,60,.35);--card:rgba(255,255,255,.7);--beambg:rgba(255,255,255,.8);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#f4f4f6;--ink3:#a1a1ad;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.22);--line:rgba(255,255,255,.1);--shadow:0 10px 30px -12px rgba(0,0,0,.7);--card:rgba(255,255,255,.06);--beamHover:1;--beamBg:#1d1d1d}}
+:root[data-theme="dark"]{--bg:#000;--ink:#f4f4f6;--ink3:#a1a1ad;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.22);--line:rgba(255,255,255,.1);--shadow:0 10px 30px -12px rgba(0,0,0,.7);--card:rgba(255,255,255,.06);--beamBg:#1d1d1d}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg) fixed;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;transition:background-color .35s}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.app{position:relative;max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:0 14px 28px;display:flex;flex-direction:column}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 1px var(--edge),inset 0 -1px 1px rgba(255,255,255,.1),0 0 0 1px var(--line),var(--shadow)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+.pf{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:999px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+.th{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.th:active{transform:scale(.92)}
+.th svg{width:20px;height:20px}.th .mo{display:none}
+:root[data-theme="dark"] .th .su{display:none}:root[data-theme="dark"] .th .mo{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .th .su{display:none}:root:not([data-theme="light"]) .th .mo{display:block}}
+main{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:16vh}
+.gr{margin:0 0 24px;padding:0 4px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.045em}
+.gr span{display:block;color:var(--ink3)}
+.oauth{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:54px;margin-bottom:10px;border-radius:999px;font-size:16px;font-weight:600;background:var(--card);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.oauth:active{transform:scale(.97)}
+.oauth svg{width:22px;height:22px;flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:14px 6px;color:var(--ink3);font-size:13px}
+.or i{flex:1;height:1px;background:var(--line)}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes sp{to{--a:360deg}}
+.beam{position:relative;border-radius:26px;padding:8px;background:var(--beamBg,var(--beamBg));box-shadow:0 0 0 1px var(--line),inset 0 1px 0 var(--edge),0 26px 50px -24px rgba(0,0,0,.5)}
+:root:not([data-theme="dark"]) .beam{background:var(--beamBg)}
+.beam::before,.beam::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 62%,#ff6ec7,#7c5cff,#2ee6c5,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:sp 6s linear infinite}
+.beam::after{filter:blur(8px);opacity:.7}
+.row{display:flex;align-items:center;gap:8px}
+input{flex:1;min-width:0;height:48px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+input::placeholder{color:var(--ink3)}
+.snd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.snd:active{transform:scale(.92)}
+.note{margin:12px 8px 0;color:var(--ink3);font-size:14px}
+.err{margin:10px 8px 0;color:#f87171;font-size:14px;min-height:1px}
+.lnk{margin:10px 8px 0;display:inline-block;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#s2 input{letter-spacing:.35em;font-weight:600;font-size:20px}
+.mv{animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.fine{margin:auto 8px 0;padding-top:28px;color:var(--ink3);font-size:12.5px;line-height:1.5}
+.fine a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;background:#16161a;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+:root[data-theme="dark"] .toast{background:#3a3a3e}
+@media (min-width:700px){.app{max-width:560px}main{padding-top:18vh}.gr{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.beam::before,.beam::after{animation:none}.mv{animation:none}}
+:root{--beamBg:rgba(255,255,255,.85)}
+:root[data-theme="dark"]{--beamBg:#1d1d1d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--beamBg:#1d1d1d}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top">
+  <div class="pf glass"><span class="av">K</span>Krishn Studio</div>
+  <button class="th glass" id="th" aria-label="Switch light and dark mode">
+   <svg class="su" viewBox="0 0 24 24" fill="none" stroke="#e89a12" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></svg>
+   <svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.3 8.3 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6Z"/></svg>
+  </button>
+ </div>
+
+ <main>
+  <h1 class="gr">Log in to start<span>building something.</span></h1>
+
+  <section id="s1">
+   <button class="oauth glass" data-p="oauth_google">
+    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.8V6.5H1.3a12 12 0 0 0 0 11l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.5l4 3.1C6.3 6.9 8.900 4.800 12 4.800Z"/></svg>
+    Continue with Google
+   </button>
+   <button class="oauth glass" data-p="oauth_github">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+    Continue with GitHub
+   </button>
+   <button class="oauth glass" data-p="oauth_huggingface">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#FF9D00" d="M16 2.5c-7.46 0-13.5 6.04-13.5 13.5S8.54 29.5 16 29.5 29.5 23.46 29.5 16 23.46 2.5 16 2.5Z"/><path fill="#fff" d="M10.2 13.2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2Zm11.6 0c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2Zm-11.1 6.1c1.4 1.5 3.2 2.3 5.3 2.3s3.9-.8 5.3-2.3l1.6 1.4c-1.8 2-4.1 3-6.9 3s-5.1-1-6.9-3l1.6-1.4Z"/></svg>
+    Continue with Hugging Face
+   </button>
+   <div class="or"><i></i>or use email<i></i></div>
+   <form class="beam" id="ef" novalidate>
+    <div class="row">
+     <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="Enter your email" aria-label="Email address">
+     <button class="snd" type="submit" aria-label="Continue with email"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+    </div>
+   </form>
+   <div class="err" id="e1" role="alert"></div>
+  </section>
+
+  <section id="s2" hidden>
+   <form class="beam mv" id="cf" novalidate>
+    <div class="row">
+     <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit code">
+     <button class="snd" type="submit" aria-label="Verify code"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button>
+    </div>
+   </form>
+   <div class="err" id="e2" role="alert"></div>
+   <p class="note" id="sent"></p>
+   <button class="lnk" id="back">Use a different email</button>
+  </section>
+
+  <p class="fine">By continuing you agree to Krishn Studio’s <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p>
+ </main>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="./runtime-config.js"></script>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const root = document.documentElement;
+const publishableKey = (window.KRISHN_STUDIO_CONFIG?.CLERK_PUBLISHABLE_KEY || $('meta[name="clerk-publishable-key"]')?.content || '').trim();
+const appBase = new URL('./', window.location.href);
+const callbackUrl = new URL('sso-callback.html', appBase).href;
+const homeUrl = appBase.href;
+let clerk;
+let email = '';
+let emailFlow = 'signin';
+let toastTimer;
+
+function toast(message) {
+  const node = $('#toast');
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 2600);
+}
+
+function showError(id, message) {
+  $(id).textContent = message || 'Something went wrong. Please try again.';
+}
+
+function apiError(error) {
+  return error?.errors?.[0]?.longMessage || error?.errors?.[0]?.message || error?.message || 'Authentication failed. Please try again.';
+}
+
+async function loadClerk() {
+  if (clerk) return clerk;
+  if (!publishableKey || publishableKey.includes('REPLACE_WITH')) {
+    throw new Error('Add your Clerk Publishable Key in the clerk-publishable-key meta tag.');
+  }
+  const encodedDomain = publishableKey.split('_')[2];
+  if (!encodedDomain) throw new Error('The Clerk Publishable Key is not valid.');
+  const domain = atob(encodedDomain.replace(/-/g, '+').replace(/_/g, '/')).replace(/\$$/, '');
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.clerkPublishableKey = publishableKey;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Clerk could not load. Check your network and publishable key.'));
+    document.head.appendChild(script);
+  });
+  if (!window.Clerk) throw new Error('Clerk SDK did not initialize.');
+  clerk = window.Clerk;
+  await clerk.load();
+  if (clerk.isSignedIn) {
+    toast('Already signed in');
+    window.location.replace(homeUrl);
+  }
+  return clerk;
+}
+
+function finishUrl() {
+  window.location.replace(homeUrl);
+}
+
+async function finishSignIn() {
+  const { error } = await clerk.client.signIn.finalize({
+    navigate: ({ session, decorateUrl }) => {
+      if (session?.currentTask) {
+        toast('Complete the required account step to continue.');
+        return;
+      }
+      const destination = decorateUrl(homeUrl);
+      window.location.href = destination;
+    },
+  });
+  if (error) throw error;
+}
+
+async function finishSignUp() {
+  const { error } = await clerk.client.signUp.finalize({
+    navigate: ({ session, decorateUrl }) => {
+      if (session?.currentTask) {
+        toast('Complete the required account step to continue.');
+        return;
+      }
+      const destination = decorateUrl(homeUrl);
+      window.location.href = destination;
+    },
+  });
+  if (error) throw error;
+}
+
+// Theme follows the device until the user explicitly toggles it.
+$('#th').onclick = () => {
+  const dark = root.dataset.theme
+    ? root.dataset.theme === 'dark'
+    : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+
+// Warm Clerk on page load; sign-in controls remain branded with KRISHN STUDIO.
+loadClerk().catch((error) => {
+  showError('#e1', error.message);
+});
+
+document.querySelectorAll('.oauth').forEach((button) => {
+  button.onclick = async () => {
+    const strategy = button.dataset.p;
+    const providerName = strategy === 'oauth_huggingface'
+      ? 'Hugging Face'
+      : strategy === 'oauth_github' ? 'GitHub' : 'Google';
+    try {
+      const instance = await loadClerk();
+      const { error } = await instance.client.signIn.sso({
+        strategy,
+        redirectUrl: homeUrl,
+        redirectCallbackUrl: callbackUrl,
+      });
+      if (error) throw error;
+      toast(`Opening ${providerName}…`);
+    } catch (error) {
+      showError('#e1', `${providerName} sign-in failed: ${apiError(error)}`);
+    }
+  };
+});
+
+$('#ef').onsubmit = async (event) => {
+  event.preventDefault();
+  email = $('#em').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    showError('#e1', 'Enter a valid email address.');
+    return;
+  }
+  $('#e1').textContent = '';
+  try {
+    const instance = await loadClerk();
+    emailFlow = 'signin';
+    const signIn = instance.client.signIn;
+    const { error: createError } = await signIn.create({
+      identifier: email,
+      signUpIfMissing: true,
+    });
+    if (createError) throw createError;
+    const { error: sendError } = await signIn.emailCode.sendCode();
+    if (sendError) throw sendError;
+    $('#s1').hidden = true;
+    $('#s2').hidden = false;
+    $('#sent').textContent = `We sent a 6-digit code to ${email}.`;
+    $('#cd').focus();
+  } catch (error) {
+    showError('#e1', apiError(error));
+  }
+};
+
+$('#cf').onsubmit = async (event) => {
+  event.preventDefault();
+  const code = $('#cd').value.trim();
+  if (!/^\d{6}$/.test(code)) {
+    showError('#e2', 'Enter the 6-digit code from your email.');
+    return;
+  }
+  $('#e2').textContent = '';
+  try {
+    const instance = await loadClerk();
+    if (emailFlow === 'signup') {
+      const { error } = await instance.client.signUp.verifications.verifyEmailCode({ code });
+      if (error) throw error;
+      if (instance.client.signUp.status !== 'complete') {
+        throw new Error('Your account needs additional required details in Clerk settings.');
+      }
+      await finishSignUp();
+      return;
+    }
+
+    const signIn = instance.client.signIn;
+    const { error } = await signIn.emailCode.verifyCode({ code });
+    if (error?.errors?.[0]?.code === 'sign_up_if_missing_transfer') {
+      const { error: transferError } = await instance.client.signUp.create({ transfer: true });
+      if (transferError) throw transferError;
+      const signUp = instance.client.signUp;
+      if (signUp.status === 'complete') {
+        await finishSignUp();
+        return;
+      }
+      if (signUp.unverifiedFields?.includes('email_address')) {
+        emailFlow = 'signup';
+        const { error: sendError } = await signUp.verifications.sendEmailCode();
+        if (sendError) throw sendError;
+        $('#sent').textContent = `Confirm your email address: ${email}. We sent a verification code.`;
+        $('#cd').value = '';
+        return;
+      }
+      throw new Error('Your account needs additional required details in Clerk settings.');
+    }
+    if (error) throw error;
+    if (signIn.status === 'complete') {
+      await finishSignIn();
+      return;
+    }
+    if (signIn.status === 'needs_second_factor') {
+      throw new Error('Additional verification is enabled. Configure an MFA step for this custom page.');
+    }
+    throw new Error(`Sign-in is not complete (status: ${signIn.status}).`);
+  } catch (error) {
+    showError('#e2', apiError(error));
+  }
+};
+
+$('#back').onclick = async () => {
+  $('#s2').hidden = true;
+  $('#s1').hidden = false;
+  $('#cd').value = '';
+  $('#e2').textContent = '';
+  emailFlow = 'signin';
+  try { await clerk?.client.signIn.reset(); } catch (_) {}
+  $('#em').focus();
+};
+</script>
+</body>
+</html>

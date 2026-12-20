@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing in · Krishn Studio</title>
+<meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09090b;color:#f4f4f5;font:15px system-ui,sans-serif}.card{padding:28px 32px;border:1px solid #ffffff22;border-radius:22px;background:#ffffff0b;backdrop-filter:blur(20px);text-align:center}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#a78bfa;margin:0 3px;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}</style>
+</head>
+<body><div class="card"><strong>Krishn Studio</strong><p>Completing secure sign-in…</p><span class="dot"></span><span class="dot"></span><span class="dot"></span><p id="error"></p></div>
+<script src="./runtime-config.js"></script>
+<script>
+(async()=>{
+ const key=(window.KRISHN_STUDIO_CONFIG?.CLERK_PUBLISHABLE_KEY||document.querySelector('meta[name="clerk-publishable-key"]').content||'').trim();
+ const error=document.getElementById('error');
+ try{
+  if(!key||key.includes('REPLACE_WITH')) throw new Error('Add the Clerk Publishable Key first.');
+  const part=key.split('_')[2];
+  if(!part) throw new Error('The Clerk Publishable Key is invalid.');
+  const domain=atob(part.replace(/-/g,'+').replace(/_/g,'/')).replace(/\$$/,'');
+  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`;s.async=true;s.crossOrigin='anonymous';s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load Clerk.'));document.head.appendChild(s);});
+  await window.Clerk.load();
+  const loginUrl=new URL('login.html',new URL('./',location.href)).href;
+  const homeUrl=new URL('./',location.href).href;
+  await window.Clerk.handleRedirectCallback({signInUrl:loginUrl,signUpUrl:loginUrl,continueSignUpUrl:loginUrl,signInFallbackRedirectUrl:homeUrl,signUpFallbackRedirectUrl:homeUrl,signInForceRedirectUrl:homeUrl,signUpForceRedirectUrl:homeUrl});
+ }catch(e){error.textContent=e.message||'Sign-in could not be completed.';}
+})();
+</script></body></html>

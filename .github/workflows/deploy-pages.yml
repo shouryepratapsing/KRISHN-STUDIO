@@ -27,6 +27,15 @@ jobs:
         run: |
           mkdir -p _site
           cp source/index.html _site/index.html
+          cp source/login.html _site/login.html
+          cp source/sso-callback.html _site/sso-callback.html
+          cp source/runtime-config.js _site/runtime-config.js
+          test -s _site/login.html
+          test -s _site/sso-callback.html
+          test -s _site/runtime-config.js
+          grep -q 'oauth_huggingface' _site/login.html
+          grep -q 'handleRedirectCallback' _site/sso-callback.html
+          grep -q 'KRISHN_STUDIO_CONFIG' _site/runtime-config.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
