@@ -315,6 +315,12 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 @keyframes krTextShimmer{to{background-position:-200% center}}
 @keyframes krTextIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.ai-orb,.ai-orb::before,.ai-orb::after,.ai-orb i,.ai-text-loading{animation:none!important}}
+
+.ai-pending-stack{display:flex;flex-direction:column;gap:8px}
+.cu{max-width:min(85%,560px)}
+.cu .bub{max-width:100%;box-sizing:border-box;color:var(--ink);font:inherit;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.ca>p{max-width:min(100%,680px);color:var(--ink);font:inherit;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-pending-stack .ai-text-loading{width:max-content;max-width:100%}
 </style>
 </head>
 <body>
@@ -436,19 +442,29 @@ function aiPending(kind){
  const d=E("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
  let timer=null;
  if(kind==="generate"){
+  const thinking=E("div","ai-text-loading","Thinking...");
   const orb=E("div","ai-orb");orb.innerHTML='<i></i><i></i><i></i><span></span>';
   const label=E("div","ai-orb-label","Generating");
-  const group=E("div","ai-orb-group");group.append(orb,label);d.append(group);
+  const group=E("div","ai-orb-group");group.append(orb,label);
+  const stack=E("div","ai-pending-stack");stack.append(thinking,group);d.append(stack);
  }else{
   const word=E("div","ai-text-loading","Thinking...");
-  const texts=["Thinking...","Processing...","Analyzing...","Computing...","Almost..."];let index=0;
+  const texts=["Thinking...","Processing...","Analyzing...","Preparing a response..."];let index=0;
   timer=setInterval(()=>{index=(index+1)%texts.length;word.textContent=texts[index];word.classList.remove("ai-text-change");void word.offsetWidth;word.classList.add("ai-text-change")},1500);
   d.append(word);
  }
  cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
  return ()=>{if(timer)clearInterval(timer);d.remove()};
 }
-function selectedBuildModel(){return window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()]||null}
+function selectedBuildModel(surface="home"){
+ const selector=surface==="chat"?"#mdl2":"#mdl";
+ return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||null;
+}
+function selectedBuildMode(surface="home"){
+ const selector=surface==="chat"?"#tpl2":"#tpl";
+ const mode=$(selector)?.textContent.trim();
+ return ["Website","App","Animation","Game"].includes(mode)?mode:"Website";
+}
 function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make me|make a|make an|website|online store|online shop|3d model|ad creative|advertisement|animation|game)\b|banao|bana do|bnao|taiyar karo/i.test(value)}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
@@ -510,11 +526,12 @@ $("#sg").replaceChildren();$("#sg").hidden=true;
 function openCW(t){cm.innerHTML="";$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
 function sendC(t){
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
- const model=selectedBuildModel();
+ const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
- if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode:$("#tpl").textContent.trim(),dimension:dim});return}
+ if(!model){add("a","Select a Gemini model before sending.");return}
+ if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
- if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode:$("#tpl").textContent.trim(),dimension:dim});return}
+ if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
 $("#cs").onclick=()=>sendC();
