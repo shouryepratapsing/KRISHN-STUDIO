@@ -285,6 +285,12 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 @media(prefers-reduced-motion:reduce){
  .dlg.premium-dialog,.dlg.premium-dialog *{animation:none!important;transition:none!important}
 }
+
+/* Actual connector brand marks */
+.cnt.brand-logo{padding:9px;background:rgba(127,127,127,.10);color:var(--ink);overflow:hidden}
+.cnt.brand-logo .cn-logo{display:block;width:100%;height:100%;object-fit:contain}
+.cnt.brand-logo .cn-fallback{width:100%;height:100%;place-items:center;font-size:15px;font-weight:750}
+.cnt.brand-logo .cn-fallback:not([hidden]){display:grid}
 </style>
 </head>
 <body>
@@ -478,14 +484,21 @@ cws.addEventListener("touchend",endDrag);cws.addEventListener("touchcancel",endD
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 $("#cwp").onclick=()=>toast("Preview not available");
 // connectors screen
-const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production."],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping."],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences."],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles."]]],
-["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows."],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines."],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor."],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking."],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base."]]],
-["Database & Backend",[["Prisma","P","#2d3748","Type-safe database ORM, schema management and migrations."],["Neon","N","#00e699","Serverless PostgreSQL database and branching.","#04130d"],["Supabase","S","#3ecf8e","Authentication, PostgreSQL database, storage and backend services.","#04130d"]]],
-["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs."],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs."],["Replicate","R","#111114","Run and integrate hosted open-source AI models."]]]];
+const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma"]]],
+["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows.","","github"],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines.","","gitlab"],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor.","","vscode-official"],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking.","","linear"],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base.","","confluence"]]],
+["Database & Backend",[["Prisma","P","#2d3748","Type-safe database ORM, schema management and migrations.","","prisma"],["Neon","N","#00e699","Serverless PostgreSQL database and branching.","#04130d","neon"],["Supabase","S","#3ecf8e","Authentication, PostgreSQL database, storage and backend services.","#04130d","supabase"]]],
+["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs.","","openai-official"],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs.","","googlegemini"],["Replicate","R","#111114","Run and integrate hosted open-source AI models.","","replicate"]]]];
 const cnOn=new Set();try{JSON.parse(localStorage.getItem("cn")||"[]").forEach(n=>cnOn.add(n))}catch(e){}
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){$("#cnc").textContent="15 connectors · "+cnOn.size+" connected"}
-function rowH(x){const on=cnOn.has(x[0]);return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'"><span class="cnt" style="background:'+x[2]+(x[4]?';color:'+x[4]:'')+'">'+x[1]+'</span><span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small></span><button class="cnb'+(on?' on':'')+'" data-n="'+x[0]+'">'+(on?'Connected':'Connect')+'</button></div>'}
+function connectorLogo(x){
+ const slug=x[5]||"";
+ const src=slug==="openai-official"?"https://openai.com/favicon.ico":
+  slug==="vscode-official"?"https://code.visualstudio.com/favicon.ico":
+  "https://cdn.simpleicons.org/"+slug;
+ return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="cn-fallback" hidden>'+x[1]+'</span></span>';
+}
+function rowH(x){const on=cnOn.has(x[0]);return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small></span><button class="cnb'+(on?' on':'')+'" data-n="'+x[0]+'">'+(on?'Connected':'Connect')+'</button></div>'}
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
 const IC_BR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
@@ -498,7 +511,9 @@ function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].t
   $("#cnc").textContent=cnOn.size+" connected"}
  else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnOn.has(x[0])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div>'+m.map(rowH).join("")});
   if(!n)h='<div class="cne">'+(q?"No results":"Everything is connected")+'</div>';$("#cnc").textContent=n+" available"}
- $("#cnl").innerHTML=h}
+ $("#cnl").innerHTML=h;
+ $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
+}
 function setView(v){cnView=v;$("#cnq").value="";$("#cnsr").hidden=$("#cnc").hidden=$("#cnb").hidden=v==="home";$("#cnt2").textContent=v==="on"?"Already connected":v==="browse"?"Browse connectors":"Connectors";paintCN();$("#cnl").scrollTop=0}
 function openCN(){lastMv="";setView("home");cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
 function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition=""};
@@ -512,10 +527,10 @@ function updateConnectorState(name,connected){
  toast(connected?name+" added to your connected list":name+" removed from your connected list");
 }
 function showConnectorConfirm(name,connected){
- askPremium((connected?"Connect ":"Disconnect ")+name+"?",
+ ask((connected?"Connect ":"Disconnect ")+name+"?",
   connected
-   ?name+" will be added to this demo's connected list on this device. Provider sign-in and account permissions are not connected yet."
-   :name+" will be removed from this demo's connected list on this device. This does not revoke access in the provider's own account.",
+   ?"KRISHN STUDIO will add "+name+" to this demo's connected list. Provider sign-in and account permissions are not wired up yet."
+   :"KRISHN STUDIO will stop using "+name+" in this demo. This does not revoke permissions in the provider's own account.",
   connected?"Connect":"Disconnect",!connected,()=>updateConnectorState(name,connected));
 }
 
