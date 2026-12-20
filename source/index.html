@@ -895,7 +895,7 @@ const DEMOS={
  dash:n=>doc(n,`body{background:#f6f7fb;color:#151826;padding:18px}h1{font-size:24px;margin-bottom:14px}.s{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{padding:14px;border-radius:16px;background:#fff;box-shadow:0 4px 14px -8px rgba(0,0,0,.3)}.k span{color:#6b7280;font-size:13px}.k b{display:block;font-size:24px}.ch{margin-top:12px;padding:16px;border-radius:16px;background:#fff;display:flex;align-items:flex-end;gap:8px;height:150px}.ch i{flex:1;border-radius:8px 8px 0 0;background:#6366f1}`,`<h1>Dashboard</h1><div class="s"><div class="k"><span>Revenue</span><b>₹84k</b></div><div class="k"><span>Orders</span><b>1,204</b></div><div class="k"><span>Visitors</span><b>9.8k</b></div><div class="k"><span>Conversion</span><b>3.4%</b></div></div><div class="ch"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:95%"></i></div>`),
  portfolio:n=>doc(n,`body{background:#faf9f7;color:#1c1917;padding:22px 18px}h1{font-size:30px}p{color:#78716c;margin:6px 0 20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g i{display:block;border-radius:14px;aspect-ratio:1}.g i:nth-child(1){background:#fda4af;grid-row:span 2;aspect-ratio:auto}.g i:nth-child(2){background:#fcd34d}.g i:nth-child(3){background:#86efac}.g i:nth-child(4){background:#93c5fd}.g i:nth-child(5){background:#c4b5fd}`,`<h1>${n}</h1><p>Selected work, 2026</p><div class="g"><i></i><i></i><i></i><i></i><i></i></div>`),
  site:n=>doc(n,`body{background:#0b0b10;color:#f4f4f6;text-align:center;padding:60px 24px}h1{font-size:36px}p{color:#a1a1ad;margin-top:10px}`,`<h1>${n}</h1><p>Your project starts here.</p>`)};
-const genHTML=p=>(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
+const genHTML=p=>p.generatedHtml||(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
 
 // ---- model ----
 function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:"private",mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
@@ -905,6 +905,44 @@ const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
 let cur=null;
 const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
+window.addEventListener("krishn:build-generated",event=>{
+ const detail=event.detail||{},result=detail.result;
+ if(!result||typeof result.html!=="string"){add("a","Build API returned no HTML. Nothing was saved.");return}
+ const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
+ const project=mkProj(name,0,"Generated with "+result.model,"site");
+ project.generatedHtml=result.html;
+ project.buildMode=detail.mode||"Website";
+ project.dimension=detail.dimension||"2D";
+ project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
+ project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now()}];
+ PR.unshift(project);savePR();paintLB();
+ add("a","Project generated successfully with "+result.model+". It is saved in this browser's project library; opening the preview now.");
+ openProj(project);
+});
+window.addEventListener("krishn:project-edit-request",async event=>{
+ const detail=event.detail||{},project=cur;
+ if(!project){add("a","Open a project before asking for an edit.");return}
+ const existing=genHTML(project);
+ const instruction=String(detail.prompt||"").trim().slice(0,2500);
+ if(!instruction){add("a","Enter an edit instruction first.");return}
+ const prompt=[
+  "Modify the existing KRISHN STUDIO project HTML according to the requested change.",
+  "Return exactly one complete, self-contained HTML document, beginning with <!doctype html> and ending with </html>. No Markdown fences or explanation.",
+  "Preserve existing features and visual structure unless the request explicitly changes them. Keep CSS and JavaScript inline.",
+  "Requested change: "+instruction,
+  "Current project HTML (source of truth):",
+  existing.slice(0,14000)
+ ].join("\\n\\n");
+ add("a","Applying your requested change with Gemini…");
+ try{
+  const result=await window.KRISHN_API.generate({prompt,model:detail.model,mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"});
+  project.generatedHtml=result.html;
+  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
+  project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
+  touch(project);refresh();
+  add("a","Project updated successfully. Preview and Code now show the generated version.");
+ }catch(error){add("a","Edit blocked: "+(error?.message||"Generation failed. The current project was not changed."));}
+});
 
 // ---- the project screen (KRISHN STUDIO's editor: Preview / Files / Code / More) ----
 function openProj(p){cur=p;push(()=>p.name,pProject)}
