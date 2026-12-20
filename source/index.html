@@ -414,8 +414,16 @@ const ta=$("#ta"),msgs=$("#msgs");
 function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),s=document.createElement("div");p.textContent=t;s.className="ts";s.textContent="Today at "+hm();
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.innerHTML='<div class="sm">Planned your build '+CV2+'</div>';d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(s);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
-function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();
- setTimeout(()=>{u.used=Math.round((u.used+.2)*10)/10;paint();add("a","On it — building “"+t.slice(0,40)+"” ("+[$("#tpl").textContent,dim,$("#mdl").textContent].join(" · ")+"). That used 0.2 credits.")},700)}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();
+ const model=window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()];
+ if(!model){add("a","Selected model is not supported by this build API.");return}
+ if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
+ add("a","Generating your "+$("#tpl").textContent+" project with Gemini…");
+ try{
+  const result=await window.KRISHN_API.generate({prompt:t,model,mode:$("#tpl").textContent.trim(),dimension:dim});
+  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:t,mode:$("#tpl").textContent.trim(),dimension:dim}}));
+ }catch(error){add("a","Build blocked: "+(error?.message||"The generation request failed. No credits were added."));}
+}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -438,7 +446,8 @@ function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.p
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Gemini 3.8 Flash","Fast · Google"],["Gemini 3.5","Balanced · Google"],["Claude Sonnet 5.5","Smart · Anthropic"]];
+const MODELS=[["Gemini 3.8 Flash","Fast · Google"],["Gemini 3.5 Flash-Lite","Lower-cost · Google"]];
+window.KRISHN_STUDIO_MODELS=Object.freeze({"Gemini 3.8 Flash":"gemini-3.8-flash","Gemini 3.5 Flash-Lite":"gemini-3.5-flash-lite"});
 const TYPES=[["Website","Pages & sites"],["App","Mobile & web apps"],["Animation","Motion & effects"],["Game","Playable builds"]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
 dd(GT,"#tpb","#tpm","#tpl",TYPES);dd(GT,"#tpb2","#tpm2","#tpl2",TYPES);
@@ -452,7 +461,7 @@ const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rota
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
 $("#sg").innerHTML=["Build a booking app","Create a small online store","Add a dark mode","Make it responsive"].map(s=>`<button class="chip">${s}</button>`).join("");
 function openCW(t){cm.innerHTML="";$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
-function sendC(t){t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);setTimeout(()=>{u.used=Math.round((u.used+.2)*10)/10;paint();add("a","Done — updated “"+t.slice(0,40)+"” ("+[$("#tpl").textContent,dim,$("#mdl").textContent].join(" · ")+"). That used 0.2 credits.")},700)}
+function sendC(t){t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);const model=window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()];if(!model){add("a","Selected model is not supported by this build API.");return}window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));}
 $("#cs").onclick=()=>sendC();
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
 $("#sg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)sendC(b.textContent)});
@@ -1068,8 +1077,9 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path);const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST");if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
-   async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));}
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
+   async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
+   async generate(input){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Build API failed with HTTP "+response.status));if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;}
   }
  }
  window.KRISHN_API=apiClient(null);
