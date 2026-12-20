@@ -44,11 +44,20 @@ jobs:
           const cp = require('node:child_process');
           for (const file of ['source/index.html', 'source/login.html', 'source/sso-callback.html']) {
             const html = fs.readFileSync(file, 'utf8');
-            const blocks = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+            let cursor = 0;
             let checked = 0;
-            for (const [, attrs, code] of blocks) {
-              if (/\\bsrc\\s*=/.test(attrs)) continue;
-              if (/\\btype\\s*=\\s*["'](?:application\\/json|text\\/template)["']/i.test(attrs)) continue;
+            while (true) {
+              const open = html.indexOf('<script', cursor);
+              if (open < 0) break;
+              const tagEnd = html.indexOf('>', open);
+              if (tagEnd < 0) throw new Error('Unclosed script tag in ' + file);
+              const attrs = html.slice(open + 7, tagEnd);
+              const close = html.indexOf('</script>', tagEnd + 1);
+              if (close < 0) throw new Error('Unclosed script block in ' + file);
+              const code = html.slice(tagEnd + 1, close);
+              cursor = close + 9;
+              if (attrs.includes('src=') || attrs.includes('src =')) continue;
+              if (attrs.includes('application/json') || attrs.includes('text/template')) continue;
               if (!code.trim()) continue;
               const temp = '/tmp/' + file.split('/').pop() + '-' + checked + '.js';
               fs.writeFileSync(temp, code);
