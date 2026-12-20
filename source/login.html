@@ -147,7 +147,7 @@ function apiError(error) {
 async function loadClerk() {
   if (clerk) return clerk;
   if (!publishableKey || publishableKey.includes('REPLACE_WITH')) {
-    throw new Error('Add your Clerk Publishable Key in the clerk-publishable-key meta tag.');
+    throw new Error('Add the Clerk Publishable Key in source/runtime-config.js.');
   }
   const encodedDomain = publishableKey.split('_')[2];
   if (!encodedDomain) throw new Error('The Clerk Publishable Key is not valid.');
