@@ -8,7 +8,13 @@ This repository currently hosts a static UI prototype. The composer, model selec
 
 ## Source
 
-The original single-page app shell is stored as `source/index.html.gz` to keep the repository lightweight. The Pages workflow decompresses it to `index.html` before deployment.
+The original single-page app shell is stored as `source/index.html.gz`. The Pages workflow decompresses it to `index.html` before deployment.
+
+## Enable hosting
+
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Open the **Actions** tab and check **Deploy KRISHN STUDIO to GitHub Pages**. The workflow runs automatically on pushes to `main`.
 
 ## Local preview
 
