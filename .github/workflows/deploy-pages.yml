@@ -27,6 +27,7 @@ jobs:
         run: |
           mkdir -p _site
           gzip -dc source/index.html.gz > _site/index.html
+          cp login.html clerk-config.js sso-callback.html _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

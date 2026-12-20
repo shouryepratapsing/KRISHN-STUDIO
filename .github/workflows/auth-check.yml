@@ -1,0 +1,52 @@
+name: Frontend Auth Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate static site packaging
+        run: |
+          gzip -t source/index.html.gz
+          mkdir -p _site
+          gzip -dc source/index.html.gz > _site/index.html
+          cp login.html clerk-config.js sso-callback.html _site/
+          test -s _site/index.html
+          test -s _site/login.html
+          test -s _site/clerk-config.js
+          test -s _site/sso-callback.html
+      - name: Check JavaScript syntax
+        run: |
+          node --check clerk-config.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const { spawnSync } = require('node:child_process');
+
+          for (const file of ['login.html', 'sso-callback.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+              .map((match) => match[1])
+              .filter((script) => script.trim());
+
+            for (let index = 0; index < scripts.length; index += 1) {
+              const tempFile = path.join(os.tmpdir(), `krishn-${path.basename(file)}-${index}.js`);
+              fs.writeFileSync(tempFile, scripts[index]);
+              const result = spawnSync(process.execPath, ['--check', tempFile], { stdio: 'inherit' });
+              if (result.status !== 0) process.exit(result.status || 1);
+            }
+          }
+          NODE
