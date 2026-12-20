@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<meta name="claude:search" content="A mobile-first AI app-builder home screen with a liquid glass floating tab bar, a profile pill that opens a credits dropdown with a green usage bar, a hairline chat composer with 2D/3D, model and project-type selectors that opens a full-screen chat window, a monochrome Library tab with Projects and Saved sub-tabs and wireframe thumbnails, a Profile tab with account menu rows that open Account settings and Workspace settings screens, and a liquid theme toggle for light and dark mode. Resembles the KRISHN STUDIO dashboard.">
+<meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f4f5;--lens:rgba(0,0,0,.09);--lensl:rgba(255,255,255,.4);--ink:#16161a;--ink3:#6b6b78;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.95);--line:rgba(0,0,0,.08);--shadow:0 10px 30px -12px rgba(30,20,60,.35);--card:rgba(255,255,255,.7);
@@ -184,6 +184,22 @@ body[data-bg="mint"][data-tab="0"] .app{background:radial-gradient(70% 40% at 50
 div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{flex:1}
 .cmk svg{width:18px;height:18px;flex:none}.kv b{word-break:normal;overflow-wrap:anywhere}
 
+
+/* Focused upgrade entry points — standard content surfaces, Liquid Glass only on the top control */
+.upg{height:44px;min-width:108px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);font-size:14px;font-weight:650;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .25s}
+.upg svg{width:17px;height:17px;color:#0a84ff;flex:none}
+.upg:active{transform:scale(.96)}
+.upcard{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:112px;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(127,127,127,.11);color:var(--ink);text-align:left;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .2s}
+.upcard:active{transform:scale(.985);background:rgba(127,127,127,.17)}
+.upcard-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#0a84ff;color:#fff}
+.upcard-icon svg{width:20px;height:20px}
+.upcard-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.upcard-copy b{font-size:14px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+.upcard-copy small{font-size:12px;line-height:1.4;color:var(--ink3)}
+.upcard-link{display:flex;align-items:center;gap:5px;margin-top:3px;color:#0a84ff;font-size:13px;font-weight:650}
+.upcard-link svg{width:14px;height:14px;flex:none}
+@media (min-width:700px){.upg{height:48px;min-width:118px;font-size:15px}.upcard{padding:16px}.upcard-copy b{font-size:15px}.upcard-copy small{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -194,13 +210,17 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
     <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
    <div class="menu glass" id="menu" hidden>
     <div class="mh"><span class="av" id="av2"></span><div><b id="nm2"></b><small id="hd"></small></div><span class="pill" id="pl"></span></div>
-    <div class="cr"><div class="crt">Credits <span id="left"></span></div><div class="trk"><div class="fill" id="fill"></div></div><div class="cap" id="cap"></div></div>
+    <button class="upcard" id="menuUpgrade" type="button" aria-label="Explore upgrade plans">
+      <span class="upcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg></span>
+      <span class="upcard-copy"><b>More room to create</b><small>Get more credits, private projects and code editing.</small><span class="upcard-link">Explore plans <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8 3l5 5-5 5"/></svg></span></span>
+    </button>
     <button class="row">Settings</button><button class="row red">Sign out</button>
    </div>
   </div>
-  <button class="tg glass" id="tg" role="switch" aria-checked="true" aria-label="Dark mode"><span class="kn">
-   <svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></svg>
-   <svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.3 8.3 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6Z"/></svg></span></button>
+  <button class="upg glass" id="upgrade" type="button" aria-label="Upgrade plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg><span>Upgrade</span>
+  </button>
+  <button id="tg" type="button" role="switch" aria-checked="true" aria-label="Appearance theme" hidden></button>
  </div>
 
  <section class="view" id="v0">
@@ -245,7 +265,7 @@ const ini=u.name[0].toUpperCase();
 ["#av","#av2"].forEach(s=>$(s).textContent=ini);
 $("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;$("#pl").textContent=u.plan;
 $("#gt").textContent="Let’s build something,";const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
-function paint(){$("#left").textContent=(u.total-u.used).toFixed(1)+" left";$("#fill").style.width=(u.used/u.total*100)+"%";$("#cap").textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
+function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(left)left.textContent=(u.total-u.used).toFixed(1)+" left";if(fill)fill.style.width=(u.used/u.total*100)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
 paint();
 
 // profile tab
@@ -253,7 +273,7 @@ const ic={ws:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01
 const CH='<svg class="c" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 const R=(k,t,c,x)=>`<button class="row pr" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${t}${x||""}${c?CH:""}</button>`;
 $("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${ini}</span><span><b>${u.full}</b><small>${u.email}</small></span>${CH}</button>`+R("inbox","Inbox",1)+R("bell","What’s new",1)+"<hr>"+R("gear","Account settings")+R("ws","Workspace settings")+R("conn","Connectors")+R("gift","Get free credits")+R("help","Support",1)+R("book","Documentation",1)+R("appearance","Appearance",1,'<em id="ap"></em>')+R("people","Community")+R("out","Log out");
-$("#pfl").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b&&b.dataset.k==="appearance")$("#tg").click()});
+
 
 // settings screens
 const AS=[[u.full,"user"],["Preferences","pref"],["Security","sec"],"Personalization",["Instructions","ins"],["Skills","skl"],["Memory","mem"],"Access & devices",["Browsers","web"],["Channels & apps","dev"],["Permissions","perm"]];
@@ -614,6 +634,10 @@ function pPlans(b){
  if(!rows.length)b.append(note2("No usage recorded yet this session."));
  rows.forEach(x=>b.append(E("div","kv",`<span>${esc(x.kind)} · ${esc(x.proj||"Chat")} · ${ago(x.t)}</span><b>${x.c}</b>`)));
  b.append(btn("Get free credits","g w",()=>push("Get free credits",pReferral),"gift"))}
+
+const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
+$("#upgrade").addEventListener("click",openPlans);
+$("#menuUpgrade").addEventListener("click",openPlans);
 
 // --- Referral ---
 function pReferral(b){const link="https://"+HOST+"/invite/"+u.handle.replace("@","");
