@@ -4,7 +4,7 @@ Mobile-first creative workspace with a Liquid Glass interface.
 
 ## Live API
 
-The edge API is deployed at `https://krishn-studio-api.shouryepratapsingh.workers.dev`. The workspace reads `/health` and `/v1/connectors` without a login and uses `/v1/me` after Clerk sign-in. Real Clerk identity verification remains pending until the Clerk issuer/JWKS and Publishable Key are configured.
+The edge API is deployed at `https://krishn-studio-api.shouryepratapsingh.workers.dev`. The workspace reads `/health` and `/v1/connectors` without a login and uses `/v1/me` after Clerk sign-in. The development Publishable Key, Worker issuer, authorized frontend origin and JWKS-based verification configuration are in place. Provider settings and a real user sign-in still need to be verified in Clerk Dashboard.
 
 ## Published app
 
@@ -42,7 +42,8 @@ The browser never receives `API_ACCESS_TOKEN`, `CLERK_SECRET_KEY` or provider cr
 - [x] Clerk session gate and sign-out
 - [x] API user verification client: `GET /v1/me`
 - [x] Connector readiness client: `GET /v1/connectors`
-- [ ] Add real Clerk Publishable Key to runtime config
-- [ ] Deploy API and set `API_BASE_URL`
-- [ ] Add Clerk Secret Key and authorized parties to API host
+- [x] Add development Clerk Publishable Key to runtime config
+- [x] Deploy API and set `API_BASE_URL`
+- [x] Configure Clerk issuer and authorized parties on the Cloudflare Worker (JWKS verification; no frontend secret key)
+- [ ] Verify Clerk provider settings and complete first real sign-in
 - [ ] Per-user OAuth vault, AI generation, projects and live credits
