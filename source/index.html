@@ -511,7 +511,7 @@ function updateConnectorState(name,connected){
  toast(connected?name+" added to your connected list":name+" removed from your connected list");
 }
 function showConnectorConfirm(name,connected){
- ask((connected?"Connect ":"Disconnect ")+name+"?",
+ askPremium((connected?"Connect ":"Disconnect ")+name+"?",
   connected
    ?name+" will be added to this demo's connected list on this device. Provider sign-in and account permissions are not connected yet."
    :name+" will be removed from this demo's connected list on this device. This does not revoke access in the provider's own account.",
@@ -615,7 +615,8 @@ const shut=resetSh;shk.onclick=shut;swipe(shs,shk,$("#shb"),resetSh);
 const dk=E("div","shk dlk");dk.hidden=true;const dl=E("div","dlg");dl.hidden=true;app.append(dk,dl);
 function closeDlg(){dk.hidden=dl.hidden=true;dl.innerHTML=""}
 dk.onclick=closeDlg;
-function ask(title,msg,ok,danger,cb,inp){
+function ask(title,msg,ok,danger,cb,inp){dl.innerHTML=`<b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":""}" id="dlo">${esc(ok||"OK")}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=closeDlg;$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
+function askPremium(title,msg,ok,danger,cb,inp){
  const tone=danger?"danger":"default";
  const glyph=danger
   ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>'
