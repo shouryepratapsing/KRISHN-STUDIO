@@ -226,12 +226,23 @@ document.querySelectorAll('.oauth').forEach((button) => {
       : strategy === 'oauth_github' ? 'GitHub' : 'Google';
     try {
       const instance = await loadClerk();
-      const { error } = await instance.client.signIn.sso({
-        strategy,
-        redirectUrl: homeUrl,
-        redirectCallbackUrl: callbackUrl,
-      });
-      if (error) throw error;
+      const signIn = instance.client.signIn;
+      if (typeof signIn.sso === 'function') {
+        const { error } = await signIn.sso({
+          strategy,
+          redirectUrl: homeUrl,
+          redirectCallbackUrl: callbackUrl,
+        });
+        if (error) throw error;
+      } else if (typeof signIn.authenticateWithRedirect === 'function') {
+        await signIn.authenticateWithRedirect({
+          strategy,
+          redirectUrl: callbackUrl,
+          redirectUrlComplete: homeUrl,
+        });
+      } else {
+        throw new Error('This Clerk SDK does not expose a supported OAuth redirect method. Reload the page and try again.');
+      }
       toast(`Opening ${providerName}…`);
     } catch (error) {
       showError('#e1', `${providerName} sign-in failed: ${apiError(error)}`);
