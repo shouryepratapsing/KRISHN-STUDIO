@@ -192,19 +192,98 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 @media (min-width:700px){.upg{height:48px;min-width:118px;font-size:15px}}
 
 
-/* Connector confirmation — separate, high-priority modal layer */
-.cn-confirm-backdrop{position:absolute;inset:0;z-index:320;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.48);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:fd .18s ease-out}
-.cn-confirm{width:min(360px,100%);box-sizing:border-box;padding:22px 18px 16px;border-radius:28px;text-align:center;background:#29292d;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 28px 65px rgba(0,0,0,.42);animation:pop .24s cubic-bezier(.3,1.25,.5,1)}
-:root[data-theme="light"] .cn-confirm{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 28px 65px rgba(0,0,0,.2)}
-.cn-confirm-mark{width:42px;height:42px;margin:0 auto 12px;border-radius:14px;display:grid;place-items:center;background:rgba(10,132,255,.15);color:#0a84ff}
-.cn-confirm-mark svg{width:23px;height:23px}
-.cn-confirm h2{margin:0;font-size:20px;line-height:1.25;letter-spacing:-.02em;color:var(--ink)}
-.cn-confirm p{margin:10px 3px 0;color:var(--ink3);font-size:14px;line-height:1.45}
-.cn-confirm-actions{display:flex;gap:10px;margin-top:20px}
-.cn-confirm-actions button{flex:1;min-height:48px;padding:0 12px;border-radius:16px;font-size:15px;font-weight:600;background:rgba(127,127,127,.18);color:var(--ink);transition:transform .2s}
-.cn-confirm-actions button:active{transform:scale(.97)}
-.cn-confirm-actions .cn-confirm-ok{background:#0a84ff;color:#fff}
-.cn-confirm-actions .cn-confirm-ok.destructive{background:#d92d20;color:#fff}
+
+/* Shared premium confirmation surface for account, browser and connector actions */
+.dlk{
+ background:radial-gradient(80% 55% at 50% 45%,rgba(64,87,140,.13),transparent 78%),rgba(0,0,0,.56);
+ -webkit-backdrop-filter:blur(18px) saturate(1.22);
+ backdrop-filter:blur(18px) saturate(1.22);
+}
+.dlg.premium-dialog{
+ width:min(400px,calc(100% - 36px));
+ padding:26px 22px 18px;
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:30px;
+ text-align:center;
+ background:
+  radial-gradient(120% 90% at 50% -18%,rgba(115,133,183,.16),transparent 62%),
+  linear-gradient(160deg,rgba(48,49,56,.985),rgba(27,28,33,.99));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.035),0 28px 90px rgba(0,0,0,.52),0 2px 12px rgba(0,0,0,.18);
+ -webkit-backdrop-filter:blur(28px) saturate(1.35);
+ backdrop-filter:blur(28px) saturate(1.35);
+}
+:root[data-theme="light"] .dlg.premium-dialog{
+ border-color:rgba(255,255,255,.78);
+ background:radial-gradient(120% 90% at 50% -18%,rgba(95,145,230,.14),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.99),rgba(242,243,247,.99));
+ box-shadow:inset 0 1px 0 #fff,0 24px 72px rgba(20,26,42,.22),0 2px 12px rgba(20,26,42,.08);
+}
+.premium-dialog-icon{
+ width:50px;height:50px;margin:0 auto 14px;
+ display:grid;place-items:center;border-radius:17px;
+ color:#8fc4ff;
+ background:linear-gradient(145deg,rgba(10,132,255,.24),rgba(71,91,164,.16));
+ border:1px solid rgba(113,167,255,.24);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 24px rgba(10,80,180,.12);
+}
+.premium-dialog-icon svg{width:24px;height:24px}
+.premium-dialog-icon.is-danger{
+ color:#ff9b96;background:linear-gradient(145deg,rgba(255,69,58,.19),rgba(170,52,65,.12));
+ border-color:rgba(255,112,104,.24);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px rgba(130,24,34,.12);
+}
+.premium-dialog-eyebrow{
+ margin:0 0 7px;color:var(--ink3);font-size:10px;font-weight:700;
+ letter-spacing:.14em;text-transform:uppercase;opacity:.82
+}
+.premium-dialog-title{display:block;margin:0;font-size:21px!important;line-height:1.22;letter-spacing:-.035em;font-weight:680}
+.premium-dialog-message{
+ max-width:330px;margin:10px auto 0!important;
+ color:var(--ink3);font-size:14px;line-height:1.48;
+}
+.dlg.premium-dialog .fi{margin-top:16px}
+.dlg.premium-dialog .dlb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:21px}
+.dlg.premium-dialog .dlb .pb{
+ min-width:0;height:50px;padding:0 12px;border-radius:16px;
+ font-size:15px;font-weight:650;letter-spacing:-.01em;
+ transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.dlg.premium-dialog .dlb .pb:active{transform:scale(.975)}
+.dlg.premium-dialog .dlb .pb.g{
+ color:var(--ink);background:rgba(255,255,255,.075);
+ border:1px solid rgba(255,255,255,.085);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055);
+}
+:root[data-theme="light"] .dlg.premium-dialog .dlb .pb.g{
+ background:rgba(20,24,35,.055);border-color:rgba(20,24,35,.06);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8)
+}
+.dlg.premium-dialog .dlb .pb.premium-primary{
+ background:linear-gradient(180deg,#f8f9fc,#e7e9ef);color:#17181c;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(0,0,0,.14)
+}
+:root[data-theme="light"] .dlg.premium-dialog .dlb .pb.premium-primary{
+ background:linear-gradient(180deg,#20232b,#111318);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.14)
+}
+.dlg.premium-dialog .dlb .pb.d{
+ color:#ff918b;background:linear-gradient(180deg,rgba(255,69,58,.17),rgba(206,49,55,.12));
+ border:1px solid rgba(255,108,99,.20);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)
+}
+:root[data-theme="light"] .dlg.premium-dialog .dlb .pb.d{
+ color:#c62828;background:linear-gradient(180deg,rgba(255,69,58,.10),rgba(206,49,55,.08));
+ border-color:rgba(206,49,55,.16)
+}
+.dlg.premium-dialog button:focus-visible{outline:2px solid #0a84ff;outline-offset:3px}
+@media(max-width:380px){
+ .dlg.premium-dialog{padding:23px 17px 16px;border-radius:27px}
+ .premium-dialog-title{font-size:20px!important}
+ .premium-dialog-message{font-size:13.5px}
+ .dlg.premium-dialog .dlb .pb{height:48px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dlg.premium-dialog,.dlg.premium-dialog *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -431,33 +510,12 @@ function updateConnectorState(name,connected){
  clearTimeout(rt);paintCN();
  toast(connected?name+" added to your connected list":name+" removed from your connected list");
 }
-
-// A dedicated confirmation layer keeps connector actions independent of the
-// app's other sheets and dialogs, including on narrow mobile screens.
-let cnConfirmLayer=null;
 function showConnectorConfirm(name,connected){
- if(!cnConfirmLayer){
-  cnConfirmLayer=document.createElement("div");
-  cnConfirmLayer.className="cn-confirm-backdrop";
-  cnConfirmLayer.hidden=true;
-  cnConfirmLayer.innerHTML='<section class="cn-confirm" role="alertdialog" aria-modal="true" aria-labelledby="cnConfirmTitle" aria-describedby="cnConfirmMessage"><div class="cn-confirm-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 14 9.5 20.5 12 14 14 12 20.5 10 14 3.5 12 10 9.5 12 3Z"/></svg></div><h2 id="cnConfirmTitle"></h2><p id="cnConfirmMessage"></p><div class="cn-confirm-actions"><button type="button" class="cn-confirm-cancel">Cancel</button><button type="button" class="cn-confirm-ok"></button></div></section>';
-  document.querySelector(".app").appendChild(cnConfirmLayer);
-  cnConfirmLayer.addEventListener("click",e=>{if(e.target===cnConfirmLayer)cnConfirmLayer.hidden=true});
-  cnConfirmLayer.querySelector(".cn-confirm-cancel").addEventListener("click",()=>{cnConfirmLayer.hidden=true});
- }
- const title=cnConfirmLayer.querySelector("#cnConfirmTitle");
- const message=cnConfirmLayer.querySelector("#cnConfirmMessage");
- const cancel=cnConfirmLayer.querySelector(".cn-confirm-cancel");
- const confirm=cnConfirmLayer.querySelector(".cn-confirm-ok");
- title.textContent=(connected?"Connect ":"Disconnect ")+name+"?";
- message.textContent=connected
-  ?name+" will be added to this demo's connected list on this device. Provider sign-in and account permissions are not connected yet."
-  :name+" will be removed from this demo's connected list on this device. This does not revoke access in the provider's own account.";
- confirm.textContent=connected?"Connect":"Disconnect";
- confirm.classList.toggle("destructive",!connected);
- confirm.onclick=()=>{cnConfirmLayer.hidden=true;updateConnectorState(name,connected)};
- cancel.focus();
- cnConfirmLayer.hidden=false;
+ ask((connected?"Connect ":"Disconnect ")+name+"?",
+  connected
+   ?name+" will be added to this demo's connected list on this device. Provider sign-in and account permissions are not connected yet."
+   :name+" will be removed from this demo's connected list on this device. This does not revoke access in the provider's own account.",
+  connected?"Connect":"Disconnect",!connected,()=>updateConnectorState(name,connected));
 }
 
 // Capture the tap before the connector list can handle it. This avoids missed
@@ -557,7 +615,25 @@ const shut=resetSh;shk.onclick=shut;swipe(shs,shk,$("#shb"),resetSh);
 const dk=E("div","shk dlk");dk.hidden=true;const dl=E("div","dlg");dl.hidden=true;app.append(dk,dl);
 function closeDlg(){dk.hidden=dl.hidden=true;dl.innerHTML=""}
 dk.onclick=closeDlg;
-function ask(title,msg,ok,danger,cb,inp){dl.innerHTML=`<b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":""}" id="dlo">${esc(ok||"OK")}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=closeDlg;$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
+function ask(title,msg,ok,danger,cb,inp){
+ const tone=danger?"danger":"default";
+ const glyph=danger
+  ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>'
+  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg>';
+ dl.className="dlg premium-dialog";
+ dl.dataset.tone=tone;
+ dl.innerHTML=`<div class="premium-dialog-icon ${danger?"is-danger":""}" aria-hidden="true">${glyph}</div>
+  <div class="premium-dialog-eyebrow">KRISHN STUDIO</div>
+  <b class="premium-dialog-title">${esc(title)}</b>
+  ${msg?`<p class="premium-dialog-message">${esc(msg)}</p>`:""}
+  ${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}
+  <div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":"premium-primary"}" id="dlo">${esc(ok||"OK")}</button></div>`;
+ dk.hidden=dl.hidden=false;
+ const i=$("#dli");
+ if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}
+ $("#dlc").onclick=closeDlg;
+ $("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)};
+}
 
 // ---- builders ----
 const sl=t=>E("div","sl",esc(t));
