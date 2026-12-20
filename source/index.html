@@ -411,7 +411,29 @@ function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidd
  if(anim!==true){fin();return}cnEl.style.transition="transform .3s cubic-bezier(.4,0,.8,.4)";cnEl.style.transform="translateY(105%)";cnk.style.transition="opacity .3s";cnk.style.opacity="0";setTimeout(fin,310)}
 $("#cnq").oninput=paintCN;$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
 $("#cnb").onclick=()=>setView("home");
-$("#cnl").addEventListener("click",e=>{const v=e.target.closest("[data-v]");if(v){setView(v.dataset.v);return}const b=e.target.closest("[data-n]");if(!b)return;const n=b.dataset.n,on=!cnOn.has(n);on?cnOn.add(n):cnOn.delete(n);b.classList.toggle("on",on);b.textContent=on?"Connected":"Connect";try{localStorage.setItem("cn",JSON.stringify([...cnOn]))}catch(err){}clearTimeout(rt);rt=setTimeout(paintCN,450)});
+function updateConnectorState(name,connected){
+ if(connected)cnOn.add(name);else cnOn.delete(name);
+ try{localStorage.setItem("cn",JSON.stringify([...cnOn]))}catch(err){}
+ clearTimeout(rt);paintCN();
+ toast(connected?name+" added to your connected list":name+" removed from your connected list");
+}
+$("#cnl").addEventListener("click",e=>{
+ const v=e.target.closest("[data-v]");
+ if(v){setView(v.dataset.v);return}
+ const b=e.target.closest("[data-n]");
+ if(!b)return;
+ const name=b.dataset.n;
+ const connected=cnOn.has(name);
+ if(connected){
+  ask("Disconnect "+name+"?",
+   name+" will be removed from this device's connected list. This UI won't revoke provider-side permissions or delete data already held by that provider.",
+   "Disconnect",true,()=>updateConnectorState(name,false));
+ }else{
+  ask("Connect "+name+"?",
+   name+" will be added to this device's connected list. Provider sign-in and account permissions are not wired up in this UI yet.",
+   "Connect",false,()=>updateConnectorState(name,true));
+ }
+});
 $("#cwsb").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b&&b.dataset.k==="conn")openCN()});
 function swipe(el,bk,sc,hide){let sy=0,dy=0,dg=false,t0=0,ins=false;
  el.addEventListener("touchstart",e=>{ins=sc.contains(e.target);dg=!ins||sc.scrollTop<=0;if(dg){sy=e.touches[0].clientY;dy=0;t0=Date.now();el.style.transition="none"}},{passive:true});
