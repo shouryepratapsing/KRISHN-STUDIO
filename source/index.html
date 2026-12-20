@@ -1043,22 +1043,43 @@ paintLB();
  const key=(cfg.CLERK_PUBLISHABLE_KEY||document.querySelector('meta[name="clerk-publishable-key"]')?.content||"").trim();
  const apiBase=(cfg.API_BASE_URL||document.querySelector('meta[name="krishn-api-base-url"]')?.content||"").trim().replace(/\/+$/,"");
  const goLogin=()=>location.replace(new URL("login.html",appBase).href);
- const getClerk=async()=>{
-  if(window.Clerk){await window.Clerk.load();return window.Clerk}
-  const part=key.split("_")[2];if(!part)throw new Error("The Clerk Publishable Key is not valid.");
-  const domain=atob(part.replace(/-/g,"+").replace(/_/g,"/")).replace(/\$$/,"");
-  await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://"+domain+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";s.async=true;s.crossOrigin="anonymous";s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=()=>reject(new Error("Clerk could not load."));document.head.appendChild(s)});
-  if(!window.Clerk)throw new Error("Clerk SDK did not initialize.");await window.Clerk.load();return window.Clerk;
- };
+ async function loadPublicCatalog(){
+  if(!apiBase)return false;
+  try{const res=await fetch(apiBase+"/v1/connectors",{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("Connector catalog HTTP "+res.status);const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";if(typeof paintCN==="function")paintCN();return true}
+  catch(e){console.warn("[api] connector catalog unavailable",e);window.KRISHN_API_CATALOG_STATUS="error";return false}
+ }
+ function apiClient(clerk){
+  return {
+   baseUrl:apiBase,
+   async sessionToken(){return clerk?.session?.getToken?.()||null},
+   async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
+   async request(path,options){if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,headers})}
+  }
+ }
+ window.KRISHN_API=apiClient(null);
  try{
-  if(!key||key.includes("REPLACE_WITH")){window.KRISHN_AUTH_STATUS="not-configured";root.classList.remove("auth-pending");return}
+  if(!key||key.includes("REPLACE_WITH")){
+   window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="not-configured";
+   await loadPublicCatalog();
+   root.classList.remove("auth-pending");
+   if(typeof toast==="function")toast("Demo mode · Login is not configured yet. API connector catalog is live.");
+   return
+  }
+  const getClerk=async()=>{
+   if(window.Clerk){await window.Clerk.load();return window.Clerk}
+   const part=key.split("_")[2];if(!part)throw new Error("The Clerk Publishable Key is not valid.");
+   const domain=atob(part.replace(/-/g,"+").replace(/_/g,"/")).replace(/\$$/,"");
+   await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://"+domain+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";s.async=true;s.crossOrigin="anonymous";s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=()=>reject(new Error("Clerk could not load."));document.head.appendChild(s)});
+   if(!window.Clerk)throw new Error("Clerk SDK did not initialize.");await window.Clerk.load();return window.Clerk
+  };
   const clerk=await getClerk();if(!clerk.isSignedIn||!clerk.session){goLogin();return}
   const user=clerk.user||{},full=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||"KRISHN STUDIO user",email=user.primaryEmailAddress?.emailAddress||user.emailAddresses?.[0]?.emailAddress||"",name=user.firstName||user.username||full.split(" ")[0]||"User";
-  window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};
+  window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
-  window.KRISHN_API={baseUrl:apiBase,async sessionToken(){return clerk.session?.getToken?.()},async request(path,options){if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session?.getToken?.();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,headers})}};
-  if(apiBase){const token=await clerk.session.getToken(),meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null}else console.warn("[api] /v1/me returned",meRes.status);const catalogRes=await fetch(apiBase+"/v1/connectors",{headers:{Accept:"application/json"}});if(catalogRes.ok){const catalog=await catalogRes.json(),map={};(catalog.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;if(typeof paintCN==="function")paintCN()}}
-  window.KRISHN_AUTH_STATUS=window.KRISHN_AUTH.apiUser?"verified":"signed-in";root.classList.remove("auth-pending");if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!window.KRISHN_AUTH.apiUser)toast("Signed in · API session verification needs host setup.");
+  let sessionVerified=false;
+  if(apiBase){const token=await clerk.session.getToken(),meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
+  if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);root.classList.remove("auth-pending");window.KRISHN_AUTH_STATUS="error";if(typeof toast==="function")toast(e.message||"Authentication could not initialize")}
 })();
 </script>
