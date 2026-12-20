@@ -25,7 +25,7 @@ Never put `CLERK_SECRET_KEY`, `API_ACCESS_TOKEN` or provider API keys in fronten
 1. Put the Clerk Publishable Key in `source/runtime-config.js`.
 2. Enable Google and GitHub social connections.
 3. Enable Hugging Face as an SSO connection; production requires your own Hugging Face Connected App.
-4. Enable email sign-in/sign-up with verification codes.
+4. Enable email sign-in/sign-up with verification codes; keep phone-number sign-in disabled (KRISHN STUDIO does not require or collect a phone number).
 5. Allow origin `https://shouryepratapsing.github.io`.
 6. Register callback `https://shouryepratapsing.github.io/KRISHN-STUDIO/sso-callback.html`.
 
@@ -43,6 +43,7 @@ The browser never receives `API_ACCESS_TOKEN`, `CLERK_SECRET_KEY` or provider cr
 - [x] API user verification client: `GET /v1/me`
 - [x] Connector readiness client: `GET /v1/connectors`
 - [x] Add development Clerk Publishable Key to runtime config
+- [x] Keep login email-only; no phone-number or SMS sign-in
 - [x] Deploy API and set `API_BASE_URL`
 - [x] Configure Clerk issuer and authorized parties on the Cloudflare Worker (JWKS verification; no frontend secret key)
 - [ ] Verify Clerk provider settings and complete first real sign-in
