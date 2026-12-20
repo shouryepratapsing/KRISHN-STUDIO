@@ -506,7 +506,7 @@ const IC='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="r
 const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>';
 const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`;
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
-$("#sg").innerHTML=["Build a booking app","Create a small online store","Add a dark mode","Make it responsive"].map(s=>`<button class="chip">${s}</button>`).join("");
+$("#sg").replaceChildren();$("#sg").hidden=true;
 function openCW(t){cm.innerHTML="";$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
 function sendC(t){
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
