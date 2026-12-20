@@ -1045,15 +1045,15 @@ paintLB();
  const goLogin=()=>location.replace(new URL("login.html",appBase).href);
  async function loadPublicCatalog(){
   if(!apiBase)return false;
-  try{const res=await fetch(apiBase+"/v1/connectors",{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("Connector catalog HTTP "+res.status);const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";if(typeof paintCN==="function")paintCN();return true}
-  catch(e){console.warn("[api] connector catalog unavailable",e);window.KRISHN_API_CATALOG_STATUS="error";return false}
+  try{const health=await fetch(apiBase+"/health",{headers:{Accept:"application/json"}});window.KRISHN_API_STATUS=health.ok?"online":"offline";if(!health.ok)throw new Error("API health HTTP "+health.status);const res=await fetch(apiBase+"/v1/connectors",{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("Connector catalog HTTP "+res.status);const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";if(typeof paintCN==="function")paintCN();return true}
+  catch(e){console.warn("[api] connector catalog unavailable",e);window.KRISHN_API_CATALOG_STATUS="error";if(window.KRISHN_API_STATUS!=="online")window.KRISHN_API_STATUS="offline";return false}
  }
  function apiClient(clerk){
   return {
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,headers})}
+   async request(path,options){if(path!=="/v1/me")throw new Error("This authenticated client currently exposes only GET /v1/me.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,headers})}
   }
  }
  window.KRISHN_API=apiClient(null);
@@ -1062,7 +1062,7 @@ paintLB();
    window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="not-configured";
    await loadPublicCatalog();
    root.classList.remove("auth-pending");
-   if(typeof toast==="function")toast("Demo mode · Login is not configured yet. API connector catalog is live.");
+   if(typeof toast==="function")toast(window.KRISHN_API_STATUS==="online"?"Demo mode · API online; login is not configured yet.":"Demo mode · Login is not configured yet.");
    return
   }
   const getClerk=async()=>{

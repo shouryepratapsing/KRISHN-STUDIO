@@ -2,6 +2,10 @@
 
 Mobile-first creative workspace with a Liquid Glass interface.
 
+## Live API
+
+The edge API is deployed at `https://krishn-studio-api.shouryepratapsingh.workers.dev`. The workspace reads `/health` and `/v1/connectors` without a login and uses `/v1/me` after Clerk sign-in. Real Clerk identity verification remains pending until the Clerk issuer/JWKS and Publishable Key are configured.
+
 ## Published app
 
 - Workspace: https://shouryepratapsing.github.io/KRISHN-STUDIO/
