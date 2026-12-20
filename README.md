@@ -6,10 +6,6 @@ A mobile-first creative workspace preview with a Liquid Glass interface.
 
 This repository currently hosts a static UI prototype. The composer, model selector, and navigation are interactive UI demonstrations only. Authentication, AI generation, project persistence, and live credits are not connected yet.
 
-## Connectors directory
-
-The Connectors screen lists 20 relevant services available through the connected ChatGPT tool workspace, grouped by use case. The directory is an informational UI only: it does not establish OAuth/API connections from the hosted app.
-
 ## Source
 
 The original single-page app shell is stored as `source/index.html.gz`. The Pages workflow decompresses it to `index.html` before deployment.
