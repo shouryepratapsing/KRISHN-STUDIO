@@ -695,9 +695,7 @@ if(g("plan")){u.plan=g("plan");u.total=(PLANS.find(p=>p[0]===u.plan)||PLANS[0])[
 applyUser();
 
 // login screen shown after "Log out"
-const lgn=E("div","stg pgx lgin");lgn.id="lgin";lgn.hidden=true;app.appendChild(lgn);lgn.style.zIndex=140;
-function showLogin(){lgn.innerHTML="";const c=card(`<span class="av big" style="margin:0 auto 12px">${esc(u.name[0].toUpperCase())}</span><b style="font-size:24px">Welcome back</b><small>Log in to keep building</small>`);c.classList.add("cen");lgn.append(c);["Continue with Google","Continue with GitHub","Continue with Apple"].forEach(t=>{const b=btn(t,"g",()=>login(t.replace("Continue with ","")));b.style.margin="8px 8px 0";lgn.append(b)});lgn.append(fld("Email",u.email,{type:"email",ph:"you@example.com"}),btn("Continue with email","w",()=>login("email")));closePages();shut();closeDlg();lgn.hidden=false}
-function login(how){lgn.hidden=true;aud("Logged in with "+how);note("Welcome back, "+u.name)}
+function showLogin(){window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
 async function logout(){const clerk=window.KRISHN_AUTH?.clerk;try{if(clerk)await clerk.signOut()}catch(e){console.error("[auth] sign-out failed",e)}window.KRISHN_AUTH=null;window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
 function askLogout(){ask("Log out?","You'll need to log in again to keep building.","Log out",false,logout)}
 
@@ -1060,9 +1058,7 @@ paintLB();
  try{
   if(!key||key.includes("REPLACE_WITH")){
    window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="not-configured";
-   await loadPublicCatalog();
-   root.classList.remove("auth-pending");
-   if(typeof toast==="function")toast(window.KRISHN_API_STATUS==="online"?"Demo mode · API online; login is not configured yet.":"Demo mode · Login is not configured yet.");
+   goLogin();
    return
   }
   const getClerk=async()=>{
@@ -1073,14 +1069,15 @@ paintLB();
    if(!window.Clerk)throw new Error("Clerk SDK did not initialize.");await window.Clerk.load();return window.Clerk
   };
   const clerk=await getClerk();if(!clerk.isSignedIn||!clerk.session){goLogin();return}
+  const sessionToken=await clerk.session.getToken();if(!sessionToken){await clerk.signOut();goLogin();return}
   const user=clerk.user||{},full=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||"KRISHN STUDIO user",email=user.primaryEmailAddress?.emailAddress||user.emailAddresses?.[0]?.emailAddress||"",name=user.firstName||user.username||full.split(" ")[0]||"User";
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const token=await clerk.session.getToken(),meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
- }catch(e){console.error("[auth] startup failed",e);root.classList.remove("auth-pending");window.KRISHN_AUTH_STATUS="error";if(typeof toast==="function")toast(e.message||"Authentication could not initialize")}
+ }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
 })();
 </script>
 </body>
