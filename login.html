@@ -141,9 +141,8 @@ async function initialiseClerk(){
   const encodedDomain=publishableKey.split('_')[2];
   if(!encodedDomain) throw new Error('The Clerk publishable key is invalid.');
   const frontendApi=atob(encodedDomain).replace(/\$$/,'');
-  await loadScript('https://'+frontendApi+'/npm/@clerk/ui@1/dist/ui.browser.js');
   await loadScript('https://'+frontendApi+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js');
-  await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},signInUrl:new URL('./login.html',location.href).href});
+  await window.Clerk.load({signInUrl:new URL('./login.html',location.href).href});
   clerkReady=true;
   if(window.Clerk.isSignedIn) window.location.replace(APP_URL);
 }
