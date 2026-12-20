@@ -29,12 +29,20 @@
         if(!key||key.includes('REPLACE_WITH')) throw new Error('Clerk publishable key is missing. Add it in clerk-config.js.');
         const encodedDomain=key.split('_')[2];
         if(!encodedDomain) throw new Error('The Clerk publishable key is invalid.');
-        const frontendApi=atob(encodedDomain).replace(/\$$/,'');
+        const frontendApi=atob(encodedDomain).slice(0,-1);
         const loadScript=src=>new Promise((resolve,reject)=>{
           const script=document.createElement('script');script.src=src;script.async=true;script.crossOrigin='anonymous';script.onload=resolve;script.onerror=()=>reject(new Error('Could not load Clerk SDK.'));document.head.appendChild(script);
         });
-        await loadScript('https://'+frontendApi+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js');
-        await window.Clerk.load();
+        await loadScript('https://'+frontendApi+'/npm/@clerk/ui@1/dist/ui.browser.js');
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src='https://'+frontendApi+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js';
+          script.async=true; script.crossOrigin='anonymous';
+          script.setAttribute('data-clerk-publishable-key',key);
+          script.onload=resolve; script.onerror=()=>reject(new Error('Could not load Clerk JavaScript SDK.'));
+          document.head.appendChild(script);
+        });
+        await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
         await window.Clerk.handleRedirectCallback({redirectUrlComplete:new URL('./index.html',location.href).href});
         status.textContent='Signed in. Redirecting…';
       }catch(error){status.textContent='Sign-in could not be completed.';errorBox.textContent=error?.message||'Return to the login page and try again.';}
