@@ -298,6 +298,24 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 <script src="./runtime-config.js"></script>
 <script>document.documentElement.classList.add("auth-pending");</script>
 <style>html.auth-pending .app{visibility:hidden!important}</style>
+<style>
+.ai-pending{display:flex;align-items:center;min-height:76px;margin:10px 0 14px;padding:12px 14px;border:1px solid rgba(151,159,190,.16);border-radius:18px;background:rgba(127,139,180,.045);width:max-content;max-width:100%;box-sizing:border-box}
+.ai-orb-group{display:flex;align-items:center;gap:13px;color:var(--text,#f7f7fb);font-size:13px;font-weight:600;letter-spacing:.01em}
+.ai-orb-label{opacity:.9}
+.ai-orb{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:50%;isolation:isolate;background:radial-gradient(circle at 48% 48%,#d8d7ff 0 5%,#947cff 15%,#542fe8 40%,rgba(83,47,232,.08) 69%,transparent 72%);box-shadow:0 0 22px rgba(126,94,255,.25),inset 0 0 16px rgba(255,255,255,.18);animation:krOrbPulse 2.2s ease-in-out infinite}
+.ai-orb::before,.ai-orb::after,.ai-orb i{content:"";position:absolute;inset:3px;border:1px solid rgba(185,169,255,.74);border-radius:50%;transform:scale(.68);animation:krOrbRing 2.6s ease-out infinite}
+.ai-orb::after{animation-delay:.85s;border-color:rgba(84,218,255,.5)}
+.ai-orb i:nth-child(1){animation-delay:1.7s;border-color:rgba(222,142,255,.54)}
+.ai-orb i:nth-child(2),.ai-orb i:nth-child(3){display:none}
+.ai-orb span{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(186,160,255,.8)}
+.ai-text-loading{font-size:14px;font-weight:650;letter-spacing:.01em;background:linear-gradient(90deg,#8984a8,#f4f3ff,#8780a8);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:krTextShimmer 2.5s linear infinite,krTextIn .35s ease both}
+.ai-text-loading.ai-text-change{animation:krTextShimmer 2.5s linear infinite,krTextIn .35s ease both}
+@keyframes krOrbPulse{0%,100%{transform:scale(.94);filter:saturate(.92)}50%{transform:scale(1.05);filter:saturate(1.25)}}
+@keyframes krOrbRing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+@keyframes krTextShimmer{to{background-position:-200% center}}
+@keyframes krTextIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ai-orb,.ai-orb::before,.ai-orb::after,.ai-orb i,.ai-text-loading{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -411,19 +429,48 @@ tg.onclick=()=>theme(tg.getAttribute("aria-checked")!=="true",true);
 
 // chat
 const ta=$("#ta"),msgs=$("#msgs");
-function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),s=document.createElement("div");p.textContent=t;s.className="ts";s.textContent="Today at "+hm();
- if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.innerHTML='<div class="sm">Planned your build '+CV2+'</div>';d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
- d.append(s);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
-async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();
- const model=window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()];
- if(!model){add("a","Selected model is not supported by this build API.");return}
- if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
- add("a","Generating your "+$("#tpl").textContent+" project with Gemini…");
- try{
-  const result=await window.KRISHN_API.generate({prompt:t,model,mode:$("#tpl").textContent.trim(),dimension:dim});
-  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:t,mode:$("#tpl").textContent.trim(),dimension:dim}}));
- }catch(error){add("a","Build blocked: "+(error?.message||"The generation request failed. No credits were added."));}
+function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),stamp=document.createElement("div");p.textContent=t;stamp.className="ts";stamp.textContent="Today at "+hm();
+ if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
+ d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
+function aiPending(kind){
+ const d=E("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+ let timer=null;
+ if(kind==="generate"){
+  const orb=E("div","ai-orb");orb.innerHTML='<i></i><i></i><i></i><span></span>';
+  const label=E("div","ai-orb-label","Generating");
+  const group=E("div","ai-orb-group");group.append(orb,label);d.append(group);
+ }else{
+  const word=E("div","ai-text-loading","Thinking...");
+  const texts=["Thinking...","Processing...","Analyzing...","Computing...","Almost..."];let index=0;
+  timer=setInterval(()=>{index=(index+1)%texts.length;word.textContent=texts[index];word.classList.remove("ai-text-change");void word.offsetWidth;word.classList.add("ai-text-change")},1500);
+  d.append(word);
+ }
+ cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
+ return ()=>{if(timer)clearInterval(timer);d.remove()};
 }
+function selectedBuildModel(){return window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()]||null}
+function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make me|make a|make an|website|online store|online shop|3d model|ad creative|advertisement|animation|game)\b|banao|bana do|bnao|taiyar karo/i.test(value)}
+function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
+function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
+async function runBuildPrompt(prompt,options={}){
+ const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
+ if(!model){add("a","Select a supported Gemini model before building.");return}
+ if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
+ const clear=aiPending("generate");
+ try{
+  const result=await window.KRISHN_API.generate({prompt,model,mode,dimension});
+  clear();
+  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
+ }catch(error){clear();add("a","Build failed: "+(error?.message||"The generation request failed."));}
+}
+async function runChatReply(message,model){
+ if(!model){add("a","Select a supported Gemini model before sending a message.");return}
+ if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
+ const clear=aiPending("chat");
+ try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()});clear();add("a",response.text)}
+ catch(error){clear();add("a","Reply failed: "+(error?.message||"The chat request failed."));}
+}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();await runBuildPrompt(t,{mode:$("#tpl").textContent.trim(),dimension:dim})}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -461,7 +508,15 @@ const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rota
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
 $("#sg").innerHTML=["Build a booking app","Create a small online store","Add a dark mode","Make it responsive"].map(s=>`<button class="chip">${s}</button>`).join("");
 function openCW(t){cm.innerHTML="";$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
-function sendC(t){t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);const model=window.KRISHN_STUDIO_MODELS?.[$("#mdl").textContent.trim()];if(!model){add("a","Selected model is not supported by this build API.");return}window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));}
+function sendC(t){
+ t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
+ const model=selectedBuildModel();
+ if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
+ if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode:$("#tpl").textContent.trim(),dimension:dim});return}
+ if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
+ if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode:$("#tpl").textContent.trim(),dimension:dim});return}
+ runChatReply(t,model);
+}
 $("#cs").onclick=()=>sendC();
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
 $("#sg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)sendC(b.textContent)});
@@ -907,7 +962,7 @@ const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
 window.addEventListener("krishn:build-generated",event=>{
  const detail=event.detail||{},result=detail.result;
- if(!result||typeof result.html!=="string"){add("a","Build API returned no HTML. Nothing was saved.");return}
+ if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
  const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
  const project=mkProj(name,0,"Generated with "+result.model,"site");
  project.generatedHtml=result.html;
@@ -915,34 +970,34 @@ window.addEventListener("krishn:build-generated",event=>{
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
  project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now()}];
- PR.unshift(project);savePR();paintLB();
- add("a","Project generated successfully with "+result.model+". It is saved in this browser's project library; opening the preview now.");
- openProj(project);
+ PR.unshift(project);savePR();paintLB();cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
- if(!project){add("a","Open a project before asking for an edit.");return}
- const existing=genHTML(project);
  const instruction=String(detail.prompt||"").trim().slice(0,2500);
  if(!instruction){add("a","Enter an edit instruction first.");return}
+ if(!project){runBuildPrompt(instruction,{model:detail.model,mode:$("#tpl").textContent.trim(),dimension:detail.dimension||dim});return}
+ const existing=genHTML(project);
  const prompt=[
   "Modify the existing KRISHN STUDIO project HTML according to the requested change.",
   "Return exactly one complete, self-contained HTML document, beginning with <!doctype html> and ending with </html>. No Markdown fences or explanation.",
   "Preserve existing features and visual structure unless the request explicitly changes them. Keep CSS and JavaScript inline.",
+  "Make only the requested changes. Do not add unrelated sections, placeholder copy, fake backend flows, or invented product claims.",
   "Requested change: "+instruction,
   "Current project HTML (source of truth):",
   existing.slice(0,14000)
- ].join("\\n\\n");
- add("a","Applying your requested change with Gemini…");
+ ].join("\n\n");
+ const clear=aiPending("generate");
  try{
-  const result=await window.KRISHN_API.generate({prompt,model:detail.model,mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"});
+  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"});
+  if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
-  touch(project);refresh();
-  add("a","Project updated successfully. Preview and Code now show the generated version.");
- }catch(error){add("a","Edit blocked: "+(error?.message||"Generation failed. The current project was not changed."));}
+  touch(project);refresh();clear();
+ }catch(error){clear();add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed."));}
 });
+
 
 // ---- the project screen (KRISHN STUDIO's editor: Preview / Files / Code / More) ----
 function openProj(p){cur=p;push(()=>p.name,pProject)}
@@ -1115,9 +1170,10 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Build API failed with HTTP "+response.status));if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;}
+   async chat(input){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Chat API failed with HTTP "+response.status));if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply.");return payload.data;}
   }
  }
  window.KRISHN_API=apiClient(null);
