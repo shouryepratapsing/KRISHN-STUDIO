@@ -195,9 +195,10 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
 /* Shared premium confirmation surface for account, browser and connector actions */
 .dlk{
- background:radial-gradient(80% 55% at 50% 45%,rgba(64,87,140,.13),transparent 78%),rgba(0,0,0,.56);
- -webkit-backdrop-filter:blur(18px) saturate(1.22);
- backdrop-filter:blur(18px) saturate(1.22);
+ /* Keep the current screen visible under the confirmation; soften, don't hide it. */
+ background:rgba(8,10,16,.34);
+ -webkit-backdrop-filter:blur(15px) saturate(1.25);
+ backdrop-filter:blur(15px) saturate(1.25);
 }
 .dlg.premium-dialog{
  width:min(400px,calc(100% - 36px));
