@@ -26,8 +26,8 @@ jobs:
         run: |
           mkdir -p _site
           gzip -dc source/index.html.gz > _site/index.html
-          python3 scripts/decode_gzip_b64.py source/login.html.gz.b64 _site/login.html
-          python3 scripts/decode_gzip_b64.py source/sso-callback.html.gz.b64 _site/sso-callback.html
+          cp source/login.html _site/login.html
+          cp source/sso-callback.html _site/sso-callback.html
       - name: Verify generated auth pages
         run: |
           test -s _site/login.html
