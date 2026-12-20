@@ -318,6 +318,8 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
 .ai-pending-stack{display:flex;flex-direction:column;gap:8px}
 .bub{white-space:pre-wrap;overflow-wrap:anywhere}
+.cu,.cu .bub,.ca,.ca p{color:var(--ink)}
+.ai-text-loading{color:var(--ink3);background:none;background-clip:border-box;-webkit-background-clip:border-box;-webkit-text-fill-color:currentColor}
 .ai-pending-stack .ai-text-loading{width:max-content;max-width:100%}
 </style>
 </head>
@@ -376,12 +378,12 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 <script>
 const $=s=>document.querySelector(s);
 // Demo user: replace with the logged-in user's name, handle, avatar and credits.
-const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:10,used:5.2};
+const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
 ["#av","#av2"].forEach(s=>$(s).textContent=ini);
 $("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;$("#pl").textContent=u.plan;
 $("#gt").textContent="Let’s build something,";const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
-function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(left)left.textContent=(u.total-u.used).toFixed(1)+" left";if(fill)fill.style.width=(u.used/u.total*100)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
+function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(!Number.isFinite(u.total)||!Number.isFinite(u.used)){if(left)left.textContent="—";if(fill)fill.style.width="0%";if(cap)cap.textContent="Live credit balance is not connected yet";return}const remaining=Math.max(0,u.total-u.used);if(left)left.textContent=remaining.toFixed(1)+" left";if(fill)fill.style.width=(u.total>0?u.used/u.total*100:0)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
 paint();
 
 // profile tab
@@ -484,7 +486,7 @@ async function runChatReply(message,model){
  try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()});clear();add("a",response.text)}
  catch(error){clear();add("a","Reply failed: "+(error?.message||"The chat request failed."));}
 }
-async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();await runBuildPrompt(t,{mode:$("#tpl").textContent.trim(),dimension:dim})}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select a Gemini model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -548,10 +550,11 @@ addEventListener("orientationchange",()=>setTimeout(()=>{base=Hh()},500));
 Object.assign(ic,{drafts:'<rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/><path d="m11 17 6-6 1.5 1.5-6 6-2 .5z"/>',files:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',analytics:'<path d="M4 4v16h16"/><path d="m8 15 3-4 3 3 5-6"/>',storage:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 12h18M7 15h.01"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',pay:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',usage:'<path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/>',hist:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.2 10.8 6.6-3.6M8.2 13.2l6.6 3.6"/>',pub:'<path d="M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>'});
 const sv=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic[k]+'</svg>';
 const cws=$("#cws"),cwk=$("#cwk"),tpb=$("#cwt2");
-function paintSheet(){const l=Math.max(0,u.total-u.used);
- $("#cwsb").innerHTML='<button class="crd"><div class="t">Credits<span>'+l.toFixed(2)+' left '+CH+'</span></div><div class="cbar"><i style="width:'+(l/u.total*100)+'%"></i></div><div class="cnote"><b></b>Daily credits reset at midnight UTC</div></button>'
+function paintSheet(){
+ $("#cwsb").innerHTML='<div class="crd"><div class="t">Credits<span>Not connected</span></div><div class="cnote"><b></b>Live credit balance will appear after a server-side credit ledger is connected. No demo balance is shown.</div></div>'
  +'<div class="shr"><button>'+sv("share")+'Share</button><button>'+sv("pub")+'Publish</button></div>'
- +R("drafts","Drafts",1)+"<hr>"+R("files","Files")+R("analytics","Analytics")+R("db","Database")+R("people","Users")+R("storage","Storage")+R("key","Secrets")+R("ai","AI",1)+R("pay","Payments")+R("mail","Emails")+R("web","Domains")+R("conn","Connectors",1)+R("shd","Security",1)+R("usage","Usage")+R("gear","Settings",1)+R("dv","Developer",1)+"<hr>"+R("hist","History")+"<hr>"+R("gift","Get free credits")}
+ +R("drafts","Drafts",1)+"<hr>"+R("files","Files")+R("analytics","Analytics")+R("db","Database")+R("people","Users")+R("storage","Storage")+R("key","Secrets")+R("ai","AI",1)+R("pay","Payments")+R("mail","Emails")+R("web","Domains")+R("conn","Connectors",1)+R("shd","Security",1)+R("usage","Usage")+R("gear","Settings",1)+R("dv","Developer",1)+"<hr>"+R("hist","History")+"<hr>"+R("gift","Get free credits")
+}
 function openSheet(){paintSheet();cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition="";cws.hidden=cwk.hidden=false;cws.scrollTop=0;tpb.setAttribute("aria-expanded","true");$("#ci").blur()}
 function closeSheet(anim){tpb.setAttribute("aria-expanded","false");if(cws.hidden)return;
  const fin=()=>{cws.hidden=cwk.hidden=true;cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition=""};
@@ -700,7 +703,7 @@ addEventListener("resize",()=>go(idx));go(0);
 // ===== v2 core: helpers, page stack, sheets, dialogs =====
 const LINKS={docs:"",help:"",status:"",discord:"",x:"",youtube:"",ios:"",android:"",desktop:""}; // put your real URLs here
 const HOST="yourapp.dev"; // placeholder host used for publish / invite links
-const PLANS=[["Free",10,"Daily credits, public projects"],["Pro",100,"More credits, private projects, code editing"],["Business",300,"Teams, templates, hooks, security center"],["Enterprise",1000,"SSO, audit logs, data controls"]];
+const PLANS=["Free","Pro","Business","Enterprise"];
 const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$(".app");
@@ -787,7 +790,7 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.flo
 // ===== v2 account: login/logout, profile, preferences, security, personalization, devices =====
 function applyUser(){const i=u.name[0].toUpperCase();["#av","#av2"].forEach(s=>$(s).textContent=i);$("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;AS[0][0]=u.full;WS[0][0]=g("wsn",u.name+"’s KRISHN STUDIO");const gm=$("#gt .mu");if(gm)gm.textContent=u.name;const ph=$("#pfl .ph");if(ph)ph.innerHTML=`<span class="av big">${i}</span><span><b>${esc(u.full)}</b><small>${esc(u.email)}</small></span>${CH}`}
 if(g("full"))Object.assign(u,{full:g("full"),name:g("full").split(" ")[0],handle:g("handle",u.handle)});
-if(g("plan")){u.plan=g("plan");u.total=(PLANS.find(p=>p[0]===u.plan)||PLANS[0])[1];$("#pl").textContent=u.plan}
+$("#pl").textContent=u.plan;
 applyUser();
 
 // login screen shown after "Log out"
@@ -875,15 +878,12 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 function pPlans(b){
- const left=Math.max(0,u.total-u.used);
- b.append(card(`<b>${esc(u.plan)} plan</b><div class="cbar"><i style="width:${Math.min(100,left/u.total*100)}%"></i></div><small>${left.toFixed(2)} of ${u.total} credits left · daily credits reset at midnight UTC</small>`));
+ b.append(card('<b>Credit balance unavailable</b><small>A live server-side credit ledger and payment provider are not connected. The previous 10-credit balance was demo data, so it has been removed. No usage is being charged or deducted by this screen.</small>'));
  b.append(sl("Plans"));
- PLANS.forEach(([n,c,d])=>{const cur=n===u.plan;b.append(navRow(null,n,{sub:c+" credits · "+d,val:cur?"Current":(n==="Enterprise"?"Contact":"Switch"),on:()=>{if(cur)return;if(n==="Enterprise"){note("Contact sales to get Enterprise");return}ask("Switch to "+n+"?","Demo only: no payment is taken. Connect billing to make this real.","Switch",false,()=>{u.plan=n;u.total=c;st("plan",n);$("#pl").textContent=n;paint();aud("Plan changed to "+n);note("You're on "+n);refresh()})}}))});
+ PLANS.forEach(name=>b.append(navRow(null,name,{sub:"Plan activation and billing are not connected",val:name===u.plan?"Current label":"Unavailable"})));
  b.append(sl("Credit usage"));
- const rows=usage.slice(0,12);if(u.used>0)b.append(kv("Before this session",""+Math.max(0,Math.round((u.used-usage.reduce((a,x)=>a+x.c,0))*10)/10)+" credits"));
- if(!rows.length)b.append(note2("No usage recorded yet this session."));
- rows.forEach(x=>b.append(E("div","kv",`<span>${esc(x.kind)} · ${esc(x.proj||"Chat")} · ${ago(x.t)}</span><b>${x.c}</b>`)));
- b.append(btn("Get free credits","g w",()=>push("Get free credits",pReferral),"gift"))}
+ b.append(note2("No server-side credit ledger is connected. Session-only demo entries are not treated as billable usage."));
+}
 
 const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
 $("#upgrade").addEventListener("click",openPlans);
