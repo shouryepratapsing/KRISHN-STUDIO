@@ -318,6 +318,8 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
 .ai-pending-stack{display:flex;flex-direction:column;gap:8px}
 .bub{white-space:pre-wrap;overflow-wrap:anywhere}
+.cu,.cu .bub,.ca,.ca p{color:var(--ink)}
+.ai-text-loading{color:var(--ink3);background:none;background-clip:border-box;-webkit-background-clip:border-box;-webkit-text-fill-color:currentColor}
 .ai-pending-stack .ai-text-loading{width:max-content;max-width:100%}
 </style>
 </head>
@@ -376,12 +378,12 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 <script>
 const $=s=>document.querySelector(s);
 // Demo user: replace with the logged-in user's name, handle, avatar and credits.
-const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:10,used:5.2};
+const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
 ["#av","#av2"].forEach(s=>$(s).textContent=ini);
 $("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;$("#pl").textContent=u.plan;
 $("#gt").textContent="Let’s build something,";const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
-function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(left)left.textContent=(u.total-u.used).toFixed(1)+" left";if(fill)fill.style.width=(u.used/u.total*100)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
+function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(!Number.isFinite(u.total)||!Number.isFinite(u.used)){if(left)left.textContent="—";if(fill)fill.style.width="0%";if(cap)cap.textContent="Live credit balance is not connected yet";return}const remaining=Math.max(0,u.total-u.used);if(left)left.textContent=remaining.toFixed(1)+" left";if(fill)fill.style.width=(u.total>0?u.used/u.total*100:0)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
 paint();
 
 // profile tab
@@ -484,7 +486,7 @@ async function runChatReply(message,model){
  try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()});clear();add("a",response.text)}
  catch(error){clear();add("a","Reply failed: "+(error?.message||"The chat request failed."));}
 }
-async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();await runBuildPrompt(t,{mode:$("#tpl").textContent.trim(),dimension:dim})}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select a Gemini model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -548,10 +550,11 @@ addEventListener("orientationchange",()=>setTimeout(()=>{base=Hh()},500));
 Object.assign(ic,{drafts:'<rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/><path d="m11 17 6-6 1.5 1.5-6 6-2 .5z"/>',files:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',analytics:'<path d="M4 4v16h16"/><path d="m8 15 3-4 3 3 5-6"/>',storage:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 12h18M7 15h.01"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/>',pay:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',usage:'<path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/>',hist:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.2 10.8 6.6-3.6M8.2 13.2l6.6 3.6"/>',pub:'<path d="M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>'});
 const sv=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic[k]+'</svg>';
 const cws=$("#cws"),cwk=$("#cwk"),tpb=$("#cwt2");
-function paintSheet(){const l=Math.max(0,u.total-u.used);
- $("#cwsb").innerHTML='<button class="crd"><div class="t">Credits<span>'+l.toFixed(2)+' left '+CH+'</span></div><div class="cbar"><i style="width:'+(l/u.total*100)+'%"></i></div><div class="cnote"><b></b>Daily credits reset at midnight UTC</div></button>'
+function paintSheet(){
+ $("#cwsb").innerHTML='<div class="crd"><div class="t">Credits<span>Not connected</span></div><div class="cnote"><b></b>Live credit balance will appear after a server-side credit ledger is connected. No demo balance is shown.</div></div>'
  +'<div class="shr"><button>'+sv("share")+'Share</button><button>'+sv("pub")+'Publish</button></div>'
- +R("drafts","Drafts",1)+"<hr>"+R("files","Files")+R("analytics","Analytics")+R("db","Database")+R("people","Users")+R("storage","Storage")+R("key","Secrets")+R("ai","AI",1)+R("pay","Payments")+R("mail","Emails")+R("web","Domains")+R("conn","Connectors",1)+R("shd","Security",1)+R("usage","Usage")+R("gear","Settings",1)+R("dv","Developer",1)+"<hr>"+R("hist","History")+"<hr>"+R("gift","Get free credits")}
+ +R("drafts","Drafts",1)+"<hr>"+R("files","Files")+R("analytics","Analytics")+R("db","Database")+R("people","Users")+R("storage","Storage")+R("key","Secrets")+R("ai","AI",1)+R("pay","Payments")+R("mail","Emails")+R("web","Domains")+R("conn","Connectors",1)+R("shd","Security",1)+R("usage","Usage")+R("gear","Settings",1)+R("dv","Developer",1)+"<hr>"+R("hist","History")+"<hr>"+R("gift","Get free credits")
+}
 function openSheet(){paintSheet();cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition="";cws.hidden=cwk.hidden=false;cws.scrollTop=0;tpb.setAttribute("aria-expanded","true");$("#ci").blur()}
 function closeSheet(anim){tpb.setAttribute("aria-expanded","false");if(cws.hidden)return;
  const fin=()=>{cws.hidden=cwk.hidden=true;cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition=""};
@@ -700,7 +703,7 @@ addEventListener("resize",()=>go(idx));go(0);
 // ===== v2 core: helpers, page stack, sheets, dialogs =====
 const LINKS={docs:"",help:"",status:"",discord:"",x:"",youtube:"",ios:"",android:"",desktop:""}; // put your real URLs here
 const HOST="yourapp.dev"; // placeholder host used for publish / invite links
-const PLANS=[["Free",10,"Daily credits, public projects"],["Pro",100,"More credits, private projects, code editing"],["Business",300,"Teams, templates, hooks, security center"],["Enterprise",1000,"SSO, audit logs, data controls"]];
+const PLANS=["Free","Pro","Business","Enterprise"];
 const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$(".app");
@@ -787,7 +790,7 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.flo
 // ===== v2 account: login/logout, profile, preferences, security, personalization, devices =====
 function applyUser(){const i=u.name[0].toUpperCase();["#av","#av2"].forEach(s=>$(s).textContent=i);$("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;AS[0][0]=u.full;WS[0][0]=g("wsn",u.name+"’s KRISHN STUDIO");const gm=$("#gt .mu");if(gm)gm.textContent=u.name;const ph=$("#pfl .ph");if(ph)ph.innerHTML=`<span class="av big">${i}</span><span><b>${esc(u.full)}</b><small>${esc(u.email)}</small></span>${CH}`}
 if(g("full"))Object.assign(u,{full:g("full"),name:g("full").split(" ")[0],handle:g("handle",u.handle)});
-if(g("plan")){u.plan=g("plan");u.total=(PLANS.find(p=>p[0]===u.plan)||PLANS[0])[1];$("#pl").textContent=u.plan}
+$("#pl").textContent=u.plan;
 applyUser();
 
 // login screen shown after "Log out"
@@ -875,117 +878,11 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 function pPlans(b){
- const left=Math.max(0,u.total-u.used);
- b.append(card(`<b>${esc(u.plan)} plan</b><div class="cbar"><i style="width:${Math.min(100,left/u.total*100)}%"></i></div><small>${left.toFixed(2)} of ${u.total} credits left · daily credits reset at midnight UTC</small>`));
+ b.append(card('<b>Credit balance unavailable</b><small>A live server-side credit ledger and payment provider are not connected. The previous 10-credit balance was demo data, so it has been removed. No usage is being charged or deducted by this screen.</small>'));
  b.append(sl("Plans"));
- PLANS.forEach(([n,c,d])=>{const cur=n===u.plan;b.append(navRow(null,n,{sub:c+" credits · "+d,val:cur?"Current":(n==="Enterprise"?"Contact":"Switch"),on:()=>{if(cur)return;if(n==="Enterprise"){note("Contact sales to get Enterprise");return}ask("Switch to "+n+"?","Demo only: no payment is taken. Connect billing to make this real.","Switch",false,()=>{u.plan=n;u.total=c;st("plan",n);$("#pl").textContent=n;paint();aud("Plan changed to "+n);note("You're on "+n);refresh()})}}))});
+ PLANS.forEach(name=>b.append(navRow(null,name,{sub:"Plan activation and billing are not connected",val:name===u.plan?"Current label":"Unavailable"})));
  b.append(sl("Credit usage"));
- const rows=usage.slice(0,12);if(u.used>0)b.append(kv("Before this session",""+Math.max(0,Math.round((u.used-usage.reduce((a,x)=>a+x.c,0))*10)/10)+" credits"));
- if(!rows.length)b.append(note2("No usage recorded yet this session."));
- rows.forEach(x=>b.append(E("div","kv",`<span>${esc(x.kind)} · ${esc(x.proj||"Chat")} · ${ago(x.t)}</span><b>${x.c}</b>`)));
- b.append(btn("Get free credits","g w",()=>push("Get free credits",pReferral),"gift"))}
-
-const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
-$("#upgrade").addEventListener("click",openPlans);
-
-// --- Referral ---
-function pReferral(b){const link="https://"+HOST+"/invite/"+u.handle.replace("@","");
- b.append(card(`<b>Invite friends, earn credits</b><small>Share your link. When a friend signs up, you both get bonus credits.</small>`));
- b.append(fld("Your invite link",link,{ro:1}));b.append(btn("Copy link","w",()=>copy(link,"Invite link copied"),"copy"));
- if(navigator.share)b.append(btn("Share…","g w",()=>navigator.share({title:"Build with me",url:link}).catch(()=>{}),"share"));
- b.append(sl("How it works"));["Share your link","A friend signs up","You both earn credits"].forEach((t,i)=>b.append(E("div","kv",`<span>Step ${i+1}</span><b>${t}</b>`)));
- b.append(kv("Friends joined","0"),kv("Credits earned","0"))}
-
-// --- Domains (workspace + project) ---
-function pDomains(key){return b=>{const list=g(key,[]);b.append(note2("Connect a domain you own. Add the DNS records at your registrar, then check status."));
- const l=fld("Domain","",{ph:"app.example.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}if(list.some(x=>x.d===v)){note("Already added");return}list.push({d:v,s:"Pending DNS"});st(key,list);aud("Domain added: "+v);refresh()}));
- b.append(btn("Buy a domain","g w",()=>note("Domain purchase isn't connected yet"),"web"));
- b.append(sl("Domains"));if(!list.length)b.append(empty("web","No domains yet."));
- list.forEach(x=>b.append(navRow("web",x.d,{sub:x.s,on:()=>sheet(x.d,s=>{s.append(banner("Add these records at your DNS provider:<br>A&nbsp;&nbsp;@ → your host IP<br>TXT&nbsp;&nbsp;_verify → "+esc(rid()+rid())),navRow("check","Check status",{chev:false,on:()=>{shut();note("Still waiting for DNS to propagate")}}),navRow("trash","Remove domain",{cls:"red",chev:false,on:()=>{shut();st(key,list.filter(y=>y.d!==x.d));refresh()}}))})})))}}
-
-// --- Git ---
-function pGit(key){return b=>{b.append(note2("Sync your code with a Git provider."));[["GitHub","git"],["GitLab","git"],["Bitbucket","git"],["Azure DevOps","git"]].forEach(([n,k])=>{const kk=key+"_"+n,on=g(kk,false);b.append(navRow(k,n,{val:on?"Connected":"Connect",on:()=>{if(on)ask("Disconnect "+n+"?","","Disconnect",true,()=>{st(kk,false);refresh()});else ask("Connect "+n+"?","You'll authorize access to your repositories (demo: connects instantly).","Connect",false,()=>{st(kk,true);aud("Connected "+n);note(n+" connected");refresh()})}}))})}}
-
-// ---- the workspace rows ----
-function pWsGeneral(b){const id=g("wsid",null)||(()=>{const v="ws_"+rid()+rid();st("wsid",v);return v})();
- b.append(card(`<span class="av big" style="margin:0 auto 10px;border-radius:14px;background:#d11a7b">${esc(u.name[0].toUpperCase())}</span><b>${esc(g("wsn",u.name+"’s KRISHN STUDIO"))}</b><small>${u.plan} plan</small>`));b.lastChild.classList.add("cen");
- b.append(fld("Workspace name",g("wsn",u.name+"’s KRISHN STUDIO"),{on:v=>{v=v.trim();if(!v)return;st("wsn",v);WS[0][0]=v;note("Workspace renamed");refresh()}}),fld("Workspace ID",id,{ro:1}));
- b.append(kv("Members",""+(1+g("members",[]).length)),kv("Plan",u.plan));
- b.append(sl("Danger zone"),navRow("out","Leave workspace",{cls:"red",chev:false,on:()=>note("Owners can't leave. Transfer ownership first.")}),navRow("trash","Delete workspace",{cls:"red",chev:false,on:()=>ask("Delete workspace?","All projects in this workspace will be removed.","Delete",true,()=>{aud("Workspace deletion requested");note("Workspace scheduled for deletion (demo)")})}))}
-
-function pPeople(b){const mem=g("members",[]),inv=g("invites",[]);const today=new Date().toDateString();const sent=g("invday",{d:"",n:0});const used=sent.d===today?sent.n:0;
- b.append(sl("Members"));b.append(row2(u.full+" (you)",u.email,E("span","bd","Owner")));
- mem.forEach(m=>{const r=row2(m.e,"",E("span","bd",m.r));r.style.cursor="pointer";r.onclick=()=>pick(m.e,["Admin","Editor","Remove from workspace"],m.r,v=>{if(v==="Remove from workspace"){st("members",mem.filter(x=>x.e!==m.e));aud("Removed "+m.e)}else{m.r=v;st("members",mem);aud(m.e+" is now "+v)}refresh()});b.append(r)});
- b.append(sl("Invite people"));const l=fld("Email","",{type:"email",ph:"teammate@company.com"});const i=l.querySelector(".fi");b.append(l);
- b.append(pickRow("Role","inv_role",["Admin","Editor"],"Editor"));
- b.append(btn("Send invite","w",()=>{const v=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(v)){note("Enter a valid email");return}if(u.plan==="Free"&&used>=5){note("Free plan: 5 invites per day");return}if(mem.some(x=>x.e===v)||inv.some(x=>x.e===v)){note("Already invited");return}inv.push({e:v,r:g("inv_role","Editor")});st("invites",inv);st("invday",{d:today,n:used+1});aud("Invited "+v);note("Invite sent");refresh()}));
- b.append(note2(u.plan==="Free"?"Free plan: up to 5 email invites per day ("+used+" used today).":"No daily invite limit on your plan."));
- if(inv.length){b.append(sl("Pending invites"));inv.forEach(x=>{const r=row2(x.e,"Invited as "+x.r);r.append(icoBtn("x","Revoke invite",()=>{st("invites",inv.filter(y=>y.e!==x.e));refresh()}));b.append(r)})}
- b.append(sl("Credit limits"),pickRow("Default member credit limit","mlimit",["No limit","5 credits","10 credits","20 credits"],"No limit",{icon:"usage"}))}
-
-function pSlack(b){const on=g("slack",false);b.append(card(`<b>Chat with KRISHN STUDIO in Slack</b><small>${on?"Connected to your Slack workspace.":"Build and ask questions from any Slack channel."}</small>`));b.append(btn(on?"Disconnect Slack":"Add to Slack",on?"d w":"w",()=>{if(on){st("slack",false);aud("Disconnected Slack");refresh()}else ask("Add to Slack?","You'll authorize KRISHN STUDIO in your Slack workspace (demo: connects instantly).","Add",false,()=>{st("slack",true);aud("Connected Slack");note("Slack connected");refresh()})},"slk"))}
-
-function pAccessScr(b){b.append(note2("Choose what KRISHN STUDIO can access in this workspace."));[["Project code","Read and edit files in your projects","acc_code"],["Chat history","Use past chats as context","acc_chats"],["Connected apps","Act through the connectors you enabled","acc_conn"],["Workspace knowledge","Use shared instructions and skills","acc_know"]].forEach(([a,s,k])=>b.append(tog(a,s,k,true,v=>aud("KRISHN STUDIO’s access: "+a+" "+(v?"on":"off")))))}
-
-function pTemplates(b){locked(b,"Business",d=>{d.append(empty("tpl","No workspace templates yet. Save a project as a template to share it with your team."))})}
-function pHooks(b){locked(b,"Business",d=>{d.append(note2("Call your webhook when something happens in the workspace."));["Before message submission","Project created","Project deleted","Project published","Project transferred"].forEach(n=>{d.append(tog(n,"","hook_"+n,false));d.append(fld("Webhook URL for “"+n+"”","",{ph:"https://example.com/hook"}))})})}
-function pConnSet(b){locked(b,"Business",d=>{d.append(tog("Members can add connectors","","cs_add",true),tog("Require admin approval","For new connectors","cs_appr",false),tog("Allow custom MCP servers","","cs_mcp",false),navRow("conn","Connector logs",{on:()=>{}}))})}
-function pMcp(b){const url="https://"+HOST+"/mcp";b.append(tog("Enable MCP server","Let AI assistants build and manage projects","mcp_on",false,v=>aud("MCP server "+(v?"enabled":"disabled"))));b.append(fld("Server URL",url,{ro:1}),btn("Copy URL","w",()=>copy(url,"URL copied"),"copy"));const cfg=JSON.stringify({mcpServers:{krishnStudio:{url}}},null,2);b.append(sl("Client config"),E("pre","cod",esc(cfg)),btn("Copy config","g w",()=>copy(cfg,"Config copied"),"copy"))}
-function pDev(b){locked(b,"Enterprise",d=>{["API reference","SDKs","Webhooks","Rate limits"].forEach(n=>d.append(navRow("dv",n,{})))})}
-function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye"}));b.append(tog("Members can publish apps","","pv_pub",true),tog("Allow members to transfer projects","Editor project transfers","pv_tr",false),tog("Scan for sensitive data","Check projects for leaked keys and personal data","pv_scan",true),tog("Opt out of AI model training","Workspace content isn't used to train models","notrain_ws",false))}
-function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);const l=fld("Domain","",{ph:"company.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}list.push({d:v});st("vdom",list);aud("Verified domain added: "+v);refresh()}));
- list.forEach(x=>{const r=row2(x.d,"Add a TXT record to verify");r.append(icoBtn("trash","Remove",()=>{st("vdom",list.filter(y=>y.d!==x.d));refresh()}));b.append(r)});
- b.append(sl("Single sign-on"),navRow("idn","Workspace SSO",{badge:"Business",on:()=>push("Workspace SSO",bb=>locked(bb,"Business",d=>{d.append(fld("Identity provider URL","",{ph:"https://login.company.com"}),tog("Require SSO to join","","sso_req",false))}))}))}
-function pKeys(b){const keys=g("keys",[]),oc=g("oauth",[]);b.append(sl("API keys"),btn("Create API key","w",()=>ask("Create API key","Give it a name.","Create",false,n=>{const k="sk_"+rid()+rid()+rid()+rid();keys.push({id:rid(),n,m:"sk_…"+k.slice(-4),t:Date.now()});st("keys",keys);aud("API key created: "+n);ask("Copy your key now","It won't be shown again:\n"+k,"Copy",false,()=>copy(k,"Key copied"));refresh()},{ph:"e.g. CI pipeline",req:1}),"key"));
- if(!keys.length)b.append(note2("No API keys yet."));keys.forEach(k=>{const r=row2(k.n,k.m+" · created "+ago(k.t));r.append(icoBtn("trash","Revoke key",()=>ask("Revoke “"+k.n+"”?","Apps using it will stop working.","Revoke",true,()=>{st("keys",keys.filter(x=>x.id!==k.id));aud("API key revoked: "+k.n);refresh()})));b.append(r)});
- b.append(sl("OAuth clients"),btn("Create OAuth client","g w",()=>ask("Create OAuth client","Redirect URI","Create",false,uri=>{oc.push({id:rid(),n:"Client "+(oc.length+1),uri,cid:"cl_"+rid()+rid()});st("oauth",oc);aud("OAuth client created");refresh()},{ph:"https://example.com/callback",req:1}),"plus"));
- oc.forEach(c=>{const r=row2(c.n,c.cid+" · "+c.uri);r.append(icoBtn("copy","Copy client ID",()=>copy(c.cid,"Client ID copied")));b.append(r)})}
-function pAppPerm(b){b.append(pickRow("Default app level","applvl",["Public","Workspace only","Private"],"Workspace only",{icon:"app",sub:"Who can open published apps by default"}));b.append(tog("Allow apps to call external services","","ap_ext",true),tog("Require review before publishing","","ap_rev",false))}
-function pDataCtl(b){locked(b,"Enterprise",d=>{["Amazon S3","Azure Blob Storage","Azure Log Analytics","Google Cloud Storage","Splunk"].forEach(n=>d.append(tog("Export to "+n,"","dx_"+n,false)))})}
-function pAudit(b){locked(b,"Enterprise",d=>{if(!audit.length)d.append(empty("aud","No events yet."));audit.slice(0,25).forEach(a=>d.append(E("div","kv",`<span>${esc(a.m)}</span><b>${ago(a.t)}</b>`)))})}
-function pSecCenter(b){locked(b,"Business",d=>{d.append(kv("Open findings","0"),kv("Projects scanned",""+g("pr",[]).length),kv("Exposed secrets","0"))})}
-
-const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys & OAuth":["API keys & OAuth",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
-
-// open the right screen when a settings row is tapped
-$("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const lab=[...b.childNodes].find(n=>n.nodeType===3);const name=lab?lab.textContent.trim():"";const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const first=(acc?AS:WS).find(x=>typeof x!=="string")[0];const s=name===first?map[0]:map[name];if(s)push(s[0],s[1])});
-
-// ===== v2 projects: model, demos, project screen (Preview / Files / Code / More) =====
-const slug=s=>(s||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"project";
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-
-// ---- demo apps that live inside each project / template ----
-const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
-const DEMOS={
- coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
- habit:n=>doc(n,`body{background:#0f1115;color:#f4f4f6;padding:22px 18px}h1{font-size:28px}#s{color:#9aa0ac;margin:6px 0 18px}ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#181b22;margin-bottom:10px;cursor:pointer}li span{width:26px;height:26px;border-radius:50%;border:2px solid #3b4252;display:grid;place-items:center;font-size:14px}li.on span{background:#22c55e;border-color:#22c55e;color:#04130d}li em{margin-left:auto;font-style:normal;color:#f59e0b}.w{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:20px}.w i{flex:1;border-radius:8px;background:#6366f1}`,`<h1>Today</h1><p id="s"></p><ul id="l"></ul>\n<div class="w"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:30%"></i></div>\n<script>\nvar H=[['Drink water',3],['Read 20 pages',5],['Walk 30 min',2],['Meditate',7]],done={};\nfunction d(){var h='',c=0;H.forEach(function(x,i){var on=done[i];if(on)c++;h+='<li class="'+(on?'on':'')+'" onclick="t('+i+')"><span>'+(on?'✓':'')+'</span>'+x[0]+'<em>'+(x[1]+(on?1:0))+' 🔥</em></li>'});document.getElementById('l').innerHTML=h;document.getElementById('s').textContent=c+' of '+H.length+' done'}\nwindow.t=function(i){done[i]=!done[i];d()};d();\n<\/script>`),
- wedding:n=>doc(n,`body{background:#fdf2f4;color:#4a2530;display:grid;place-items:center;min-height:100vh;padding:20px}.c{max-width:340px;width:100%;text-align:center;padding:36px 24px;border-radius:24px;background:#fff;box-shadow:0 20px 50px -20px rgba(180,60,90,.4);border:1px solid #f6d5dc}.k{letter-spacing:.3em;font-size:12px;color:#b8506a}h1{font:italic 700 38px Georgia,serif;margin:14px 0}.d{margin:18px 0;padding:14px;border-radius:14px;background:#fdf2f4}button{margin-top:6px;padding:12px 26px;border:0;border-radius:99px;background:#b8506a;color:#fff;font-weight:700}`,`<div class="c"><div class="k">YOU ARE INVITED</div><h1>Aarav &amp; Meera</h1><p>are getting married</p><div class="d"><b>Saturday, 14 February</b><br>5:30 PM · The Garden Court, Jaipur</div><button id="b" onclick="this.textContent='Thank you! See you there 💍'">RSVP</button></div>`),
- pet:n=>doc(n,`body{background:#f4f8ff;color:#152238}header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;font-weight:700}#c{padding:6px 12px;border-radius:99px;background:#2563eb;color:#fff;font-size:14px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 24px}.p{padding:14px;border-radius:18px;background:#fff;box-shadow:0 6px 18px -10px rgba(21,34,56,.4)}.p i{display:grid;place-items:center;height:80px;border-radius:12px;background:#e6efff;font-size:38px;font-style:normal}.p b{display:block;margin-top:10px}.p span{color:#5b6b85;font-size:14px}.p button{margin-top:10px;width:100%;padding:9px;border:0;border-radius:12px;background:#152238;color:#fff;font-weight:600}h1{padding:6px 20px 14px;font-size:24px}`,`<header><span>🐾 Pet Store</span><span id="c">Cart 0</span></header><h1>Everything your pet needs</h1>\n<div class="g"><div class="p"><i>🦴</i><b>Chew bone</b><span>₹199</span><button onclick="a()">Add</button></div><div class="p"><i>🐟</i><b>Fish flakes</b><span>₹99</span><button onclick="a()">Add</button></div><div class="p"><i>🧶</i><b>Cat toy</b><span>₹149</span><button onclick="a()">Add</button></div><div class="p"><i>🛏️</i><b>Pet bed</b><span>₹899</span><button onclick="a()">Add</button></div></div>\n<script>\nvar n=0;function a(){n++;document.getElementById('c').textContent='Cart '+n}\n<\/script>`),
- landing:n=>doc(n,`body{background:#0b0b10;color:#f4f4f6}header{display:flex;justify-content:space-between;padding:18px 24px}main{padding:56px 24px;text-align:center}h1{font-size:38px;line-height:1.1;margin-bottom:12px}p{color:#a1a1ad}.btn{display:inline-block;margin-top:20px;padding:12px 24px;border-radius:99px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-weight:700}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:36px}.c{padding:20px;border-radius:16px;background:#17171f}`,`<header><b>${n}</b><span>Menu</span></header><main><h1>Build something people love</h1><p>A clean landing page template.</p><span class="btn">Get started</span><div class="g"><div class="c">Fast</div><div class="c">Simple</div><div class="c">Yours</div></div></main>`),
- dash:n=>doc(n,`body{background:#f6f7fb;color:#151826;padding:18px}h1{font-size:24px;margin-bottom:14px}.s{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{padding:14px;border-radius:16px;background:#fff;box-shadow:0 4px 14px -8px rgba(0,0,0,.3)}.k span{color:#6b7280;font-size:13px}.k b{display:block;font-size:24px}.ch{margin-top:12px;padding:16px;border-radius:16px;background:#fff;display:flex;align-items:flex-end;gap:8px;height:150px}.ch i{flex:1;border-radius:8px 8px 0 0;background:#6366f1}`,`<h1>Dashboard</h1><div class="s"><div class="k"><span>Revenue</span><b>₹84k</b></div><div class="k"><span>Orders</span><b>1,204</b></div><div class="k"><span>Visitors</span><b>9.8k</b></div><div class="k"><span>Conversion</span><b>3.4%</b></div></div><div class="ch"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:95%"></i></div>`),
- portfolio:n=>doc(n,`body{background:#faf9f7;color:#1c1917;padding:22px 18px}h1{font-size:30px}p{color:#78716c;margin:6px 0 20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g i{display:block;border-radius:14px;aspect-ratio:1}.g i:nth-child(1){background:#fda4af;grid-row:span 2;aspect-ratio:auto}.g i:nth-child(2){background:#fcd34d}.g i:nth-child(3){background:#86efac}.g i:nth-child(4){background:#93c5fd}.g i:nth-child(5){background:#c4b5fd}`,`<h1>${n}</h1><p>Selected work, 2026</p><div class="g"><i></i><i></i><i></i><i></i><i></i></div>`),
- site:n=>doc(n,`body{background:#0b0b10;color:#f4f4f6;text-align:center;padding:60px 24px}h1{font-size:36px}p{color:#a1a1ad;margin-top:10px}`,`<h1>${n}</h1><p>Your project starts here.</p>`)};
-const genHTML=p=>p.generatedHtml||(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
-
-// ---- model ----
-function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:"private",mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
-let PR=g("pr",null);
-if(!PR){const t=Date.now(),dm=["coffee","habit","wedding","pet"];PR=LB.p.map((p,i)=>{const o=mkProj(p[0],p[2],p[1],dm[i]);o.ts=t-(i+1)*86400000;o.hist=[{n:1,msg:"Created "+p[0],t:o.ts}];return o});const w=PR.find(p=>p.demo==="wedding"),pe=PR.find(p=>p.demo==="pet");if(w){w.shared=true;w.mine=false}if(pe){pe.pub=true;pe.slug="pet-store";pe.pubAt=t-3*86400000}st("pr",PR)}
-const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
-let cur=null;
-const P=()=>cur||PR[0];
-const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
-window.addEventListener("krishn:build-generated",event=>{
- const detail=event.detail||{},result=detail.result;
- if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
- const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
- const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;
- project.buildMode=detail.mode||"Website";
- project.dimension=detail.dimension||"2D";
- project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
- project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now()}];
- PR.unshift(project);savePR();paintLB();cw.hidden=true;openProj(project);
+ b.append(note2("No server-side credit ledger is connected. Session-only demo entries are not treated as billable usage."));
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
