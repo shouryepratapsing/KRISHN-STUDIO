@@ -3,6 +3,8 @@ name: Deploy KRISHN STUDIO to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,10 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,11 +26,27 @@ jobs:
         run: |
           mkdir -p _site
           gzip -dc source/index.html.gz > _site/index.html
+          cp source/login.html _site/login.html
+          cp source/sso-callback.html _site/sso-callback.html
+      - name: Verify generated auth pages
+        run: |
+          test -s _site/login.html
+          test -s _site/sso-callback.html
+          grep -q 'oauth_huggingface' _site/login.html
+          grep -q 'handleRedirectCallback' _site/sso-callback.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
