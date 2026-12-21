@@ -520,7 +520,7 @@ async function runChatReply(message,model){
  catch(error){clear();add("a",error?.name==="AbortError"?"Response stopped.":"Reply failed: "+(error?.message||"The chat request failed."));}
  finally{restore()}
 }
-async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt();return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -562,7 +562,7 @@ function sendC(t){
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
- if(!model){add("a","Select a Gemini model before sending.");return}
+ if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt();return}
  if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
  if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
@@ -912,11 +912,11 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 function pPlans(b){
- b.append(card('<b>Credit balance unavailable</b><small>A live server-side credit ledger and payment provider are not connected. The previous 10-credit balance was demo data, so it has been removed. No usage is being charged or deducted by this screen.</small>'));
+ b.append(card('<b>Pro unlocks 3D creation</b><small>3D websites, interactive scenes and 3D models are Pro features. Free includes 2D creation. Pro checkout is not connected yet, so no payment can be taken here.</small>'));
  b.append(sl("Plans"));
- PLANS.forEach(name=>b.append(navRow(null,name,{sub:"Plan activation and billing are not connected",val:name===u.plan?"Current label":"Unavailable"})));
+ PLANS.forEach(name=>b.append(navRow(null,name,{sub:name==="Pro"?"Unlock 3D creation":"2D creation",val:name===u.plan?"Current plan":name==="Pro"?"Checkout unavailable":"Plan"})));
  b.append(sl("Credit usage"));
- b.append(note2("No server-side credit ledger is connected. Session-only demo entries are not treated as billable usage."));
+ b.append(note2("A live server-side credit ledger is not connected. No usage is charged or deducted by this screen."));
 }
 
 const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
