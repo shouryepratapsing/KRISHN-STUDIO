@@ -1221,8 +1221,8 @@ paintLB();
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
    async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
-   async generate(input){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Build API failed with HTTP "+response.status));if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
-   async chat(input){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Chat API failed with HTTP "+response.status));if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply.");return payload.data;}
+   async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Build API failed with HTTP "+response.status));if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
+   async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Chat API failed with HTTP "+response.status));if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply.");return payload.data;}
   }
  }
  window.KRISHN_API=apiClient(null);
@@ -1245,7 +1245,7 @@ paintLB();
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="pro"?"Pro":"Free";const planChip=$("#pl");if(planChip)planChip.textContent=u.plan}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
@@ -1330,6 +1330,8 @@ paintLB();
     transcript.appendChild(pending);
     transcript.scrollTop = transcript.scrollHeight;
 
+    const controller=new AbortController();
+    const restoreBusy=window.KRISHN_SET_SEND_BUSY?.(controller)||(()=>{});
     try {
       const config = window.KRISHN_STUDIO_CONFIG || {};
       const apiBase = String(config.API_BASE_URL || document.querySelector('meta[name="krishn-api-base-url"]')?.content || "").replace(/\/+$/, "");
@@ -1350,7 +1352,7 @@ paintLB();
           model: selectedModel(surface),
           projectContext: ""
         }),
-        signal: AbortSignal.timeout(70000)
+        signal: controller.signal
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -1365,8 +1367,8 @@ paintLB();
       addLine("assistant", answer);
     } catch (error) {
       pending.remove();
-      addLine("assistant", "Reply failed: " + (error?.message || "The chat request failed. Please try again."));
-    }
+      addLine("assistant", error?.name==="AbortError"?"Response stopped.":"Reply failed: " + (error?.message || "The chat request failed. Please try again."));
+    } finally { restoreBusy(); }
   }
 
   function handleSend(surface) {
