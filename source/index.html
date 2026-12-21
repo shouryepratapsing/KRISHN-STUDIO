@@ -56,6 +56,11 @@ textarea::placeholder{color:var(--ink3)}
 .ib{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
 .sp{flex:1}.md{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:99px;font-weight:500}
 .snd{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+.snd.is-busy{background:rgba(120,120,130,.24);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.send-progress{position:relative;display:block;width:19px;height:19px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:send-spin .72s linear infinite}
+.send-progress::after{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-radius:1px;background:currentColor}
+@keyframes send-spin{to{transform:rotate(360deg)}}
+
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{height:120px;border-radius:20px;padding:12px;display:flex;align-items:flex-end;font-weight:600;color:#fff;box-shadow:var(--shadow)}
 .li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;margin-bottom:10px;background:var(--card)}.li small{color:var(--ink3);display:block}
@@ -343,7 +348,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
  <section class="view" id="v0">
   <div class="msgs" id="msgs"><div class="gr" id="gr"><span id="gt"></span><div class="spk"><i></i><i class="b"></i><canvas id="cv"></canvas></div></div></div>
-  <div class="beam"><button class="chip dm" id="dm" aria-haspopup="true" aria-expanded="false"><span id="dml">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm" hidden><button class="row" data-d="2D"><span><b>2D</b><small>Apps, pages &amp; layouts</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="row" data-d="3D"><span><b>3D</b><small>Scenes, models &amp; depth</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div><textarea id="ta" placeholder="Build anything…"></textarea>
+  <div class="beam"><button class="chip dm" id="dm" aria-haspopup="true" aria-expanded="false"><span id="dml">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm" hidden><button class="row" data-d="2D"><span><b>2D</b><small>Apps, pages &amp; layouts</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="row" data-d="3D"><span><b>3D</b><small>Scenes, models &amp; depth · Pro</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div><textarea id="ta" placeholder="Build anything…"></textarea>
    <div class="cb"><button class="ib glass" aria-label="Add"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
     
     <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -460,6 +465,31 @@ function selectedBuildModel(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
  return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||"auto";
 }
+function isProPlan(){return String(u.plan||"Free").toLowerCase()==="pro"}
+function is3DCreateIntent(value){
+ const text=String(value||"");
+ return /\\b3d\\b|three[- ]?dimensional/i.test(text)&&(/\\b(make|build|create|generate|design|render|model|scene|website|app)\\b|banao|bana do|bnao|taiyar karo/i.test(text));
+}
+function show3DUpgradePrompt(){
+ if(isProPlan())return false;
+ askPremium("3D is a Pro feature","Free includes 2D creation. Upgrade to Pro to unlock 3D websites, scenes and models.","Upgrade to Pro",false,()=>push("Plans & credit usage",pPlans));
+ const skip=$("#dlc");if(skip)skip.textContent="Skip";
+ return true;
+}
+let activeComposerController=null;
+function setComposerBusy(controller){
+ const button=$("#cs");if(!button)return ()=>{};
+ const original=button.innerHTML;let restored=false;
+ activeComposerController=controller;
+ button.classList.add("is-busy");button.innerHTML='<span class="send-progress" aria-hidden="true"></span>';button.setAttribute("aria-label","Stop response");
+ button.onclick=()=>{if(activeComposerController===controller&&!controller.signal.aborted)controller.abort()};
+ return ()=>{
+  if(restored)return;restored=true;
+  if(activeComposerController===controller)activeComposerController=null;
+  button.classList.remove("is-busy");button.innerHTML=original;button.setAttribute("aria-label","Send");button.onclick=()=>sendC();
+ };
+}
+window.KRISHN_SET_SEND_BUSY=setComposerBusy;
 function selectedBuildMode(surface="home"){
  const selector=surface==="chat"?"#tpl2":"#tpl";
  const mode=$(selector)?.textContent.trim();
@@ -470,21 +500,25 @@ function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replac
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
+ if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){setDim("2D");show3DUpgradePrompt();return}
  if(!model){add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
- const clear=aiPending("generate");
+ const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("generate");
  try{
-  const result=await window.KRISHN_API.generate({prompt,model,mode,dimension});
+  const result=await window.KRISHN_API.generate({prompt,model,mode,dimension},controller.signal);
   clear();
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
- }catch(error){clear();add("a","Build failed: "+(error?.message||"The generation request failed."));}
+ }catch(error){clear();add("a",error?.name==="AbortError"?"Generation stopped.":"Build failed: "+(error?.message||"The generation request failed."));}
+ finally{restore()}
 }
 async function runChatReply(message,model){
+ if(is3DCreateIntent(message)&&!isProPlan()){show3DUpgradePrompt();return}
  if(!model){add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
- const clear=aiPending("chat");
- try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()});clear();add("a",response.text)}
- catch(error){clear();add("a","Reply failed: "+(error?.message||"The chat request failed."));}
+ const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("chat");
+ try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()},controller.signal);clear();add("a",response.text)}
+ catch(error){clear();add("a",error?.name==="AbortError"?"Response stopped.":"Reply failed: "+(error?.message||"The chat request failed."));}
+ finally{restore()}
 }
 async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=send;
@@ -493,7 +527,7 @@ ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefa
 
 let dim="2D";const DMS=[];
 function closeDM(){DMS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
-function setDim(d){dim=d;DMS.forEach(([b,m,l])=>{$(l).textContent=d;m.querySelectorAll("[data-d]").forEach(r=>r.classList.toggle("on",r.dataset.d===d))})}
+function setDim(d){if(d==="3D"&&!isProPlan()){show3DUpgradePrompt();return false}dim=d;DMS.forEach(([b,m,l])=>{$(l).textContent=d;m.querySelectorAll("[data-d]").forEach(r=>r.classList.toggle("on",r.dataset.d===d))});return true}
 function dmInit(b,m,l){const bt=$(b),mn=$(m);if(!mn.children.length)mn.innerHTML=$("#dmm").innerHTML;DMS.push([bt,mn,l]);
  bt.onclick=()=>{const o=mn.hidden;closeDM();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-d]").forEach(r=>{r.onclick=()=>{setDim(r.dataset.d);closeDM()}})}
