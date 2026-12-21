@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
+<!-- krishn-build:2026-12-21.7 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -389,6 +390,10 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
+const KRISHN_BUILD="2026-12-21.7";window.KRISHN_BUILD=KRISHN_BUILD;
+// Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
+// for a newer build and reloads itself once instead of running old code.
+try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
 // Demo user: replace with the logged-in user's name, handle, avatar and credits.
 const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
@@ -599,6 +604,10 @@ const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rota
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
 $("#sg").replaceChildren();$("#sg").hidden=true;
 function openCW(t){cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
+// Never fail silently: any unexpected error becomes a visible chat message.
+function surfaceError(message){try{endThinking();if(!cw.hidden)add("a","Kuch gadbad ho gayi: "+message+". Page refresh karke phir try karo.");else toast("Error: "+message)}catch(e){}}
+window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
+window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
