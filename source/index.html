@@ -485,7 +485,8 @@ function setComposerBusy(controller){
  button.onclick=()=>{if(activeComposerController===controller&&!controller.signal.aborted)controller.abort()};
  return ()=>{
   if(restored)return;restored=true;
-  if(activeComposerController===controller)activeComposerController=null;
+  if(activeComposerController!==controller)return;
+  activeComposerController=null;
   button.classList.remove("is-busy");button.innerHTML=original;button.setAttribute("aria-label","Send");button.onclick=()=>sendC();
  };
 }
