@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.8 -->
+<!-- krishn-build:2026-12-21.9 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -334,6 +334,17 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 @keyframes orbsWave{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.orbs-lattice i{animation:none;opacity:.7}}
 .stop-square{display:block;width:12px;height:12px;border-radius:3px;background:currentColor}
+.clarify-card{border:1px solid var(--line);border-radius:20px;padding:16px;background:rgba(127,127,140,.10);max-width:520px}
+.clarify-q{font-size:16px;font-weight:600;margin-bottom:12px}
+.clarify-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.clarify-opt.on{background:rgba(127,127,140,.18);border-color:var(--line)}
+.clarify-opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut,#888);flex:none;margin-top:2px}
+.clarify-opt.on .radio{background:var(--ink);box-shadow:inset 0 0 0 3px var(--bg,#111)}
+.clarify-opt small{display:block;opacity:.65;margin-top:2px}
+.clarify-input{width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit}
+.clarify-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.clarify-skip{padding:10px 16px;border-radius:99px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.clarify-submit{padding:10px 22px;border-radius:99px;border:0;background:#3b5bdb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -390,7 +401,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.8";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.9";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -546,6 +557,44 @@ function applyPromptChoices(value){
  if(type&&typeof GT!=="undefined")setG(GT,type);
  return true;
 }
+function isVagueBuild(value){
+ const stop=new Set(["banao","bana","bnao","mabao","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for"]);
+ const rest=String(value||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w));
+ return rest.length===0;
+}
+const CLARIFY_OPTIONS={
+ Animation:[["Bouncing ball","Rang-birangi ball uchhalti hui"],["Rocket launch","Rocket space mein jaata hua"],["Dil ki dhadkan","Beating heart animation"],["Kuch aur","Apne mann ka scene batao"]],
+ Website:[["Portfolio","Apne kaam dikhane wali site"],["Dukaan","Online shop / store site"],["Restaurant","Menu aur booking wali site"],["Kuch aur","Apne mann ki site batao"]],
+ App:[["Todo list","Kaam ki list wala app"],["Calculator","Hisab-kitab wala app"],["Habit tracker","Roz ki aadat track karne wala"],["Kuch aur","Apne mann ka app batao"]],
+ Game:[["Snake","Classic snake game"],["Flappy","Uddne wala flappy game"],["Tic-tac-toe","X aur O wala game"],["Kuch aur","Apne mann ka game batao"]]
+};
+function showClarifyQuestion(prompt,model,mode,dimension){
+ const options=CLARIFY_OPTIONS[mode]||CLARIFY_OPTIONS.Website;
+ const wrap=el("div","ca");const card=el("div","clarify-card");
+ card.append(el("div","clarify-q","Kis cheez ki "+mode+" banaun? Chun lo, ya apna idea likh do."));
+ let selected=null;
+ const input=el("input","clarify-input");input.placeholder="Write your own…";
+ options.forEach(([name,desc])=>{
+  const b=el("button","clarify-opt");b.type="button";
+  const radio=el("span","radio");const text=el("span");text.append(el("b","",name),el("small","",desc));
+  b.append(radio,text);
+  b.onclick=()=>{selected=name;card.querySelectorAll(".clarify-opt").forEach(x=>x.classList.toggle("on",x===b));if(name!=="Kuch aur")input.value="";else input.focus()};
+  card.append(b);
+ });
+ card.append(input);
+ const actions=el("div","clarify-actions");
+ const skip=el("button","clarify-skip","Skip");skip.type="button";
+ const submit=el("button","clarify-submit","Submit");submit.type="button";
+ skip.onclick=()=>{wrap.remove();runBuildPrompt(prompt,{model,mode,dimension})};
+ submit.onclick=()=>{
+  const subject=input.value.trim()||(selected&&selected!=="Kuch aur"?selected:"");
+  if(!subject){input.focus();toast("Pehle chun lo ya apna idea likh do");return}
+  wrap.remove();add("u",subject);
+  runBuildPrompt(subject+" "+mode.toLowerCase()+" banao",{model,mode,dimension});
+ };
+ actions.append(skip,submit);card.append(actions);wrap.append(card);
+ cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
+}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){const cur=window.KRISHN_CURRENT_PROJECT;if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
@@ -558,7 +607,6 @@ async function runBuildPrompt(prompt,options={}){
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},130000);
  try{
-  add("a","Samajh gaya — tumhari "+mode+" ("+dimension+") bana raha hoon. Thoda time lagega, Stop ball se kabhi bhi rok sakte ho.");
   const result=await window.KRISHN_API.generate({prompt,model,mode,dimension},controller.signal);
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
  }catch(error){
@@ -589,7 +637,7 @@ async function runChatReply(message,model){
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -640,7 +688,7 @@ function sendC(t){
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
  if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
- if(shouldBuild(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
+ if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
