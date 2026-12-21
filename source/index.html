@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.7 -->
+<!-- krishn-build:2026-12-21.8 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -390,7 +390,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.7";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.8";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -514,14 +514,38 @@ function selectedBuildMode(surface="home"){
  const mode=$(selector)?.textContent.trim();
  return ["Website","App","Animation","Game"].includes(mode)?mode:"Website";
 }
-function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make|website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement)\b|\b(?:2d|3d)\s+model\b|banao|bana do|bana|bnao|taiyar karo|mabao|chahiye/i.test(value)}
-function isChatOnlyIntent(value){
- const t=String(value||"").trim().toLowerCase();
- if(/^(hi+|hello+|hlo+|hey+|namaste|salam|thanks?|thank you|bye|ok+|okay|haan|nahi|good morning|good evening)[!. ]*$/.test(t))return true;
- if(/^(what|why|how|when|who|which|kya|kaise|kyu|kyun|kab|kaun|batao|samjhao|explain|tell me)\b/.test(t)&&!hasBuildIntent(t))return true;
+function hasBuildVerb(value){return /\b(build|create|generate|design|develop|make|render)\b|banao|bana do|bnao|taiyar karo|mabao|bana/i.test(value)}
+function hasBuildNoun(value){return /\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene)\b/i.test(value)}
+function hasBuildIntent(value){
+ const t=String(value||"");
+ if(hasBuildVerb(t))return true;
+ if(/chahiye/i.test(t)&&hasBuildNoun(t))return true;
+ if(hasBuildNoun(t)&&/(ke liye|for my|mera|meri|\bek\b|\bone\b|\bnew\b|naya|nayi)/i.test(t))return true;
+ if(hasBuildNoun(t)&&t.trim().split(/\s+/).length<=3)return true;
  return false;
 }
-function shouldBuild(value){return !isChatOnlyIntent(value)&&(hasBuildIntent(value)||String(value||"").trim().split(/\s+/).length>=3)}
+function isChatOnlyIntent(value){
+ const t=String(value||"").trim().toLowerCase();
+ if(hasBuildIntent(t))return false;
+ return true;
+}
+function shouldBuild(value){return hasBuildIntent(value)}
+// Prompt choices win over the selectors: "2d game banao" auto-shifts the
+// dimension to 2D and the type to Game. 3D on Free stops with the upgrade
+// answer instead of building.
+function applyPromptChoices(value){
+ const t=String(value||"").toLowerCase();
+ if(!shouldBuild(t))return true;
+ const dims=[...t.matchAll(/\b(2d|3d)\b/g)];
+ if(dims.length){
+  const wanted=dims[dims.length-1][1].toUpperCase();
+  if(wanted==="3D"&&!isProPlan()){setDim("2D");show3DUpgradePrompt(true);return false}
+  setDim(wanted);
+ }
+ const type=/\bgame\b/.test(t)?"Game":/\banimation\b/.test(t)?"Animation":/\bapp\b/.test(t)?"App":/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b/.test(t)?"Website":null;
+ if(type&&typeof GT!=="undefined")setG(GT,type);
+ return true;
+}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){const cur=window.KRISHN_CURRENT_PROJECT;if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
@@ -565,7 +589,7 @@ async function runChatReply(message,model){
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -611,6 +635,7 @@ window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.mes
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
+ if(!applyPromptChoices(t)){endThinking();return}
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
