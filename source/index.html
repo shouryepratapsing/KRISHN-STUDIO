@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.18 -->
+<!-- krishn-build:2026-12-21.19 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.18";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.19";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -1121,7 +1121,7 @@ function pPlans(b){
   PRICE_PLANS.forEach(plan=>{
    const price=cycle==="monthly"?plan.monthly:plan.yearly;
    const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
-   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right"><b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"free forever":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
+   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right">'+(cycle==="yearly"&&plan.monthly>0?'<s style="opacity:.45;font-size:15px;margin-right:6px">₹'+plan.monthly+'</s>':'')+'<b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"free forever":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
    opt.onclick=()=>{selected=plan.id;render()};
    if(selected===plan.id){
     const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
