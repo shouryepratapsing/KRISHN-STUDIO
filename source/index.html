@@ -57,9 +57,10 @@ textarea::placeholder{color:var(--ink3)}
 .sp{flex:1}.md{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:99px;font-weight:500}
 .snd{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
 .snd.is-busy{background:rgba(120,120,130,.24);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.send-progress{position:relative;display:block;width:19px;height:19px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:send-spin .72s linear infinite}
-.send-progress::after{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-radius:1px;background:currentColor}
-@keyframes send-spin{to{transform:rotate(360deg)}}
+.send-progress{position:relative;display:block;width:20px;height:20px;border-radius:50%;background:currentColor;animation:send-pulse 1s ease-in-out infinite}
+.dmm .row.locked{opacity:.55}.dmm .row.locked small{font-weight:700}
+.send-progress::after{content:"";position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:2px;background:var(--card)}
+@keyframes send-pulse{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1);opacity:1}}
 
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{height:120px;border-radius:20px;padding:12px;display:flex;align-items:flex-end;font-weight:600;color:#fff;box-shadow:var(--shadow)}
@@ -348,7 +349,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
  <section class="view" id="v0">
   <div class="msgs" id="msgs"><div class="gr" id="gr"><span id="gt"></span><div class="spk"><i></i><i class="b"></i><canvas id="cv"></canvas></div></div></div>
-  <div class="beam"><button class="chip dm" id="dm" aria-haspopup="true" aria-expanded="false"><span id="dml">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm" hidden><button class="row" data-d="2D"><span><b>2D</b><small>Apps, pages &amp; layouts</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="row" data-d="3D"><span><b>3D</b><small>Scenes, models &amp; depth · Pro</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div><textarea id="ta" placeholder="Build anything…"></textarea>
+  <div class="beam"><button class="chip dm" id="dm" aria-haspopup="true" aria-expanded="false"><span id="dml">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm" hidden><button class="row" data-d="2D"><span><b>2D</b><small>Apps, pages &amp; layouts · Free</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="row" data-d="3D"><span><b>3D</b><small>Scenes, models &amp; depth · Pro only 🔒</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div><textarea id="ta" placeholder="Build anything…"></textarea>
    <div class="cb"><button class="ib glass" aria-label="Add"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
     
     <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -465,31 +466,38 @@ function selectedBuildModel(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
  return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||"auto";
 }
-function isProPlan(){return String(u.plan||"Free").toLowerCase()==="pro"}
+// Product rule: 2D creation is Free; 3D creation is Pro (paid) only.
+function isProPlan(){return String(u.plan||"Free").toLowerCase()==="pro"||window.KRISHN_AUTH?.apiUser?.features?.threeD===true}
+function applyPlanRule(){const pro=isProPlan();if(!pro&&typeof dim!=="undefined"&&dim==="3D")dim="2D";document.querySelectorAll(".dmm .row[data-d]").forEach(r=>{const locked=r.dataset.d==="3D"&&!pro;r.classList.toggle("locked",locked);r.setAttribute("aria-disabled",locked?"true":"false");if(r.dataset.d==="2D"||pro)r.classList.toggle("on",typeof dim!=="undefined"&&r.dataset.d===dim)});document.querySelectorAll("#dml,#dml2").forEach(el=>{if(!pro)el.textContent="2D"})}
+window.KRISHN_APPLY_PLAN_RULE=applyPlanRule;
 function is3DCreateIntent(value){
  const text=String(value||"");
  return /\b3d\b|three[- ]?dimensional/i.test(text)&&(/\b(make|build|create|generate|design|render|model|scene|website|app)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(text)||/\b(?:3d|three[- ]dimensional)(?:\s+viewing)?\s+mode\b|\b(?:enable|activate|switch to|select|open)\s+3d\b/i.test(text));
 }
-function show3DUpgradePrompt(){
+function show3DUpgradePrompt(withChatAnswer){
  if(isProPlan())return false;
+ if(withChatAnswer)add("a","3D creation is a Pro (paid) feature, so I can't make a 3D model on the Free plan. 2D creation is free — tell me what to make in 2D, or upgrade to Pro to unlock 3D websites, scenes and models.");
  askPremium("3D is a Pro feature","Free includes 2D creation. Upgrade to Pro to unlock 3D websites, scenes and models.","Upgrade to Pro",false,()=>push("Plans & credit usage",pPlans));
  const skip=$("#dlc");if(skip)skip.textContent="Skip";
  return true;
 }
+function isPlanRequiredError(error){return error?.code==="PLAN_UPGRADE_REQUIRED"||/3D creation is available on the Pro plan/i.test(error?.message||"")}
 let activeComposerController=null;
+const SEND_ARROW='<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg>';
 function setComposerBusy(controller){
- const button=$("#cs");if(!button)return ()=>{};
  if(activeComposerController&&activeComposerController!==controller)return ()=>{};
+ const buttons=[$("#cs"),$("#snd")].filter(Boolean);
  activeComposerController=controller;window.KRISHN_CHAT_STATE="submitted";
- button.classList.add("is-busy");button.innerHTML='<span class="send-progress" aria-hidden="true"></span>';button.setAttribute("aria-label","Stop response");button.title="Stop response";
+ // Rule: while a response is generating, every send arrow becomes a stop ball.
+ buttons.forEach(button=>{button.classList.add("is-busy");button.innerHTML='<span class="send-progress" aria-hidden="true"></span>';button.setAttribute("aria-label","Stop response");button.title="Stop response"});
  let restored=false;
  return ()=>{
   if(restored)return;restored=true;
-  if(activeComposerController!==controller)return;
-  activeComposerController=null;window.KRISHN_CHAT_STATE="ready";
-  button.classList.remove("is-busy");button.innerHTML='<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg>';button.setAttribute("aria-label","Send");button.title="Send";
+  if(activeComposerController===controller){activeComposerController=null;window.KRISHN_CHAT_STATE="ready"}
+  buttons.forEach(button=>{button.classList.remove("is-busy");button.innerHTML=SEND_ARROW;button.setAttribute("aria-label","Send");button.title="Send"});
  };
 }
+function stopActiveResponse(){if(activeComposerController&&!activeComposerController.signal.aborted){activeComposerController.abort();return true}return false}
 window.KRISHN_SET_SEND_BUSY=setComposerBusy;
 function selectedBuildMode(surface="home"){
  const selector=surface==="chat"?"#tpl2":"#tpl";
@@ -501,7 +509,7 @@ function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replac
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
- if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){setDim("2D");show3DUpgradePrompt();return}
+ if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){setDim("2D");show3DUpgradePrompt(true);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  if(!model){add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
@@ -509,11 +517,11 @@ async function runBuildPrompt(prompt,options={}){
  try{
   const result=await window.KRISHN_API.generate({prompt,model,mode,dimension},controller.signal);
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
- }catch(error){add("a",error?.name==="AbortError"?"Generation stopped.":"Build failed: "+(error?.message||"The generation request failed."));}
+ }catch(error){if(error?.name==="AbortError")add("a","Generation stopped.");else if(isPlanRequiredError(error)){setDim("2D");show3DUpgradePrompt(true)}else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}}
  finally{clear();restore()}
 }
 async function runChatReply(message,model){
- if(is3DCreateIntent(message)&&!isProPlan()){show3DUpgradePrompt();return}
+ if(is3DCreateIntent(message)&&!isProPlan()){show3DUpgradePrompt(true);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  if(!model){add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
@@ -522,23 +530,23 @@ async function runChatReply(message,model){
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages},controller.signal);
   add("a",response.text);
- }catch(error){add("a",error?.name==="AbortError"?"Response stopped.":"Reply failed: "+(error?.message||"The chat request failed."));}
+ }catch(error){if(error?.name==="AbortError")add("a","Response stopped.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}}
  finally{clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt();return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
-$("#snd").onclick=send;
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+$("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
 
 let dim="2D";const DMS=[];
 function closeDM(){DMS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
-function setDim(d){if(d==="3D"&&!isProPlan()){show3DUpgradePrompt();return false}dim=d;DMS.forEach(([b,m,l])=>{$(l).textContent=d;m.querySelectorAll("[data-d]").forEach(r=>r.classList.toggle("on",r.dataset.d===d))});return true}
+function setDim(d){if(d==="3D"&&!isProPlan()){show3DUpgradePrompt();applyPlanRule();return false}dim=d;DMS.forEach(([b,m,l])=>{$(l).textContent=d;m.querySelectorAll("[data-d]").forEach(r=>r.classList.toggle("on",r.dataset.d===d))});return true}
 function dmInit(b,m,l){const bt=$(b),mn=$(m);if(!mn.children.length)mn.innerHTML=$("#dmm").innerHTML;DMS.push([bt,mn,l]);
  bt.onclick=()=>{const o=mn.hidden;closeDM();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-d]").forEach(r=>{r.onclick=()=>{setDim(r.dataset.d);closeDM()}})}
 dmInit("#dm","#dmm","#dml");dmInit("#dm2","#dmm2","#dml2");
 document.addEventListener("click",e=>{if(!e.target.closest(".dm,.dmm"))closeDM()});
-setDim("2D");
+setDim("2D");applyPlanRule();
 const DDS=[],GM={v:null,e:[]},GT={v:null,e:[]};
 const CK=`<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 function closeDD(){DDS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
@@ -569,13 +577,13 @@ function sendC(t){
  t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
- if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt();return}
+ if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}
  if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
  if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
-$("#cs").onclick=()=>{if(activeComposerController){if(!activeComposerController.signal.aborted)activeComposerController.abort();return}sendC()};
+$("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
 $("#sg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)sendC(b.textContent)});
 document.addEventListener("focusin",e=>{if(e.target.matches("textarea,input")){document.body.classList.add("typing");clearTimeout(ft);ft=setTimeout(()=>{if(!kbs)document.body.classList.remove("typing")},1100)}});
@@ -1043,15 +1051,18 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   "Current project HTML (source of truth):",
   existing.slice(0,14000)
  ].join("\n\n");
- const clear=aiPending("generate");
+ if(((detail.dimension||project.dimension)==="3D"||is3DCreateIntent(instruction))&&!isProPlan()){show3DUpgradePrompt(true);return}
+ if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
+ const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("generate");
  try{
-  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"});
+  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
-  touch(project);refresh();clear();
- }catch(error){clear();add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed."));}
+  touch(project);refresh();
+ }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed."));}
+ finally{clear();restore()}
 });
 
 
@@ -1228,8 +1239,8 @@ paintLB();
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
    async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
-   async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||("Build API failed with HTTP "+response.status));if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
-   async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok)throw new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
+   async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
+   async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
   }
  }
  window.KRISHN_API=apiClient(null);
@@ -1252,7 +1263,7 @@ paintLB();
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="pro"?"Pro":"Free";const planChip=$("#pl");if(planChip)planChip.textContent=u.plan}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="pro"?"Pro":"Free";const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
