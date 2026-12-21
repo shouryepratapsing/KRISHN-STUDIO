@@ -327,6 +327,12 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .cu,.cu .bub,.ca,.ca p{color:var(--ink)}
 .ai-text-loading{color:var(--ink3);background:none;background-clip:border-box;-webkit-background-clip:border-box;-webkit-text-fill-color:currentColor}
 .ai-pending-stack .ai-text-loading{width:max-content;max-width:100%}
+.orbs-pill{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:99px;background:rgba(127,127,140,.16);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.orbs-lattice{position:relative;width:20px;height:20px;flex:none}
+.orbs-lattice i{position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.25;animation:orbsWave 1.4s ease-in-out infinite}
+@keyframes orbsWave{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.orbs-lattice i{animation:none;opacity:.7}}
+.stop-square{display:block;width:12px;height:12px;border-radius:3px;background:currentColor}
 </style>
 </head>
 <body>
@@ -446,22 +452,20 @@ function add(r,t){const d=document.createElement("div"),p=document.createElement
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
 function aiPending(kind){
  const d=E("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
- let timer=null;
- if(kind==="generate"){
-  const thinking=E("div","ai-text-loading","Thinking...");
-  const orb=E("div","ai-orb");orb.innerHTML='<i></i><i></i><i></i><span></span>';
-  const label=E("div","ai-orb-label","Generating");
-  const group=E("div","ai-orb-group");group.append(orb,label);
-  const stack=E("div","ai-pending-stack");stack.append(thinking,group);d.append(stack);
- }else{
-  const word=E("div","ai-text-loading","Thinking...");
-  const texts=["Thinking...","Processing...","Analyzing...","Preparing a response..."];let index=0;
-  timer=setInterval(()=>{index=(index+1)%texts.length;word.textContent=texts[index];word.classList.remove("ai-text-change");void word.offsetWidth;word.classList.add("ai-text-change")},1500);
-  d.append(word);
- }
+ const pill=E("div","orbs-pill");
+ const lattice=E("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
+ for(let y=0;y<3;y++)for(let x=0;x<3;x++){const dot=document.createElement("i");dot.style.left=(x*7)+"px";dot.style.top=(y*7)+"px";dot.style.animationDelay=(Math.hypot(x-1,y-1)*180)+"ms";lattice.append(dot)}
+ const label=E("span","orbs-label","Thinking…");
+ pill.append(lattice,label);d.append(pill);
+ const steps=kind==="generate"?["Thinking…","Generating…","Building preview…","Finalizing…"]:["Thinking…","Processing…","Preparing response…"];
+ let index=0;const timer=setInterval(()=>{index=Math.min(index+1,steps.length-1);label.textContent=steps[index]},2200);
  cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
- return ()=>{if(timer)clearInterval(timer);d.remove()};
+ let cleared=false;
+ return ()=>{if(cleared)return;cleared=true;clearInterval(timer);d.remove()};
 }
+let activeThinkingClear=null;
+function beginThinking(kind){if(!activeThinkingClear)activeThinkingClear=aiPending(kind);return activeThinkingClear}
+function endThinking(){const clear=activeThinkingClear;activeThinkingClear=null;if(clear)clear()}
 function selectedBuildModel(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
  return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||"auto";
@@ -489,7 +493,7 @@ function setComposerBusy(controller){
  const buttons=[$("#cs"),$("#snd")].filter(Boolean);
  activeComposerController=controller;window.KRISHN_CHAT_STATE="submitted";
  // Rule: while a response is generating, every send arrow becomes a stop ball.
- buttons.forEach(button=>{button.classList.add("is-busy");button.innerHTML='<span class="send-progress" aria-hidden="true"></span>';button.setAttribute("aria-label","Stop response");button.title="Stop response"});
+ buttons.forEach(button=>{button.classList.add("is-busy");button.innerHTML='<span class="stop-square" aria-hidden="true"></span>';button.setAttribute("aria-label","Stop");button.title="Stop"});
  let restored=false;
  return ()=>{
   if(restored)return;restored=true;
@@ -516,11 +520,12 @@ function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replac
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
- if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){setDim("2D");show3DUpgradePrompt(true);return}
- if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
- if(!model){add("a","Select an AI model before building.");return}
- if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
- const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("generate");
+ beginThinking("generate");
+ if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){endThinking();setDim("2D");show3DUpgradePrompt(true);return}
+ if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
+ if(!model){endThinking();add("a","Select an AI model before building.");return}
+ if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){endThinking();add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
+ const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},130000);
  try{
   add("a","Samajh gaya — tumhari "+mode+" ("+dimension+") bana raha hoon. Thoda time lagega, Stop ball se kabhi bhi rok sakte ho.");
@@ -535,11 +540,12 @@ async function runBuildPrompt(prompt,options={}){
  finally{clearTimeout(timer);clear();restore()}
 }
 async function runChatReply(message,model){
- if(is3DCreateIntent(message)&&!isProPlan()){show3DUpgradePrompt(true);return}
- if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
- if(!model){add("a","Select an AI model before sending a message.");return}
- if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
- const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("chat");
+ beginThinking("chat");
+ if(is3DCreateIntent(message)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
+ if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
+ if(!model){endThinking();add("a","Select an AI model before sending a message.");return}
+ if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){endThinking();add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
+ const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  const messages=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
@@ -553,7 +559,7 @@ async function runChatReply(message,model){
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -594,10 +600,10 @@ $("#sg").replaceChildren();$("#sg").hidden=true;
 function openCW(t){cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
- t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);
+ t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
- if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
- if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}
+ if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
+ if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
  if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
  if(shouldBuild(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
@@ -1072,7 +1078,7 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  ].join("\n\n");
  if(((detail.dimension||project.dimension)==="3D"||is3DCreateIntent(instruction))&&!isProPlan()){show3DUpgradePrompt(true);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
- const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("generate");
+ beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
   const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
@@ -1256,7 +1262,7 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await clerk.session.getToken();if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+token);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
