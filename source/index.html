@@ -445,22 +445,22 @@ function add(r,t){const d=document.createElement("div"),p=document.createElement
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
 function aiPending(kind){
- const d=E("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
- let timer=null;
- if(kind==="generate"){
-  const thinking=E("div","ai-text-loading","Thinking...");
-  const orb=E("div","ai-orb");orb.innerHTML='<i></i><i></i><i></i><span></span>';
-  const label=E("div","ai-orb-label","Generating");
-  const group=E("div","ai-orb-group");group.append(orb,label);
-  const stack=E("div","ai-pending-stack");stack.append(thinking,group);d.append(stack);
- }else{
-  const word=E("div","ai-text-loading","Thinking...");
-  const texts=["Thinking...","Processing...","Analyzing...","Preparing a response..."];let index=0;
-  timer=setInterval(()=>{index=(index+1)%texts.length;word.textContent=texts[index];word.classList.remove("ai-text-change");void word.offsetWidth;word.classList.add("ai-text-change")},1500);
-  d.append(word);
- }
- cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
- return ()=>{if(timer)clearInterval(timer);d.remove()};
+ const d=E("div","ca ai-pending");
+ d.setAttribute("role","status");
+ d.setAttribute("aria-live","polite");
+ const thinking=E("div","ai-text-loading","Thinking...");
+ const orb=E("div","ai-orb");
+ orb.setAttribute("aria-hidden","true");
+ orb.innerHTML='<i></i><i></i><i></i><span></span>';
+ const label=E("div","ai-orb-label",kind==="generate"?"Generating":"Preparing response");
+ const group=E("div","ai-orb-group");
+ group.append(orb,label);
+ const stack=E("div","ai-pending-stack");
+ stack.append(thinking,group);
+ d.append(stack);
+ cm.appendChild(d);
+ cm.scrollTop=cm.scrollHeight;
+ return ()=>d.remove();
 }
 function selectedBuildModel(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
@@ -1061,7 +1061,17 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
   touch(project);refresh();
- }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed."));}
+ }catch(error){
+  if(error?.name==="AbortError"){
+   add("a","Edit stopped. The current project was not changed. Your instruction is back in the box if you want to retry.");
+   const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction;
+  }else if(isPlanRequiredError(error)){
+   show3DUpgradePrompt(true);
+  }else{
+   add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your instruction is back in the box — tap Send to retry.");
+   const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction;
+  }
+ }
  finally{clear();restore()}
 });
 
