@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.13 -->
+<!-- krishn-build:2026-12-21.14 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -350,6 +350,29 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .chat-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .chat-row small{display:block;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px}
 .chat-row time{margin-left:auto;opacity:.55;font-size:12px;flex:none}
+.price-card{border:1px solid var(--line);border-radius:24px;padding:20px 16px;background:var(--card,#17171c)}
+.price-toggle{display:flex;background:rgba(127,127,140,.16);border-radius:14px;padding:4px;margin:14px 0 18px}
+.price-toggle button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:9px;border-radius:11px;cursor:pointer}
+.price-toggle button.on{background:var(--bg,#0b0b0f);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.off-badge{background:#3b5bdb;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.plan-opt{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer}
+.plan-opt.sel{border:2px solid #3b5bdb}
+.plan-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.plan-radio{width:24px;height:24px;border-radius:50%;border:2px solid rgba(127,127,140,.4);display:grid;place-items:center;flex:none;margin-top:2px}
+.plan-opt.sel .plan-radio{border-color:#3b5bdb}
+.plan-radio i{width:14px;height:14px;border-radius:50%;background:#3b5bdb;display:none}
+.plan-opt.sel .plan-radio i{display:block}
+.plan-feats{margin:16px 0 4px;display:grid;gap:10px;font-size:14px}
+.plan-feats span::before{content:"✓ ";color:#3b5bdb;font-weight:800}
+.plan-cta{width:100%;padding:14px;border:0;border-radius:14px;background:#3b5bdb;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+.plan-cta:disabled{background:rgba(127,127,140,.3);cursor:default}
+.users-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.stepper{display:flex;align-items:center;gap:14px;background:rgba(127,127,140,.16);border-radius:12px;padding:6px 10px}
+.stepper button{border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
+.order-card{border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center;background:var(--card,#17171c)}
+.order-check{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:rgba(34,197,94,.15);display:grid;place-items:center;font-size:32px;color:#22c55e}
+.order-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
+.order-row span{opacity:.65}
 </style>
 </head>
 <body>
@@ -406,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.13";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.14";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -1073,13 +1096,72 @@ const ACCSCR={0:["Profile",pProfile],Preferences:["Preferences",pPrefs],Security
 const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn):null))};
 
 // --- Plans & credit usage (also opened from the credits card) ---
+const PRICE_PLANS=[
+ {id:"free",name:"Free",desc:"shuruaat ke liye",monthly:0,yearly:0,features:["30 credits roz (kal reset)","2D Website, App, Animation, Game","Chat aur Plan mode","Library mein chat + projects save"]},
+ {id:"pro",name:"Pro",desc:"creators ke liye",monthly:499,yearly:399,features:["1,000 credits har mahine","3D creation unlock 🔒→✨","2D + 3D sab types","Priority generation"]},
+ {id:"business",name:"Business",desc:"teams ke liye",monthly:1499,yearly:1199,features:["5,000 credits har mahine","3D creation + sab Pro features","Team workspace","Priority support"]}
+];
 function pPlans(b){
- b.append(card('<b>Pro unlocks 3D creation</b><small>3D websites, interactive scenes and 3D models are Pro features. Free includes 2D creation. Pro checkout is not connected yet, so no payment can be taken here.</small>'));
- b.append(sl("Plans"));
- PLANS.forEach(name=>b.append(navRow(null,name,{sub:name==="Pro"?"Unlock 3D creation":"2D creation",val:name===u.plan?"Current plan":name==="Pro"?"Checkout unavailable":"Plan"})));
+ let cycle="monthly",selected=(u.plan||"Free").toLowerCase(),users=3;
+ const wrap=E("div","price-card");
+ const render=()=>{
+  wrap.innerHTML="";
+  wrap.append(E("h3","","Select a Plan"));
+  const tog=E("div","price-toggle");
+  const bm=E("button",cycle==="monthly"?"on":"","Monthly"),by=E("button",cycle==="yearly"?"on":"");
+  by.innerHTML='Yearly<span class="off-badge">20% OFF</span>';
+  bm.onclick=()=>{cycle="monthly";render()};by.onclick=()=>{cycle="yearly";render()};
+  tog.append(bm,by);wrap.append(tog);
+  PRICE_PLANS.forEach(plan=>{
+   const price=cycle==="monthly"?plan.monthly:plan.yearly;
+   const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
+   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right"><b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"hamesha free":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
+   opt.onclick=()=>{selected=plan.id;render()};
+   if(selected===plan.id){
+    const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
+    if(plan.id==="business"){
+     const row=E("div","users-row");row.innerHTML="<span><b>Users</b><br><small style='opacity:.6'>Starting at "+users+" users</small></span>";
+     const stp=E("div","stepper");const minus=E("button","","−"),num=E("b","",String(users)),plus=E("button","","+");
+     minus.onclick=e=>{e.stopPropagation();users=Math.max(1,users-1);render()};
+     plus.onclick=e=>{e.stopPropagation();users=Math.min(50,users+1);render()};
+     stp.append(minus,num,plus);row.append(stp);opt.append(row);
+    }
+    const isCurrent=(u.plan||"Free").toLowerCase()===plan.id;
+    const cta=E("button","plan-cta",isCurrent?"Current plan":"Upgrade karo — ₹"+(cycle==="yearly"?price*12:price)+(cycle==="yearly"?"/year":"/month"));
+    cta.disabled=isCurrent;
+    cta.onclick=e=>{e.stopPropagation();startCheckout(plan,cycle,users)};
+    opt.append(cta);
+   }
+   wrap.append(opt);
+  });
+  const costs=E("p","","Credits kaise katte hain: Chat 1 · Animation 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Greeting free hai. Fail hue build ke credits wapas milte hain.");
+  costs.style.cssText="opacity:.65;font-size:13px;line-height:1.6;margin-top:6px";wrap.append(costs);
+ };
+ render();b.append(wrap);
+ const cr=window.KRISHN_AUTH?.apiUser?.credits;
  b.append(sl("Credit usage"));
- b.append(note2("A live server-side credit ledger is not connected. No usage is charged or deducted by this screen."));
+ b.append(note2(cr?("Bache hain "+cr.remaining+" / "+cr.limit+" credits ("+(cr.period==="day"?"aaj ke":"is mahine ke")+"). Free credits roz reset hote hain."):"Credits load ho rahe hain…"));
 }
+function startCheckout(plan,cycle,users){
+ sheet("Checkout",b=>{
+  b.append(note2(plan.name+" plan ("+cycle+") — payment gateway (UPI/Razorpay) abhi connect nahi hai, isliye abhi paisa nahi katega. Gateway connect hote hi yahin se payment hoga aur payment ke turant baad order confirmation dikhega."));
+  b.append(btn("Samajh gaya","w",()=>shut()));
+ });
+}
+function showOrderConfirmation(order){
+ sheet("Order confirmed",b=>{
+  const cardEl=E("div","order-card");
+  cardEl.innerHTML='<div class="order-check">✓</div><h3 style="margin:0 0 6px">Payment ho gaya!</h3><p style="opacity:.65;margin:0 0 18px">Tumhara plan activate ho gaya hai.</p>'
+   +'<div class="order-row"><span>Order ID</span><b>'+esc(order.id)+'</b></div>'
+   +'<div class="order-row"><span>Plan</span><b>'+esc(order.plan)+'</b></div>'
+   +'<div class="order-row"><span>Payment method</span><b>'+esc(order.method||"UPI")+'</b></div>'
+   +'<div class="order-row"><span>Date & time</span><b>'+esc(order.when)+'</b></div>'
+   +'<div class="order-row" style="border:0"><span>Total</span><b style="font-size:18px">₹'+esc(String(order.total))+'</b></div>';
+  const go=E("button","plan-cta","Go to my account");go.onclick=()=>shut();
+  cardEl.append(go);b.append(cardEl);
+ });
+}
+window.KRISHN_ORDER_CONFIRMATION=showOrderConfirmation;
 
 const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
 window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;
@@ -1414,7 +1496,7 @@ paintLB();
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="pro"?"Pro":"Free";const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
