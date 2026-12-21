@@ -458,7 +458,7 @@ function aiPending(kind){
 }
 function selectedBuildModel(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
- return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||null;
+ return window.KRISHN_STUDIO_MODELS?.[$(selector)?.textContent.trim()]||"auto";
 }
 function selectedBuildMode(surface="home"){
  const selector=surface==="chat"?"#tpl2":"#tpl";
@@ -470,7 +470,7 @@ function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replac
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
- if(!model){add("a","Select a supported Gemini model before building.");return}
+ if(!model){add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
  const clear=aiPending("generate");
  try{
@@ -480,13 +480,13 @@ async function runBuildPrompt(prompt,options={}){
  }catch(error){clear();add("a","Build failed: "+(error?.message||"The generation request failed."));}
 }
 async function runChatReply(message,model){
- if(!model){add("a","Select a supported Gemini model before sending a message.");return}
+ if(!model){add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
  const clear=aiPending("chat");
  try{const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext()});clear();add("a",response.text)}
  catch(error){clear();add("a","Reply failed: "+(error?.message||"The chat request failed."));}
 }
-async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select a Gemini model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=send;
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -509,8 +509,8 @@ function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.p
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Gemini 3.5 Flash-Lite","Lowest cost · Google"],["Gemini 3.8 Flash","Advanced coding · Google"]];
-window.KRISHN_STUDIO_MODELS=Object.freeze({"Gemini 3.8 Flash":"gemini-3.8-flash","Gemini 3.5 Flash-Lite":"gemini-3.5-flash-lite"});
+const MODELS=[["Auto","Fastest tested · automatic fallback"],["Nemotron 3.5 Lightning","Fast direct replies · NVIDIA"],["Gemini 3.5 Flash-Lite","Google · fallback model"]];
+window.KRISHN_STUDIO_MODELS=Object.freeze({"Auto":"auto","Nemotron 3.5 Lightning":"nvidia/nemotron-3.5-lightning-30b-a3b","Gemini 3.5 Flash-Lite":"gemini-3.5-flash-lite"});
 const TYPES=[["Website","Pages & sites"],["App","Mobile & web apps"],["Animation","Motion & effects"],["Game","Playable builds"]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
 dd(GT,"#tpb","#tpm","#tpl",TYPES);dd(GT,"#tpb2","#tpm2","#tpl2",TYPES);
@@ -1268,7 +1268,7 @@ paintLB();
     const selector = surface === "chat" ? "#mdl2" : "#mdl";
     const label = document.querySelector(selector)?.textContent?.trim() || "";
     const known = window.KRISHN_STUDIO_MODELS || {};
-    return known[label] || (label.toLowerCase().includes("lite") ? "gemini-3.5-flash-lite" : "gemini-3.8-flash");
+    return known[label] || "auto";
   }
 
   async function sendPlainMessage(message, surface) {
