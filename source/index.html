@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.14 -->
+<!-- krishn-build:2026-12-21.15 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.14";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.15";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -595,22 +595,22 @@ function isVagueBuild(value){
  return rest.length===0;
 }
 const CLARIFY_OPTIONS={
- Animation:[["Bouncing ball","Rang-birangi ball uchhalti hui"],["Rocket launch","Rocket space mein jaata hua"],["Dil ki dhadkan","Beating heart animation"],["Kuch aur","Apne mann ka scene batao"]],
- Website:[["Portfolio","Apne kaam dikhane wali site"],["Dukaan","Online shop / store site"],["Restaurant","Menu aur booking wali site"],["Kuch aur","Apne mann ki site batao"]],
- App:[["Todo list","Kaam ki list wala app"],["Calculator","Hisab-kitab wala app"],["Habit tracker","Roz ki aadat track karne wala"],["Kuch aur","Apne mann ka app batao"]],
- Game:[["Snake","Classic snake game"],["Flappy","Uddne wala flappy game"],["Tic-tac-toe","X aur O wala game"],["Kuch aur","Apne mann ka game batao"]]
+ Animation:[["Bouncing ball","A colorful bouncing ball"],["Rocket launch","A rocket flying to space"],["Beating heart","Beating heart animation"],["Something else","Describe your own scene"]],
+ Website:[["Portfolio","Showcase your work"],["Store","Online shop / store site"],["Restaurant","Menu and booking site"],["Something else","Describe your own idea"]],
+ App:[["Todo list","Task list app"],["Calculator","Calculator app"],["Habit tracker","Track daily habits"],["Something else","Describe your own app"]],
+ Game:[["Snake","Classic snake game"],["Flappy","Flying flappy game"],["Tic-tac-toe","X and O game"],["Something else","Describe your own game"]]
 };
 const CLARIFY_FOLLOWUPS={
- "Dukaan":{q:"Kaisi dukaan hai?",options:[["Kirana store","Roz ka saaman, rashan"],["Kapde ki dukaan","Clothes aur fashion"],["Mobile shop","Phone aur accessories"],["Kuch aur","Apni dukaan ke baare mein likho"]]},
- "Portfolio":{q:"Kiska portfolio hai?",options:[["Developer","Code aur projects"],["Designer","Design kaam"],["Student","Padhai aur skills"],["Kuch aur","Apne baare mein likho"]]},
- "Restaurant":{q:"Kaisa restaurant hai?",options:[["Dhaba","Desi khana"],["Cafe","Coffee aur snacks"],["Fast food","Burger, pizza, rolls"],["Kuch aur","Apne restaurant ke baare mein likho"]]},
- "Todo list":{q:"Todo list kis ke liye hai?",options:[["Roz ke kaam","Daily tasks"],["Padhai","Study plan"],["Shopping","Saaman ki list"],["Kuch aur","Apna idea likho"]]}
+ "Store":{q:"What kind of store is it?",options:[["Grocery store","Daily essentials"],["Clothing store","Clothes and fashion"],["Mobile shop","Phones and accessories"],["Something else","Describe your store"]]},
+ "Portfolio":{q:"Whose portfolio is it?",options:[["Developer","Code and projects"],["Designer","Design work"],["Student","Studies and skills"],["Something else","Describe yourself"]]},
+ "Restaurant":{q:"What kind of restaurant is it?",options:[["Dhaba","Indian food"],["Cafe","Coffee and snacks"],["Fast food","Burgers, pizza, rolls"],["Something else","Describe your restaurant"]]},
+ "Todo list":{q:"What is the todo list for?",options:[["Daily tasks","Everyday work"],["Study","Study plan"],["Shopping","Shopping list"],["Something else","Describe your idea"]]}
 };
 function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  const followup=followupFor?CLARIFY_FOLLOWUPS[followupFor]:null;
  const options=followup?followup.options:(CLARIFY_OPTIONS[mode]||CLARIFY_OPTIONS.Website);
  const wrap=el("div","ca");const card=el("div","clarify-card");
- card.append(el("div","clarify-q",followup?followup.q:"Kis cheez ki "+mode+" banaun? Chun lo, ya apna idea likh do."));
+ card.append(el("div","clarify-q",followup?followup.q:T().clarifyQ(mode)));
  let selected=null;
  const input=el("input","clarify-input");input.placeholder="Write your own…";
  options.forEach(([name,desc])=>{
@@ -626,8 +626,8 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  const submit=el("button","clarify-submit","Submit");submit.type="button";
  skip.onclick=()=>{wrap.remove();runBuildPrompt(followupFor?followupFor+" "+mode.toLowerCase()+" banao":prompt,{model,mode,dimension})};
  submit.onclick=()=>{
-  const subject=input.value.trim()||(selected&&selected!=="Kuch aur"?selected:"");
-  if(!subject){input.focus();toast("Pehle chun lo ya apna idea likh do");return}
+  const subject=input.value.trim()||(selected&&selected!=="Something else"?selected:"");
+  if(!subject){input.focus();toast(T().pickFirst);return}
   wrap.remove();add("u",subject);
   if(!followupFor&&CLARIFY_FOLLOWUPS[subject]&&!input.value.trim()){showClarifyQuestion(prompt,model,mode,dimension,subject);return}
   const full=followupFor?followupFor+" ("+subject+")":subject;
@@ -651,7 +651,7 @@ async function runBuildPrompt(prompt,options={}){
   const result=await window.KRISHN_API.generate({prompt,model,mode,dimension},controller.signal);
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
  }catch(error){
-  if(timedOut){add("a","Build mein zyada time lag gaya, isliye rok diya. Tumhara message wapas box mein hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+  if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else if(error?.name==="AbortError")add("a","Generation stopped.");
   else if(isPlanRequiredError(error)){setDim("2D");show3DUpgradePrompt(true)}
   else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
@@ -669,16 +669,16 @@ async function runChatReply(message,model){
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages},controller.signal);
-  add("a",String(response?.text||"").trim()||"Main yahin hoon. Batao, kya banana hai — Website, App, Animation ya Game?");
+  add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website, App, Animation or Game?");
  }catch(error){
-  if(timedOut){add("a","Reply mein zyada time lag gaya, isliye rok diya. Tumhara message wapas box mein hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
+  if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else if(error?.name==="AbortError")add("a","Response stopped.");
   else if(isPlanRequiredError(error))show3DUpgradePrompt(true);
   else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: sirf chat aur plan banao, kuch build mat karo. Plan steps mein batao.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: sirf chat aur plan banao, kuch build mat karo. Plan steps mein batao.] "+t:t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -701,7 +701,13 @@ function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.p
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Build","Banayega — Website, App, Animation, Game"],["Plan","Sirf chat aur plan — build nahi karega"]];
+const MODELS=[["Build","Builds Website, App, Animation, Game"],["Plan","Chat and planning only — no building"]];
+function uiLang(){try{const v=JSON.parse(localStorage.getItem("v2")||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
+const STR={
+ en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
+ hi:{clarifyQ:m=>"Kis cheez ki "+m+" banaun? Chun lo, ya apna idea likh do.",pickFirst:"Pehle chun lo ya apna idea likh do",somethingElse:"Kuch aur"}
+};
+const T=()=>STR[uiLang()];
 window.KRISHN_STUDIO_MODELS=Object.freeze({"Build":"auto","Plan":"auto"});
 const TYPES=[["Website","Pages & sites"],["App","Mobile & web apps"],["Animation","Motion & effects"],["Game","Playable builds"]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
@@ -738,7 +744,7 @@ window.KRISHN_OPEN_CHAT=function(id){
 };
 function openCW(t){currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
 // Never fail silently: any unexpected error becomes a visible chat message.
-function surfaceError(message){try{endThinking();if(!cw.hidden)add("a","Kuch gadbad ho gayi: "+message+". Page refresh karke phir try karo.");else toast("Error: "+message)}catch(e){}}
+function surfaceError(message){try{endThinking();if(!cw.hidden)add("a","Something went wrong: "+message+". Refresh the page and try again.");else toast("Error: "+message)}catch(e){}}
 window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
@@ -749,7 +755,7 @@ function sendC(t){
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
  if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
- if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: sirf chat aur plan banao, kuch build mat karo. Plan steps mein batao.] "+t,model);return}
+ if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}
  if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
@@ -1097,9 +1103,9 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 const PRICE_PLANS=[
- {id:"free",name:"Free",desc:"shuruaat ke liye",monthly:0,yearly:0,features:["30 credits roz (kal reset)","2D Website, App, Animation, Game","Chat aur Plan mode","Library mein chat + projects save"]},
- {id:"pro",name:"Pro",desc:"creators ke liye",monthly:499,yearly:399,features:["1,000 credits har mahine","3D creation unlock 🔒→✨","2D + 3D sab types","Priority generation"]},
- {id:"business",name:"Business",desc:"teams ke liye",monthly:1499,yearly:1199,features:["5,000 credits har mahine","3D creation + sab Pro features","Team workspace","Priority support"]}
+ {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","2D Website, App, Animation, Game","Chat and Plan modes","Chats and projects saved in Library"]},
+ {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","3D creation unlock 🔒→✨","All types, 2D + 3D","Priority generation"]},
+ {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","3D creation + all Pro features","Team workspace","Priority support"]}
 ];
 function pPlans(b){
  let cycle="monthly",selected=(u.plan||"Free").toLowerCase(),users=3;
@@ -1115,7 +1121,7 @@ function pPlans(b){
   PRICE_PLANS.forEach(plan=>{
    const price=cycle==="monthly"?plan.monthly:plan.yearly;
    const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
-   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right"><b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"hamesha free":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
+   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right"><b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"free forever":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
    opt.onclick=()=>{selected=plan.id;render()};
    if(selected===plan.id){
     const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
@@ -1127,31 +1133,31 @@ function pPlans(b){
      stp.append(minus,num,plus);row.append(stp);opt.append(row);
     }
     const isCurrent=(u.plan||"Free").toLowerCase()===plan.id;
-    const cta=E("button","plan-cta",isCurrent?"Current plan":"Upgrade karo — ₹"+(cycle==="yearly"?price*12:price)+(cycle==="yearly"?"/year":"/month"));
+    const cta=E("button","plan-cta",isCurrent?"Current plan":"Upgrade — ₹"+(cycle==="yearly"?price*12:price)+(cycle==="yearly"?"/year":"/month"));
     cta.disabled=isCurrent;
     cta.onclick=e=>{e.stopPropagation();startCheckout(plan,cycle,users)};
     opt.append(cta);
    }
    wrap.append(opt);
   });
-  const costs=E("p","","Credits kaise katte hain: Chat 1 · Animation 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Greeting free hai. Fail hue build ke credits wapas milte hain.");
+  const costs=E("p","","How credits are spent: Chat 1 · Animation 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Greetings are free. Failed builds are refunded.");
   costs.style.cssText="opacity:.65;font-size:13px;line-height:1.6;margin-top:6px";wrap.append(costs);
  };
  render();b.append(wrap);
  const cr=window.KRISHN_AUTH?.apiUser?.credits;
  b.append(sl("Credit usage"));
- b.append(note2(cr?("Bache hain "+cr.remaining+" / "+cr.limit+" credits ("+(cr.period==="day"?"aaj ke":"is mahine ke")+"). Free credits roz reset hote hain."):"Credits load ho rahe hain…"));
+ b.append(note2(cr?(cr.remaining+" / "+cr.limit+" credits left ("+(cr.period==="day"?"today":"this month")+"). Free credits reset every day."):"Loading credits…"));
 }
 function startCheckout(plan,cycle,users){
  sheet("Checkout",b=>{
-  b.append(note2(plan.name+" plan ("+cycle+") — payment gateway (UPI/Razorpay) abhi connect nahi hai, isliye abhi paisa nahi katega. Gateway connect hote hi yahin se payment hoga aur payment ke turant baad order confirmation dikhega."));
-  b.append(btn("Samajh gaya","w",()=>shut()));
+  b.append(note2(plan.name+" plan ("+cycle+") — the payment gateway (UPI/Razorpay) is not connected yet, so no money will be charged now. Once it is connected, payment will happen here and the order confirmation will appear right after payment."));
+  b.append(btn("Got it","w",()=>shut()));
  });
 }
 function showOrderConfirmation(order){
  sheet("Order confirmed",b=>{
   const cardEl=E("div","order-card");
-  cardEl.innerHTML='<div class="order-check">✓</div><h3 style="margin:0 0 6px">Payment ho gaya!</h3><p style="opacity:.65;margin:0 0 18px">Tumhara plan activate ho gaya hai.</p>'
+  cardEl.innerHTML='<div class="order-check">✓</div><h3 style="margin:0 0 6px">Payment successful!</h3><p style="opacity:.65;margin:0 0 18px">Your plan is now active.</p>'
    +'<div class="order-row"><span>Order ID</span><b>'+esc(order.id)+'</b></div>'
    +'<div class="order-row"><span>Plan</span><b>'+esc(order.plan)+'</b></div>'
    +'<div class="order-row"><span>Payment method</span><b>'+esc(order.method||"UPI")+'</b></div>'
@@ -1412,7 +1418,7 @@ const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div c
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem("krishn-chats")||"[]")}catch(e){}
   lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
-  lc.textContent=chats.length?chats.length+" saved chat"+(chats.length===1?"":"s"):"No chats yet. Home se baat shuru karo, chat yahan save hogi."}
+  lc.textContent=chats.length?chats.length+" saved chat"+(chats.length===1?"":"s"):"No chats yet. Start a conversation from Home and it will be saved here."}
  else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);else if(flt==="Published")list=list.filter(p=>p.pub);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
   lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
  else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=t.length+" saved template"+(t.length===1?"":"s")+" · bookmark any template to save more"}};
