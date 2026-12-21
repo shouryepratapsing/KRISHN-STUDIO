@@ -435,7 +435,7 @@ function tick(){requestAnimationFrame(tick);if(!c.offsetParent)return;if(c.clien
 const pf=$("#pf"),menu=$("#menu");
 pf.onclick=()=>{menu.hidden=!menu.hidden;pf.setAttribute("aria-expanded",!menu.hidden)};
 const menuSignOut=menu.querySelector(".row.red");
-if(menuSignOut)menuSignOut.onclick=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");askLogout()};
+if(menuSignOut)menuSignOut.onclick=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");if(window.KRISHN_ASK_LOGOUT)window.KRISHN_ASK_LOGOUT()};
 document.addEventListener("click",e=>{if(!e.target.closest(".pfw")){menu.hidden=true;pf.setAttribute("aria-expanded","false")}});
 
 // theme toggle
@@ -450,12 +450,13 @@ const ta=$("#ta"),msgs=$("#msgs");
 function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),stamp=document.createElement("div"),content=String(t??"");p.textContent=content;if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 function aiPending(kind){
- const d=E("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
- const pill=E("div","orbs-pill");
- const lattice=E("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
+ const d=el("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+ const pill=el("div","orbs-pill");
+ const lattice=el("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
  for(let y=0;y<3;y++)for(let x=0;x<3;x++){const dot=document.createElement("i");dot.style.left=(x*7)+"px";dot.style.top=(y*7)+"px";dot.style.animationDelay=(Math.hypot(x-1,y-1)*180)+"ms";lattice.append(dot)}
- const label=E("span","orbs-label","Thinking…");
+ const label=el("span","orbs-label","Thinking…");
  pill.append(lattice,label);d.append(pill);
  const steps=kind==="generate"?["Thinking…","Generating…","Building preview…","Finalizing…"]:["Thinking…","Processing…","Preparing response…"];
  let index=0;const timer=setInterval(()=>{index=Math.min(index+1,steps.length-1);label.textContent=steps[index]},2200);
@@ -481,7 +482,7 @@ function is3DCreateIntent(value){
 function show3DUpgradePrompt(withChatAnswer){
  if(isProPlan())return false;
  if(withChatAnswer)add("a","3D creation is a Pro (paid) feature, so I can't make a 3D model on the Free plan. 2D creation is free — tell me what to make in 2D, or upgrade to Pro to unlock 3D websites, scenes and models.");
- askPremium("3D is a Pro feature","Free includes 2D creation. Upgrade to Pro to unlock 3D websites, scenes and models.","Upgrade to Pro",false,()=>push("Plans & credit usage",pPlans));
+ if(window.KRISHN_ASK_PREMIUM)window.KRISHN_ASK_PREMIUM("3D is a Pro feature","Free includes 2D creation. Upgrade to Pro to unlock 3D websites, scenes and models.","Upgrade to Pro",false,()=>window.KRISHN_PUSH&&window.KRISHN_PUSH("Plans & credit usage",window.KRISHN_PLANS_PAGE));
  const skip=$("#dlc");if(skip)skip.textContent="Skip";
  return true;
 }
@@ -517,7 +518,7 @@ function isChatOnlyIntent(value){
 }
 function shouldBuild(value){return !isChatOnlyIntent(value)&&(hasBuildIntent(value)||String(value||"").trim().split(/\s+/).length>=3)}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
-function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
+function projectContext(){const cur=window.KRISHN_CURRENT_PROJECT;if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
  beginThinking("generate");
@@ -559,7 +560,7 @@ async function runChatReply(message,model){
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -604,7 +605,7 @@ function sendC(t){
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
- if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
+ if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
  if(shouldBuild(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
@@ -960,6 +961,7 @@ function pPlans(b){
 }
 
 const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
+window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;
 $("#upgrade").addEventListener("click",openPlans);
 
 // --- Referral ---
@@ -1046,7 +1048,7 @@ function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited ju
 let PR=g("pr",null);
 if(!PR){const t=Date.now(),dm=["coffee","habit","wedding","pet"];PR=LB.p.map((p,i)=>{const o=mkProj(p[0],p[2],p[1],dm[i]);o.ts=t-(i+1)*86400000;o.hist=[{n:1,msg:"Created "+p[0],t:o.ts}];return o});const w=PR.find(p=>p.demo==="wedding"),pe=PR.find(p=>p.demo==="pet");if(w){w.shared=true;w.mine=false}if(pe){pe.pub=true;pe.slug="pet-store";pe.pubAt=t-3*86400000}st("pr",PR)}
 const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
-let cur=null;
+let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
 window.addEventListener("krishn:build-generated",event=>{
