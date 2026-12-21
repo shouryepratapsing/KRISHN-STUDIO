@@ -1061,7 +1061,7 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
   touch(project);refresh();
- }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed."));}
+ }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore()}
 });
 
