@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.20 -->
+<!-- krishn-build:2026-12-21.21 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.20";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.21";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -814,10 +814,10 @@ $("#cwp").onclick=()=>toast("Preview not available");
 const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine","godot"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs","threejs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma","figma"]]],
 ["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows.","","github","github"],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines.","","gitlab","gitlab"],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor.","","vscode-official","vscode"],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking.","","linear","linear"],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base.","","confluence","confluence"]]],
 ["Database & Backend",[["Prisma","P","#2d3748","Type-safe database ORM, schema management and migrations.","","prisma","prisma"],["Neon","N","#00e699","Serverless PostgreSQL database and branching.","#04130d","neon","neon"],["Supabase","S","#3ecf8e","Authentication, PostgreSQL database, storage and backend services.","#04130d","supabase","supabase"]]],
-["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs.","","openai-official","openai"],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs.","","googlegemini","gemini"],["Replicate","R","#111114","Run and integrate hosted open-source AI models.","","replicate","replicate"]]]];
+["AI Services",[["OpenAI","O","#10a37f","AI assistants, text, image and generation APIs.","","openai-official","openai"],["Google AI Studio (Gemini)","G","#4285f4","Gemini models, multimodal AI and generation APIs.","","googlegemini","gemini"],["Replicate","R","#111114","Run and integrate hosted open-source AI models.","","replicate","replicate"],["BluesMinds (NVIDIA)","N","#76b900","NVIDIA Nemotron models through the BluesMinds gateway.","","nvidia","bluesminds"]]]];
 const cnOn=new Set();
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
-function cnCount(){$("#cnc").textContent="15 connectors · "+cnOn.size+" API-verified"}
+function cnCount(){$("#cnc").textContent="16 connectors · "+cnOn.size+" connected"}
 function connectorLogo(x){
  const slug=x[5]||"";
  const src=slug==="openai-official"?"https://openai.com/favicon.ico":
@@ -825,11 +825,20 @@ function connectorLogo(x){
   "https://cdn.simpleicons.org/"+slug;
  return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="cn-fallback" hidden>'+x[1]+'</span></span>';
 }
+const cnMine=new Map();
 function rowH(x){
- const on=cnOn.has(x[0]),apiId=x[6]||x[5],state=window.KRISHN_API_CONNECTORS?.[apiId]?.status;
- const labels={configured:"Server credentials ready","needs-credentials":"Needs server credentials","needs-local-agent":"Local agent required","needs-configuration":"Setup required","frontend-integration":"Frontend SDK","client-action":"Device action"};
- const apiLine=state?'<small class="cnapi-status">API · '+(labels[state]||state)+'</small>':"";
- return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small>'+apiLine+'</span><button class="cnb'+(on?' on':'')+'" data-n="'+x[0]+'">'+(on?'Retest':'Test API')+'</button></div>'
+ const apiId=x[6]||x[5],cfg=window.KRISHN_API_CONNECTORS?.[apiId];
+ const mine=cnMine.get(apiId);
+ const connected=!!mine||cnOn.has(x[0]);
+ let status,btnLabel;
+ if(mine?.source==="server"){status="Connected by KRISHN STUDIO";btnLabel="Connected"}
+ else if(mine){status="Connected with your account";btnLabel="Connected"}
+ else if(cfg?.connectable){status="Connect your account";btnLabel="Connect"}
+ else if(cfg?.mode==="frontend-sdk"){status="Built into generated 3D projects";btnLabel="Built in"}
+ else if(cfg?.mode==="client-action"){status="Opens on your device";btnLabel="Device"}
+ else if(cfg?.mode==="local-agent"){status="Needs the local workspace agent";btnLabel="Local"}
+ else{status="Not connected";btnLabel="Connect"}
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small><small class="cnapi-status">'+status+'</small></span><button class="cnb'+(connected?' on':'')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
 }
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
@@ -838,16 +847,17 @@ function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].t
  if(cnView==="home"){const tot=CN.reduce((a,c)=>a+c[1].length,0);
   h='<button class="cnbig" data-v="on"><span class="cnt cng">'+IC_ON+'</span><span class="cni"><b>API verified</b><small>'+(cnOn.size?cnOn.size+" verified":"No API checks passed yet")+'</small></span>'+CH+'</button>'
    +'<button class="cnbig" data-v="browse"><span class="cnt cng">'+IC_BR+'</span><span class="cni"><b>Browse connectors</b><small>'+(tot-cnOn.size)+' available to connect</small></span>'+CH+'</button>'}
- else if(cnView==="on"){const on=[];CN.forEach(([t,it])=>it.forEach(x=>{if(cnOn.has(x[0])&&ok(x))on.push(x)}));
+ else if(cnView==="on"){const on=[];CN.forEach(([t,it])=>it.forEach(x=>{if((cnMine.has(x[6]||x[5])||cnOn.has(x[0]))&&ok(x))on.push(x)}));
   h=on.length?on.map(rowH).join(""):'<div class="cne">'+(q?"No match":"Nothing connected yet")+'</div>'+(q?"":'<button class="cnb on cnbr" data-v="browse">Browse connectors</button>');
-  $("#cnc").textContent=cnOn.size+" connected"}
- else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnOn.has(x[0])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div>'+m.map(rowH).join("")});
+  $("#cnc").textContent=cnMine.size+" connected"}
+ else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnMine.has(x[6]||x[5])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div>'+m.map(rowH).join("")});
   if(!n)h='<div class="cne">'+(q?"No results":"Everything is connected")+'</div>';$("#cnc").textContent=n+" available"}
  $("#cnl").innerHTML=h;
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
 function setView(v){cnView=v;$("#cnq").value="";$("#cnsr").hidden=$("#cnc").hidden=$("#cnb").hidden=v==="home";$("#cnt2").textContent=v==="on"?"Already connected":v==="browse"?"Browse connectors":"Connectors";paintCN();$("#cnl").scrollTop=0}
-function openCN(){lastMv="";setView("home");cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
+async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
+function openCN(){lastMv="";setView("home");loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
 function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition=""};
  if(anim!==true){fin();return}cnEl.style.transition="transform .3s cubic-bezier(.4,0,.8,.4)";cnEl.style.transform="translateY(105%)";cnk.style.transition="opacity .3s";cnk.style.opacity="0";setTimeout(fin,310)}
 $("#cnq").oninput=paintCN;$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
@@ -861,28 +871,53 @@ function showConnectorConfirm(name){
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
- if(!config){note("API connector catalog is unavailable. Refresh the dashboard and retry.");return}
- if(config.mode==="frontend-sdk"){note(name+" needs its frontend SDK integration; an API health test is not applicable yet.");return}
- if(config.mode==="client-action"){note(name+" requires a device-side action; it is not a server API connection.");return}
- if(config.mode==="local-cli"){note("Prisma configuration is detected by the API, but a live database/schema check is not implemented yet.");return}
- ask("Test "+name+" API?","KRISHN STUDIO will run a server-side health check using credentials configured on the API host. It will not link or authorize your personal provider account.","Test API",false,async()=>{
-  const buttons=[...document.querySelectorAll("#cnl [data-n]")];
-  buttons.forEach(button=>{if(button.dataset.n===name){button.disabled=true;button.textContent="Testing…"}});
-  try{
-   const result=await window.KRISHN_API.testConnector(connectorId);
-   const verified=!!result.ok&&result.status==="connected";
-   updateConnectorState(name,verified);
-   if(verified){note(name+" API connection verified successfully.");}
-   else if(result.missingEnv?.length){note("Needs API setup: "+result.missingEnv.join(", "));}
-   else{note(result.message||name+" API health check failed. Check the server configuration and retry.");}
-  }catch(error){
-   note(error?.message||name+" API test failed. Retry after checking the API.");
-  }finally{
-   paintCN();
+ if(!config){note("Connector catalog is loading. Try again in a moment.");return}
+ const mine=cnMine.get(connectorId);
+ if(config.mode==="frontend-sdk"){note(name+" is built into generated 3D projects. Nothing to connect.");return}
+ if(config.mode==="client-action"){note(name+" opens on your device when you export a project. Nothing to connect.");return}
+ if(config.mode==="local-agent"){note(name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon.");return}
+ sheet(name,s=>{
+  s.append(E("p","nt",esc(config.description||"")));
+  if(mine){
+   s.append(note2(mine.source==="server"?"Connected by KRISHN STUDIO for everyone.":"Connected with your account. Your token is stored encrypted and never shown again."));
+   s.append(btn("Test connection","w",async()=>{
+     try{const result=await window.KRISHN_API.testConnector(connectorId);
+       note(result.ok?name+" connection is working.":name+" test failed: "+(result.message||result.status));
+     }catch(e){note(e.message||"Test failed")}
+   }));
+   if(mine.source==="user")s.append(btn("Disconnect","d w",()=>ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
+     try{await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"DELETE"});
+       cnMine.delete(connectorId);cnOn.delete(name);shut();paintCN();note(name+" disconnected");
+     }catch(e){note(e.message||"Could not disconnect")}
+   })));
+   return;
   }
+  if(!config.connectable){s.append(note2(config.setup||""));return}
+  s.append(note2("Paste your token below. We verify it first, then store it encrypted. It is never shown again."));
+  const inputs={};
+  (config.fields||[]).forEach(f=>{
+    const l=fld(f.label,"",{type:f.type==="password"?"password":"text",ph:f.label});
+    inputs[f.key]=l.querySelector(".fi");s.append(l);
+  });
+  s.append(btn("Connect "+name,"w",async()=>{
+    const credentials={};
+    for(const f of config.fields||[]){
+      const v=inputs[f.key].value.trim();
+      if(!v){note(f.label+" is required");return}
+      credentials[f.key]=v;
+    }
+    note("Verifying…");
+    try{
+      const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"POST",body:JSON.stringify({credentials})});
+      const payload=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(payload.error?.message||"Connection failed");
+      cnMine.set(connectorId,{id:connectorId,connected:true,source:"user"});
+      shut();paintCN();note(name+" connected");
+    }catch(e){note(e.message||"Connection failed")}
+  }));
+  if(config.setup)s.append(note2(config.setup));
  });
 }
-
 // Capture the tap before the connector list can handle it. This avoids missed
 // delegated taps when the list is re-rendered after searching or switching views.
 document.addEventListener("click",e=>{
@@ -1574,7 +1609,7 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
