@@ -468,7 +468,7 @@ function selectedBuildModel(surface="home"){
 function isProPlan(){return String(u.plan||"Free").toLowerCase()==="pro"}
 function is3DCreateIntent(value){
  const text=String(value||"");
- return /\b3d\b|three[- ]?dimensional/i.test(text)&&(/\b(make|build|create|generate|design|render|model|scene|website|app)\b|banao|bana do|bnao|taiyar karo/i.test(text));
+ return /\b3d\b|three[- ]?dimensional/i.test(text)&&(/\b(make|build|create|generate|design|render|model|scene|website|app)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(text)||/\b(?:3d|three[- ]dimensional)(?:\s+viewing)?\s+mode\b|\b(?:enable|activate|switch to|select|open)\s+3d\b/i.test(text));
 }
 function show3DUpgradePrompt(){
  if(isProPlan())return false;
@@ -496,7 +496,7 @@ function selectedBuildMode(surface="home"){
  const mode=$(selector)?.textContent.trim();
  return ["Website","App","Animation","Game"].includes(mode)?mode:"Website";
 }
-function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make me|make a|make an|website|online store|online shop|3d model|ad creative|advertisement|animation|game)\b|banao|bana do|bnao|taiyar karo/i.test(value)}
+function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make me|make a|make an|website|online store|online shop|ad creative|advertisement|animation|game)\b|\b(?:2d|3d)\s+model\b|banao|bana do|bnao|taiyar karo|mabao/i.test(value)}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
