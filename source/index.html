@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.21 -->
+<!-- krishn-build:2026-12-21.22 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.21";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.22";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -871,51 +871,51 @@ function showConnectorConfirm(name){
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
- if(!config){note("Connector catalog is loading. Try again in a moment.");return}
+ if(!config){window.KRISHN_UI.note("Connector catalog is loading. Try again in a moment.");return}
  const mine=cnMine.get(connectorId);
- if(config.mode==="frontend-sdk"){note(name+" is built into generated 3D projects. Nothing to connect.");return}
- if(config.mode==="client-action"){note(name+" opens on your device when you export a project. Nothing to connect.");return}
- if(config.mode==="local-agent"){note(name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon.");return}
- sheet(name,s=>{
-  s.append(E("p","nt",esc(config.description||"")));
+ if(config.mode==="frontend-sdk"){window.KRISHN_UI.note(name+" is built into generated 3D projects. Nothing to connect.");return}
+ if(config.mode==="client-action"){window.KRISHN_UI.note(name+" opens on your device when you export a project. Nothing to connect.");return}
+ if(config.mode==="local-agent"){window.KRISHN_UI.note(name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon.");return}
+ window.KRISHN_UI.sheet(name,s=>{
+  s.append(window.KRISHN_UI.E("p","nt",window.KRISHN_UI.esc(config.description||"")));
   if(mine){
-   s.append(note2(mine.source==="server"?"Connected by KRISHN STUDIO for everyone.":"Connected with your account. Your token is stored encrypted and never shown again."));
-   s.append(btn("Test connection","w",async()=>{
+   s.append(window.KRISHN_UI.note2(mine.source==="server"?"Connected by KRISHN STUDIO for everyone.":"Connected with your account. Your token is stored encrypted and never shown again."));
+   s.append(window.KRISHN_UI.btn("Test connection","w",async()=>{
      try{const result=await window.KRISHN_API.testConnector(connectorId);
-       note(result.ok?name+" connection is working.":name+" test failed: "+(result.message||result.status));
-     }catch(e){note(e.message||"Test failed")}
+       window.KRISHN_UI.note(result.ok?name+" connection is working.":name+" test failed: "+(result.message||result.status));
+     }catch(e){window.KRISHN_UI.note(e.message||"Test failed")}
    }));
-   if(mine.source==="user")s.append(btn("Disconnect","d w",()=>ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
+   if(mine.source==="user")s.append(window.KRISHN_UI.btn("Disconnect","d w",()=>window.KRISHN_UI.ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
      try{await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"DELETE"});
-       cnMine.delete(connectorId);cnOn.delete(name);shut();paintCN();note(name+" disconnected");
-     }catch(e){note(e.message||"Could not disconnect")}
+       cnMine.delete(connectorId);cnOn.delete(name);window.KRISHN_UI.shut();paintCN();window.KRISHN_UI.note(name+" disconnected");
+     }catch(e){window.KRISHN_UI.note(e.message||"Could not disconnect")}
    })));
    return;
   }
-  if(!config.connectable){s.append(note2(config.setup||""));return}
-  s.append(note2("Paste your token below. We verify it first, then store it encrypted. It is never shown again."));
+  if(!config.connectable){s.append(window.KRISHN_UI.note2(config.setup||""));return}
+  s.append(window.KRISHN_UI.note2("Paste your token below. We verify it first, then store it encrypted. It is never shown again."));
   const inputs={};
   (config.fields||[]).forEach(f=>{
-    const l=fld(f.label,"",{type:f.type==="password"?"password":"text",ph:f.label});
+    const l=window.KRISHN_UI.fld(f.label,"",{type:f.type==="password"?"password":"text",ph:f.label});
     inputs[f.key]=l.querySelector(".fi");s.append(l);
   });
-  s.append(btn("Connect "+name,"w",async()=>{
+  s.append(window.KRISHN_UI.btn("Connect "+name,"w",async()=>{
     const credentials={};
     for(const f of config.fields||[]){
       const v=inputs[f.key].value.trim();
-      if(!v){note(f.label+" is required");return}
+      if(!v){window.KRISHN_UI.note(f.label+" is required");return}
       credentials[f.key]=v;
     }
-    note("Verifying…");
+    window.KRISHN_UI.note("Verifying…");
     try{
       const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"POST",body:JSON.stringify({credentials})});
       const payload=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(payload.error?.message||"Connection failed");
       cnMine.set(connectorId,{id:connectorId,connected:true,source:"user"});
-      shut();paintCN();note(name+" connected");
-    }catch(e){note(e.message||"Connection failed")}
+      window.KRISHN_UI.shut();paintCN();window.KRISHN_UI.note(name+" connected");
+    }catch(e){window.KRISHN_UI.note(e.message||"Connection failed")}
   }));
-  if(config.setup)s.append(note2(config.setup));
+  if(config.setup)s.append(window.KRISHN_UI.note2(config.setup));
  });
 }
 // Capture the tap before the connector list can handle it. This avoids missed
@@ -1213,7 +1213,7 @@ function showOrderConfirmation(order){
 window.KRISHN_ORDER_CONFIRMATION=showOrderConfirmation;
 
 const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
-window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;
+window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;window.KRISHN_UI={sheet,shut,ask,btn,fld,note2,note,E,esc};
 $("#upgrade").addEventListener("click",openPlans);
 
 // --- Referral ---
