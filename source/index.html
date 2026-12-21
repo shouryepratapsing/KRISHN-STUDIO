@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.10 -->
+<!-- krishn-build:2026-12-21.11 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -401,7 +401,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.10";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.11";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -561,7 +561,7 @@ function applyPromptChoices(value){
  return true;
 }
 function isVagueBuild(value){
- const stop=new Set(["banao","bana","bnao","mabao","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","kr","karte","ho","hai","tum","tu"]);
+ const stop=new Set(["banao","bana","banana","banani","banane","banega","bnao","mabao","hai","h","he","karna","karni","krna","kr","kuch","koi","wala","wali","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","kr","karte","ho","hai","tum","tu"]);
  const rest=String(value||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w));
  return rest.length===0;
 }
