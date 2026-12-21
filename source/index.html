@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.12 -->
+<!-- krishn-build:2026-12-21.13 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -345,6 +345,11 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .clarify-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .clarify-skip{padding:10px 16px;border-radius:99px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .clarify-submit{padding:10px 22px;border-radius:99px;border:0;background:#3b5bdb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.chat-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 6px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.chat-av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:linear-gradient(135deg,#d11a7b,#3b5bdb)}
+.chat-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.chat-row small{display:block;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px}
+.chat-row time{margin-left:auto;opacity:.55;font-size:12px;flex:none}
 </style>
 </head>
 <body>
@@ -374,7 +379,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
     <button class="ib snd" id="snd" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
  </section>
  
- <section class="view" id="v1" hidden><div class="lh"><h2>Library</h2><button class="plus" id="plus" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="lt" role="tablist"><button class="on" data-t="p">Projects</button><button data-t="s">Saved</button></div><div class="lg" id="lg"></div><p class="lc" id="lc"></p></section>
+ <section class="view" id="v1" hidden><div class="lh"><h2>Library</h2><button class="plus" id="plus" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="lt" role="tablist"><button class="on" data-t="c">Chat</button><button data-t="p">Projects</button></div><div class="lg" id="lg"></div><p class="lc" id="lc"></p></section>
  <section class="view" id="v2" hidden><h2>Profile</h2><div id="pfl"></div></section>
 
  <div class="cw" id="cw" hidden>
@@ -401,7 +406,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.12";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-21.13";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -465,7 +470,7 @@ tg.onclick=()=>theme(tg.getAttribute("aria-checked")!=="true",true);
 const ta=$("#ta"),msgs=$("#msgs");
 function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),stamp=document.createElement("div"),content=String(t??"");p.textContent=content;if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
- d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight}
+ d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 function aiPending(kind){
  const d=el("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
@@ -688,7 +693,27 @@ const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 
 const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`;
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
 $("#sg").replaceChildren();$("#sg").hidden=true;
-function openCW(t){cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
+let currentChatId=null,restoringChat=false;
+function loadChats(){try{return JSON.parse(localStorage.getItem("krishn-chats")||"[]")}catch(e){return[]}}
+function saveCurrentChat(){
+ if(restoringChat||!currentChatId||!chatHistory.length)return;
+ const chats=loadChats();const title=chatHistory.find(m=>m.role==="user")?.content||"Chat";
+ const entry={id:currentChatId,title:title.slice(0,60),messages:chatHistory.slice(-40),updatedAt:Date.now(),avatar:(u.name||"U")[0].toUpperCase()};
+ const i=chats.findIndex(c=>c.id===currentChatId);
+ if(i>=0)chats.splice(i,1);
+ chats.unshift(entry);
+ try{localStorage.setItem("krishn-chats",JSON.stringify(chats.slice(0,50)))}catch(e){}
+ if(typeof paintLB==="function")paintLB();
+}
+window.KRISHN_OPEN_CHAT=function(id){
+ const chat=loadChats().find(c=>c.id===id);if(!chat)return;
+ currentChatId=chat.id;cm.innerHTML="";chatHistory.length=0;
+ $("#cwt").textContent=chat.title.length>18?chat.title.slice(0,18)+"…":chat.title;
+ cw.hidden=false;closeSheet();restoringChat=true;
+ chat.messages.forEach(m=>add(m.role==="user"?"u":"a",m.content));
+ restoringChat=false;cm.scrollTop=cm.scrollHeight;
+};
+function openCW(t){currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
 // Never fail silently: any unexpected error becomes a visible chat message.
 function surfaceError(message){try{endThinking();if(!cw.hidden)add("a","Kuch gadbad ho gayi: "+message+". Page refresh karke phir try karo.");else toast("Error: "+message)}catch(e){}}
 window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
@@ -844,8 +869,8 @@ swipe(cnEl,cnk,$("#cnl"),()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=c
 // library
 const WF=['<rect x="8" y="8" width="104" height="8" rx="3"/><rect x="8" y="22" width="104" height="30" rx="4"/><rect x="8" y="58" width="30" height="24" rx="3"/><rect x="45" y="58" width="30" height="24" rx="3"/><rect x="82" y="58" width="30" height="24" rx="3"/>','<rect x="8" y="8" width="22" height="74" rx="3"/><rect x="36" y="8" width="76" height="14" rx="3"/><rect x="36" y="28" width="36" height="24" rx="3"/><rect x="76" y="28" width="36" height="24" rx="3"/><rect x="36" y="58" width="76" height="24" rx="3"/>','<circle cx="30" cy="30" r="16"/><rect x="54" y="20" width="58" height="8" rx="3"/><rect x="54" y="34" width="40" height="6" rx="3"/><rect x="8" y="58" width="48" height="24" rx="3"/><rect x="64" y="58" width="48" height="24" rx="3"/>','<rect x="8" y="8" width="104" height="8" rx="3"/><rect x="8" y="22" width="48" height="38" rx="4"/><rect x="64" y="22" width="48" height="38" rx="4"/><rect x="8" y="66" width="30" height="6" rx="3"/><rect x="64" y="66" width="30" height="6" rx="3"/>'];
 const LB={p:[["Coffee shop site","Edited 1d ago",0],["Habit tracker","Edited 2d ago",1],["Wedding invite","Edited 3d ago",2],["Pet store","Edited 5d ago",3]],s:[["Landing page","Template",0],["Dashboard","Template",1],["Portfolio","Template",2]]};
-let lt="p";
-function paintLB(){$("#lg").innerHTML=LB[lt].map(([n,t,w])=>`<div class="lcard"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[w]}</svg></div><b>${n}</b><small>${t}</small></div>`).join("");
+let lt="c";
+function paintLB(){$("#lg").innerHTML=(LB[lt]||[]).map(([n,t,w])=>`<div class="lcard"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[w]}</svg></div><b>${n}</b><small>${t}</small></div>`).join("");
  $("#lc").textContent=lt==="s"?"3 saved templates · bookmark any template to save more":"";
  document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt))}
 document.querySelectorAll(".lt button").forEach(b=>{b.onclick=()=>{lt=b.dataset.t;paintLB()}});
@@ -1303,7 +1328,10 @@ const fl=E("div","flt");fl.id="flt";FLT.forEach(n=>{const c=E("button","chip",es
 
 const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}${o.pub?'<span class="pubb">Published</span>':""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`;
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
- if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);else if(flt==="Published")list=list.filter(p=>p.pub);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+ if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem("krishn-chats")||"[]")}catch(e){}
+  lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
+  lc.textContent=chats.length?chats.length+" saved chat"+(chats.length===1?"":"s"):"No chats yet. Home se baat shuru karo, chat yahan save hogi."}
+ else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);else if(flt==="Published")list=list.filter(p=>p.pub);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
   lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
  else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=t.length+" saved template"+(t.length===1?"":"s")+" · bookmark any template to save more"}};
 
@@ -1314,7 +1342,7 @@ lgEl.addEventListener("pointerdown",e=>{const c=hit(e);if(!c||e.target.closest("
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>lgEl.addEventListener(ev,()=>clearTimeout(lpT)));
 lgEl.addEventListener("pointermove",e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)clearTimeout(lpT)});
 lgEl.addEventListener("contextmenu",e=>{const c=hit(e);if(c){e.preventDefault();menuFor(c)}});
-lgEl.addEventListener("click",e=>{if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
+lgEl.addEventListener("click",e=>{const chatRow=e.target.closest("[data-chat]");if(chatRow){if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(chatRow.dataset.chat);return}if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
 
 function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(!p)return;sheet(p.name,b=>{
   b.append(navRow("folder","Open",{chev:false,on:()=>{shut();openProj(p)}}),
