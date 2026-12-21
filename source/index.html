@@ -504,7 +504,14 @@ function selectedBuildMode(surface="home"){
  const mode=$(selector)?.textContent.trim();
  return ["Website","App","Animation","Game"].includes(mode)?mode:"Website";
 }
-function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make me|make a|make an|website|online store|online shop|ad creative|advertisement|animation|game)\b|\b(?:2d|3d)\s+model\b|banao|bana do|bnao|taiyar karo|mabao/i.test(value)}
+function hasBuildIntent(value){return /\b(build|create|generate|design|develop|make|website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement)\b|\b(?:2d|3d)\s+model\b|banao|bana do|bana|bnao|taiyar karo|mabao|chahiye/i.test(value)}
+function isChatOnlyIntent(value){
+ const t=String(value||"").trim().toLowerCase();
+ if(/^(hi+|hello+|hlo+|hey+|namaste|salam|thanks?|thank you|bye|ok+|okay|haan|nahi|good morning|good evening)[!. ]*$/.test(t))return true;
+ if(/^(what|why|how|when|who|which|kya|kaise|kyu|kyun|kab|kaun|batao|samjhao|explain|tell me)\b/.test(t)&&!hasBuildIntent(t))return true;
+ return false;
+}
+function shouldBuild(value){return !isChatOnlyIntent(value)&&(hasBuildIntent(value)||String(value||"").trim().split(/\s+/).length>=3)}
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){if(!cur)return "";return ["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n")}
 async function runBuildPrompt(prompt,options={}){
@@ -514,11 +521,18 @@ async function runBuildPrompt(prompt,options={}){
  if(!model){add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("generate");
+ let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},130000);
  try{
+  add("a","Samajh gaya — tumhari "+mode+" ("+dimension+") bana raha hoon. Thoda time lagega, Stop ball se kabhi bhi rok sakte ho.");
   const result=await window.KRISHN_API.generate({prompt,model,mode,dimension},controller.signal);
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
- }catch(error){if(error?.name==="AbortError")add("a","Generation stopped.");else if(isPlanRequiredError(error)){setDim("2D");show3DUpgradePrompt(true)}else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}}
- finally{clear();restore()}
+ }catch(error){
+  if(timedOut){add("a","Build mein zyada time lag gaya, isliye rok diya. Tumhara message wapas box mein hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+  else if(error?.name==="AbortError")add("a","Generation stopped.");
+  else if(isPlanRequiredError(error)){setDim("2D");show3DUpgradePrompt(true)}
+  else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+ }
+ finally{clearTimeout(timer);clear();restore()}
 }
 async function runChatReply(message,model){
  if(is3DCreateIntent(message)&&!isProPlan()){show3DUpgradePrompt(true);return}
@@ -527,13 +541,19 @@ async function runChatReply(message,model){
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=aiPending("chat");
  const messages=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
+ let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages},controller.signal);
-  add("a",response.text);
- }catch(error){if(error?.name==="AbortError")add("a","Response stopped.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}}
- finally{clear();restore()}
+  add("a",String(response?.text||"").trim()||"Main yahin hoon. Batao, kya banana hai — Website, App, Animation ya Game?");
+ }catch(error){
+  if(timedOut){add("a","Reply mein zyada time lag gaya, isliye rok diya. Tumhara message wapas box mein hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
+  else if(error?.name==="AbortError")add("a","Response stopped.");
+  else if(isPlanRequiredError(error))show3DUpgradePrompt(true);
+  else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
+ }
+ finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(hasBuildIntent(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);ta.value="";ta.blur();const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue.");return}if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(shouldBuild(t)){await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -578,9 +598,8 @@ function sendC(t){
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){add("a","Sign in again to continue this conversation.");return}
  if(!model){add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){show3DUpgradePrompt(true);return}
- if(!cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  if(cur&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
- if(cur&&hasBuildIntent(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
+ if(shouldBuild(t)){runBuildPrompt(t,{model,mode,dimension:dim});return}
  runChatReply(t,model);
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
