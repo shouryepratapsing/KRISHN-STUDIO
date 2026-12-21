@@ -509,7 +509,7 @@ function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.p
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Gemini 3.8 Flash","Fast · Google"],["Gemini 3.5 Flash-Lite","Lower-cost · Google"]];
+const MODELS=[["Gemini 3.5 Flash-Lite","Lowest cost · Google"],["Gemini 3.8 Flash","Advanced coding · Google"]];
 window.KRISHN_STUDIO_MODELS=Object.freeze({"Gemini 3.8 Flash":"gemini-3.8-flash","Gemini 3.5 Flash-Lite":"gemini-3.5-flash-lite"});
 const TYPES=[["Website","Pages & sites"],["App","Mobile & web apps"],["Animation","Motion & effects"],["Game","Playable builds"]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
