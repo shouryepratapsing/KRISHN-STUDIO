@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-21.24 -->
+<!-- krishn-build:2026-12-22.2 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-21.24";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-22.2";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -451,7 +451,7 @@ $("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${ini}</span
 
 // settings screens
 const AS=[[u.full,"user"],["Preferences","pref"],["Security","sec"],"Personalization",["Instructions","ins"],["Skills","skl"],["Memory","mem"],"Access & devices",["Browsers","web"],["Channels & apps","dev"],["Permissions","perm"]];
-const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl","Business"],["Events & Hooks","bolt","Business"],["Connector settings","conn","Business"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv","Enterprise"],"Admin",["Privacy & security","shd"],["Identity","idn"],["API keys & OAuth","key"],["App permissions","app"],["Data controls","db","Enterprise"],["Audit","aud","Enterprise"],["Security center","sc","Business"]];
+const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl","Business"],["Events & Hooks","bolt","Business"],["Connector settings","conn","Business"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv","Enterprise"],"Admin",["Admin panel","sc"],["Privacy & security","shd"],["Identity","idn"],["API keys & OAuth","key"],["App permissions","app"],["Data controls","db","Enterprise"],["Audit","aud","Enterprise"],["Security center","sc","Business"]];
 const BO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>';
 const sp=$("#sp");
 function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",sec="";
@@ -1396,7 +1396,26 @@ function pSecCenter(b){
  b.append(kv("Projects scanned",""+projects.length),kv("Possible exposed secrets",""+findings));
  b.append(note2(findings?"Review the flagged projects and remove any real keys.":"No exposed secrets found in your saved projects."));
 }
-const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys & OAuth":["API keys & OAuth",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
+async function pAdmin(b){
+ b.append(note2("Loading admin panel…"));
+ try{
+  const res=await window.KRISHN_API.request("/v1/admin/overview",{method:"GET"});
+  const j=await res.json().catch(()=>({}));
+  b.innerHTML="";
+  if(res.status===403){b.append(empty("sc","Admin access only. This panel is only for the KRISHN STUDIO owner."));return}
+  if(!res.ok){b.append(empty("sc","Could not load admin panel ("+res.status+")."));return}
+  const d=j.data||{};
+  b.append(sl("System"),kv("API","Online"),kv("Build",window.KRISHN_BUILD||""));
+  b.append(sl("Credits today"),kv("Free calls today",(d.credits?.globalFreeToday??0)+" / "+(d.credits?.globalFreeLimit??400)),kv("Users active today",""+(d.credits?.usersActiveToday??0)));
+  b.append(sl("Component library (private)"),kv("Total components",""+(d.library?.total??0)));
+  (d.library?.items||[]).slice(0,50).forEach(c=>b.append(kv(c.name+" · "+c.category,c.source+(c.hasCode?" · code":""))));
+  if(!(d.library?.items||[]).length)b.append(note2("Library is empty. Daily collection fills it at midnight IST."));
+  b.append(sl("Payments"),note2("Direct UPI approvals will appear here. Coming soon."));
+  b.append(sl("Configured (status only)"));
+  Object.entries(d.configured||{}).forEach(([k,v])=>b.append(kv(k,v?"Configured":"Not configured")));
+ }catch(e){b.innerHTML="";b.append(empty("sc","Could not load admin panel. Check your connection and try again."))}
+}
+const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys & OAuth":["API keys & OAuth",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter],"Admin panel":["Admin panel",pAdmin]};
 
 // open the right screen when a settings row is tapped
 $("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const lab=[...b.childNodes].find(n=>n.nodeType===3);const name=lab?lab.textContent.trim():"";const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const first=(acc?AS:WS).find(x=>typeof x!=="string")[0];const s=name===first?map[0]:map[name];if(s)push(s[0],s[1])});
@@ -1406,7 +1425,18 @@ const slug=s=>(s||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 // ---- demo apps that live inside each project / template ----
-const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n<script>
+history.replaceState({krishn:0},'');
+document.addEventListener('click',e=>{const el=e.target.closest('button,a,[data-act]');if(el)history.pushState({krishn:1},'')},true);
+window.addEventListener('popstate',()=>{
+  const vis=id=>{const el=document.getElementById(id);return el&&!el.hidden};
+  if(vis('shs')){document.getElementById('shk')?.click();return}
+  if(vis('cn')){document.getElementById('cn').hidden=true;document.getElementById('cnk')&&(document.getElementById('cnk').hidden=true);return}
+  if(vis('cw')){document.getElementById('cw').hidden=true;return}
+  if(document.body.dataset.tab&&document.body.dataset.tab!=='0'){document.querySelectorAll('.tab')[0]?.click()}
+});
+</script>
+</body>\n</html>`;
 const DEMOS={
  coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
  habit:n=>doc(n,`body{background:#0f1115;color:#f4f4f6;padding:22px 18px}h1{font-size:28px}#s{color:#9aa0ac;margin:6px 0 18px}ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#181b22;margin-bottom:10px;cursor:pointer}li span{width:26px;height:26px;border-radius:50%;border:2px solid #3b4252;display:grid;place-items:center;font-size:14px}li.on span{background:#22c55e;border-color:#22c55e;color:#04130d}li em{margin-left:auto;font-style:normal;color:#f59e0b}.w{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:20px}.w i{flex:1;border-radius:8px;background:#6366f1}`,`<h1>Today</h1><p id="s"></p><ul id="l"></ul>\n<div class="w"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:30%"></i></div>\n<script>\nvar H=[['Drink water',3],['Read 20 pages',5],['Walk 30 min',2],['Meditate',7]],done={};\nfunction d(){var h='',c=0;H.forEach(function(x,i){var on=done[i];if(on)c++;h+='<li class="'+(on?'on':'')+'" onclick="t('+i+')"><span>'+(on?'✓':'')+'</span>'+x[0]+'<em>'+(x[1]+(on?1:0))+' 🔥</em></li>'});document.getElementById('l').innerHTML=h;document.getElementById('s').textContent=c+' of '+H.length+' done'}\nwindow.t=function(i){done[i]=!done[i];d()};d();\n<\/script>`),
@@ -1644,7 +1674,7 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
@@ -1677,5 +1707,16 @@ paintLB();
 })();
 </script>
 
+<script>
+history.replaceState({krishn:0},'');
+document.addEventListener('click',e=>{const el=e.target.closest('button,a,[data-act]');if(el)history.pushState({krishn:1},'')},true);
+window.addEventListener('popstate',()=>{
+  const vis=id=>{const el=document.getElementById(id);return el&&!el.hidden};
+  if(vis('shs')){document.getElementById('shk')?.click();return}
+  if(vis('cn')){document.getElementById('cn').hidden=true;document.getElementById('cnk')&&(document.getElementById('cnk').hidden=true);return}
+  if(vis('cw')){document.getElementById('cw').hidden=true;return}
+  if(document.body.dataset.tab&&document.body.dataset.tab!=='0'){document.querySelectorAll('.tab')[0]?.click()}
+});
+</script>
 </body>
 </html>
