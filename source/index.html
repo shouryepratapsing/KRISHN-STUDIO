@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.8 -->
+<!-- krishn-build:2026-12-23.9 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -111,9 +111,6 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 
 #cnl{flex:1;overflow:auto;padding-bottom:12px}.cnc{margin:12px 8px 0;color:var(--ink3);font-size:14px}
 .cnr{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:16px;cursor:pointer}.cnr:active{background:rgba(127,127,127,.12)}
-.allow-pill{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:180;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;background:#3a3a3e;color:#f4f4f6;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 14px 34px -10px rgba(0,0,0,.75),0 0 0 1px var(--line);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
-:root[data-theme="light"] .allow-pill{background:#16161a;color:#fff}
-.allow-pill button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px;background:rgba(127,127,127,.28);color:inherit}.allow-pill button.yes{background:#f4f4f6;color:#16161a}:root[data-theme="light"] .allow-pill button.yes{background:#fff;color:#16161a}
 .cndet{margin:4px 10px 2px}.cndet b{display:block;font-size:14px;margin-top:12px}.cndet p{margin:4px 0 0;color:var(--ink3);font-size:13.5px;line-height:1.45}.cndet ul{margin:6px 0 0;padding-left:18px;color:var(--ink3);font-size:13.5px;line-height:1.55}
 .cnt{width:46px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 0 0 1px rgba(127,127,127,.25)}
 .cni{flex:1;min-width:0}.cni b{display:block;font-size:16px}.cni small{display:block;color:var(--ink3);font-size:13px;line-height:1.3;margin-top:2px}
@@ -433,7 +430,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.8";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.9";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1143,14 +1140,7 @@ window.KRISHN_PERM_GATE=function(name,action){
  if(v==="Always allow")return Promise.resolve(true);
  if(v==="Never allow"){note("Blocked by Permissions: "+name);return Promise.resolve(false)}
  return new Promise(resolve=>{
-  document.querySelector(".allow-pill")?.remove();
-  const short=String(action||"").replace(/^connect\s+/i,"").trim();
-  const pill=document.createElement("div");pill.className="allow-pill";pill.setAttribute("role","alertdialog");
-  pill.innerHTML="<span>Allow "+(short?short.split(/\s+/).slice(0,2).join(" "):"")+"?</span><button class=\"no\">No</button><button class=\"yes\">Allow</button>";
-  (document.querySelector(".app")||document.body).appendChild(pill);
-  const done=v=>{pill.remove();resolve(v)};
-  pill.querySelector(".yes").onclick=()=>done(true);
-  pill.querySelector(".no").onclick=()=>done(false);
+  ask("Allow KRISHN STUDIO to "+action+"?",'You set "'+name+'" to Ask each time in Permissions.',"Allow",false,()=>resolve(true),null,()=>resolve(false));
  });
 };
 // Credit warning before a build that would use the last credits.
