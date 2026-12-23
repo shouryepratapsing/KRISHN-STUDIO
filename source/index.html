@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-24.01 -->
+<!-- krishn-build:2026-12-24.02 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -625,6 +625,29 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 #cn .cni b{font-size:14px;font-weight:600}
 #cn .cni small{font-size:11px;color:rgba(255,255,255,.43)}
 
+
+/* connector scale fix 2026-12-24.02 — exact review sizes */
+#cnsr{height:38px;border-radius:12px;padding:0 12px;gap:8px}
+#cnsr svg{width:18px;height:18px}
+#cnq{font-size:14px}
+#cn .cnlab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:18px 4px 6px}
+#cn .cnr .cnt,#cn .cnr .cnt.brand-logo,#cn.detail .cnd .cnx .cnt{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;padding:0}
+#cn .cnr .cnt img,#cn.detail .cnd .cnx .cnt img{width:24px;height:24px;object-fit:contain}
+#cn .cnr .cnt svg.cn-gh,#cn.detail .cnd .cnx .cnt svg.cn-gh{width:24px;height:24px;fill:#f4f4f7}
+#cn .cnt[data-brand="notion"] img,#cn .cnt[data-brand="unsplash"] img,#cn .cnt[data-brand="resend"] img,#cn .cnt[data-brand="elevenlabs"] img{filter:brightness(0) invert(1)}
+#cn .cnlink{height:28px;min-height:28px;font-size:12.5px}
+#cn.detail .cnd{position:static;padding:14px 14px 92px}
+#cn.detail .cnd .cnx.hero{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0 14px}
+#cn.detail .cnd .cnx-hero-t{min-width:0}
+#cn.detail .cnd .cnx-hero-t h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;color:#f5f5f7}
+#cn.detail .cnd .cnx .tag{flex:none;min-width:0;margin:2px 0 0;text-align:left;font-size:12.5px;color:rgba(255,255,255,.55)}
+#cn.detail .cnd .cnx-feature{min-height:44px;height:44px;font-size:14px;padding:0}
+#cn.detail .cnd .cnx-note,#cn.detail .cnd .cnx-status p{font-size:12px}
+#cn.detail .cnx-row{min-height:46px;font-size:14px}
+#cn.detail .cnx-row .grow{font-size:15px}
+#cn.detail .cnx-perm-btn{font-size:14px}
+#cn.detail .cnx-footer,#cn.detail .cnx-actions{position:absolute;left:0;right:0;bottom:0;z-index:20;margin:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(10,10,13,.9);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.08)}
+#cn.detail .cnx-primary.cnx-secondary{background:rgba(255,255,255,.1);color:#f5f5f7}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -755,7 +778,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.24";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-24.02";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1534,6 +1557,7 @@ function connectorLogo(x){
  const iconSlug=aliases[slug]||slug;
  const brandColor=({namecheap:"#de3723",hostinger:"#673de6",github:"#24292f",netlify:"#00ad9f",cloudflare:"#f38020",supabase:"#3ecf8e",firebase:"#ff9100",mongodb:"#47a248",neon:"#00c47c",canva:"#00c4cc",framer:"#0055ff",spline:"#5b5bd6",slack:"#611f69",linear:"#5e6ad2",gmail:"#ea4335",razorpay:"#3395ff",stripe:"#635bff",shopify:"#96bf48",resend:"#111111",twilio:"#f22f46",msg91:"#e65100",cloudinary:"#3448c5",unsplash:"#111111",elevenlabs:"#111111",huggingface:"#d9a400",perplexity:"#20808d",notion:"#111111",woocommerce:"#96588a",googleanalytics:"#e37400",amazons3:"#ff9900"})[slug]||"#d5d5dc";
  const src=CONNECTOR_LOGOS[slug]||("https://www.google.com/s2/favicons?domain="+encodeURIComponent((x[0]||"").toLowerCase().replace(/\\s+/g,""))+"&sz=128");
+ if(slug==="github")return '<span class="cnt brand-logo" data-brand="github" aria-hidden="true"><svg class="cn-gh" viewBox="0 0 24 24" fill="#f4f4f7" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>';
  return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
@@ -1589,7 +1613,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  const esc=window.KRISHN_UI.esc;
  window.KRISHN_CONNECTOR_TITLE=name;
- const head='<div class="cnx">'+connectorLogo(item)+'<p class="tag">'+esc(item?.[3]||"")+'</p></div>';
+ const head='<div class="cnx hero">'+connectorLogo(item)+'<div class="cnx-hero-t"><h2>'+esc(name)+'</h2><p class="tag">'+esc(item?.[3]||"")+'</p></div></div>';
  const mine=cnMine.get(connectorId);
  const connectorModeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config?.mode]||"";
  const startOAuthConnect=async()=>{toast("Opening "+name+"...");
@@ -1650,7 +1674,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
     +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Read GitHub repository content":(readCaps.length?readCaps.join(", "):"Read content"))+'</span>'+permBtn("read",pvRead)+'</div></div>'
     +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Change GitHub repository content":(writeCaps.length?writeCaps.join(", "):"Change content"))+'</span>'+permBtn("write",pvWrite)+'</div></div>'
     +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span>'+permBtn("background",pvBg)+'</div></div>'
-    +'<div class="cnx-footer"><button class="cnx-primary" data-a="test" type="button">Test connection</button></div>';
+    +'<div class="cnx-footer"><button class="cnx-primary cnx-secondary" data-a="test" type="button">Test connection</button></div>';
    wrap.querySelector(".cnd-back").onclick=cnBackToList;
    wrap.querySelectorAll(".cnx-perm-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();wrap.querySelectorAll(".cnx-perm-menu").forEach(m=>m.remove());const menu=document.createElement("div");menu.className="cnx-perm-menu";["Allow","Ask","Never"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="Never"?"Deny":o;b.onclick=ev=>{ev.stopPropagation();permSet(btn.dataset.p,o);btn.dataset.v=o;btn.firstChild.textContent=(o==="Never"?"Deny":o)+" ";menu.remove();window.KRISHN_UI.note("Saved")};menu.append(b)});btn.parentElement.append(menu);setTimeout(()=>document.addEventListener("click",function h(){menu.remove();document.removeEventListener("click",h)}),0)});
    const add=wrap.querySelector('[data-a="add"]');if(add)add.onclick=()=>{if(config.oauth&&config.oauthReady)oauthGo();else window.KRISHN_UI.note("Disconnect first")};
