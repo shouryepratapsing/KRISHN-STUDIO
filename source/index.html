@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.3 -->
+<!-- krishn-build:2026-12-23.4 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.3";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.4";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -1621,7 +1621,7 @@ window.addEventListener("krishn:build-generated",event=>{
  if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
  const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
  const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;
+ project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;
  project.buildMode=detail.mode||"Website";
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
@@ -1647,9 +1647,9 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:project.dimension||"2D",kind:"edit",attachments:takeAttachments()},controller.signal);
+  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,attachments:takeAttachments()},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
-  project.generatedHtml=result.html;
+  project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
   touch(project);refresh();
