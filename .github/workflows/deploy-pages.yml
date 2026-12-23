@@ -26,44 +26,6 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          mkdir -p _site/assets
-          cp -R source/assets/. _site/assets/
-          test "$(find _site/assets/connector-logos -maxdepth 1 -name '*.svg' | wc -l)" -eq 31
-          test -s _site/assets/connector-logos/github.svg
-          test -s _site/assets/connector-logos/msg91.svg
-          test -s _site/assets/connector-logos/spline.svg
-          test -s _site/assets/connector-logos/aws-s3.svg
-          test -s _site/assets/connector-logos/github.svg
-          test -s _site/assets/connector-logos/netlify.svg
-          test -s _site/assets/connector-logos/cloudflare.svg
-          test -s _site/assets/connector-logos/namecheap.svg
-          test -s _site/assets/connector-logos/hostinger.svg
-          test -s _site/assets/connector-logos/supabase.svg
-          test -s _site/assets/connector-logos/firebase.svg
-          test -s _site/assets/connector-logos/mongodb.svg
-          test -s _site/assets/connector-logos/neon.svg
-          test -s _site/assets/connector-logos/cloudinary.svg
-          test -s _site/assets/connector-logos/canva.svg
-          test -s _site/assets/connector-logos/framer.svg
-          test -s _site/assets/connector-logos/spline.svg
-          test -s _site/assets/connector-logos/unsplash.svg
-          test -s _site/assets/connector-logos/notion.svg
-          test -s _site/assets/connector-logos/slack.svg
-          test -s _site/assets/connector-logos/linear.svg
-          test -s _site/assets/connector-logos/gmail.svg
-          test -s _site/assets/connector-logos/razorpay.svg
-          test -s _site/assets/connector-logos/stripe.svg
-          test -s _site/assets/connector-logos/shopify.svg
-          test -s _site/assets/connector-logos/woocommerce.svg
-          test -s _site/assets/connector-logos/resend.svg
-          test -s _site/assets/connector-logos/twilio.svg
-          test -s _site/assets/connector-logos/msg91.svg
-          test -s _site/assets/connector-logos/google-analytics.svg
-          test -s _site/assets/connector-logos/posthog.svg
-          test -s _site/assets/connector-logos/elevenlabs.svg
-          test -s _site/assets/connector-logos/hugging-face.svg
-          test -s _site/assets/connector-logos/perplexity.svg
-          test -s _site/assets/connector-logos/aws-s3.svg
           cp source/index.html _site/index.html
           cp source/login.html _site/login.html
           cp source/sso-callback.html _site/sso-callback.html
