@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.2 -->
-<meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
+<!-- krishn-build:2026-12-23.3 -->
+<meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f4f5;--lens:rgba(0,0,0,.09);--lensl:rgba(255,255,255,.4);--ink:#16161a;--ink3:#6b6b78;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.95);--line:rgba(0,0,0,.08);--shadow:0 10px 30px -12px rgba(30,20,60,.35);--card:rgba(255,255,255,.7);
@@ -89,7 +89,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 @media (max-height:680px){#v0{padding-top:14vh}}
 @media (min-width:700px){.app{max-width:680px}.top{padding:16px 20px}.gr{font-size:44px}.beam{border-radius:30px;padding:14px}.beam textarea{height:88px;font-size:20px;padding:14px 10px 0}.chip{height:40px;font-size:16px}.cb .snd{width:48px;height:48px}.ddm{bottom:76px;left:14px;width:min(300px,calc(100% - 28px))}.ddm.r{left:auto;right:14px}.dmm{top:60px;left:14px;width:min(260px,calc(100% - 28px))}.ddm b,.dmm b{font-size:17px}.ddm small,.dmm small{font-size:14px}.bar{max-width:560px;height:72px}.tab{font-size:12px}.tab svg{width:26px;height:26px}.lg{grid-template-columns:repeat(3,1fr)}.m{font-size:18px}}
 @media (min-width:1000px){.app{max-width:780px}.gr{font-size:54px}}
-.cw{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:12px 14px 14px;background:#1e1e1e;animation:up .35s cubic-bezier(.3,1.1,.5,1)}:root[data-theme="light"] .cw{background:#f4f4f5}.cwh{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}.x2{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.tp{flex:1;max-width:260px;min-width:0;height:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:17px;font-weight:600}.tp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cm{flex:1;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:18px 2px 10px}.cu{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:85%;animation:pop .3s}.bub{padding:12px 18px;border-radius:24px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:16px}.ts{font-size:13px;color:var(--ink3)}.ca{display:flex;flex-direction:column;gap:10px;animation:pop .3s}.ca p{margin:0;font-size:16px}.sm{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:17px}.sm svg{width:16px;height:16px}.ac{display:flex;gap:18px;color:var(--ink3)}.ac svg{width:18px;height:18px}.sg{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.sg::-webkit-scrollbar{display:none}.sg .chip{flex:none;white-space:nowrap}:root[data-theme="dark"] .cwc{background:#2a2a2d}:root[data-theme="light"] .cwc{background:#fff}.cwr{display:flex;align-items:center;padding-top:4px}.ib2{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}.snd2{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff}:root[data-theme="dark"] .snd2{color:#000}.barw{transition:transform .3s cubic-bezier(.3,1.1,.5,1),opacity .2s}body.typing .barw{transform:translateY(130%);opacity:0;pointer-events:none}body.typing .view{padding-bottom:16px}body.typing #v0{padding-top:0;justify-content:flex-end}
+.cw{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:12px 14px 14px;background:#1e1e1e;animation:up .35s cubic-bezier(.3,1.1,.5,1)}:root[data-theme="light"] .cw{background:#f4f4f5}.cwh{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}.x2{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.tp{flex:1;max-width:260px;min-width:0;height:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:17px;font-weight:600}.tp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cm{flex:1;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:18px 2px 10px}.cu{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:85%;animation:pop .3s}.bub{padding:12px 18px;border-radius:24px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:16px}.ts{font-size:13px;color:var(--ink3)}.ca{display:flex;flex-direction:column;gap:10px;animation:pop .3s}.ca p{margin:0;font-size:16px}.sm{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:17px}.sm svg{width:16px;height:16px}.ac{display:flex;gap:18px;color:var(--ink3)}.ac svg{width:18px;height:18px}.att{display:flex;gap:8px;flex-wrap:wrap;padding:8px 4px 0}.att:empty{display:none}.attc{display:flex;align-items:center;gap:7px;max-width:100%;padding:6px 8px 6px 6px;border-radius:14px;box-shadow:0 0 0 1px var(--line);background:var(--card);font-size:13px}.attc img{width:34px;height:34px;object-fit:cover;border-radius:9px}.attc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.attc small{display:block;color:var(--ink3)}.attc button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}.sg{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.sg::-webkit-scrollbar{display:none}.sg .chip{flex:none;white-space:nowrap}:root[data-theme="dark"] .cwc{background:#2a2a2d}:root[data-theme="light"] .cwc{background:#fff}.cwr{display:flex;align-items:center;padding-top:4px}.ib2{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}.snd2{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff}:root[data-theme="dark"] .snd2{color:#000}.barw{transition:transform .3s cubic-bezier(.3,1.1,.5,1),opacity .2s}body.typing .barw{transform:translateY(130%);opacity:0;pointer-events:none}body.typing .view{padding-bottom:16px}body.typing #v0{padding-top:0;justify-content:flex-end}
 
 .cwh{position:relative;z-index:61}
 .tp{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.tp:active{transform:scale(.97)}.tp .cv{transition:transform .3s}.tp[aria-expanded=true] .cv{transform:rotate(225deg) translateY(-2px)}
@@ -395,8 +395,8 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
  <section class="view" id="v0">
   <div class="msgs" id="msgs"><div class="gr" id="gr"><span id="gt"></span><div class="spk"><i></i><i class="b"></i><canvas id="cv"></canvas></div></div></div>
-  <div class="beam"><button class="chip dm" id="dm" aria-haspopup="true" aria-expanded="false"><span id="dml">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm" hidden><button class="row" data-d="2D"><span><b>2D</b><small>Apps, pages &amp; layouts · Free</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="row" data-d="3D"><span><b>3D</b><small>Scenes, models &amp; depth · Pro only 🔒</small></span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div><textarea id="ta" placeholder="Build anything…"></textarea>
-   <div class="cb"><button class="ib glass" aria-label="Add"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
+  <div class="beam"><div class="att" id="att"></div><textarea id="ta" placeholder="Build anything…"></textarea>
+   <div class="cb"><button class="ib glass" id="attb" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
     
     <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="ib snd" id="snd" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
@@ -409,7 +409,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
   <div class="cwh"><button class="x2 glass" id="cwx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="tp glass" id="cwt2" aria-haspopup="true" aria-expanded="false"><span id="cwt"></span><i class="cv"></i></button><button class="x2 glass" id="cwp" aria-label="Preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
   <div class="cm" id="cm"></div><div class="cwk" id="cwk" hidden></div><div class="cws" id="cws" hidden><div class="gh"></div><div id="cwsb"></div></div><div class="toast" id="toast" role="status"></div>
   <div class="sg" id="sg"></div>
-  <div class="beam cwc"><button class="chip dm" id="dm2" aria-haspopup="true" aria-expanded="false"><span id="dml2">2D</span><i class="cv"></i></button><div class="menu glass dmm" id="dmm2" hidden></div><textarea id="ci" placeholder="Ask anything…"></textarea><div class="cb"><span class="sp"></span><div class="dd"><button class="chip" id="mdb2" aria-haspopup="true" aria-expanded="false"><span id="mdl2"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm2" hidden></div></div><div class="dd"><button class="chip" id="tpb2" aria-haspopup="true" aria-expanded="false"><span id="tpl2"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm2" hidden></div></div><button class="ib snd" id="cs" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
+  <div class="beam cwc"><div class="att" id="att2"></div><textarea id="ci" placeholder="Ask anything…"></textarea><div class="cb"><button class="ib glass" id="attb2" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span><div class="dd"><button class="chip" id="mdb2" aria-haspopup="true" aria-expanded="false"><span id="mdl2"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm2" hidden></div></div><div class="dd"><button class="chip" id="tpb2" aria-haspopup="true" aria-expanded="false"><span id="tpl2"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm2" hidden></div></div><button class="ib snd" id="cs" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
  </div>
  <div class="stg" id="sp" hidden>
   <div class="sh"><button class="x glass" id="spx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="spt"></span></div>
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.2";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.3";window.KRISHN_BUILD=KRISHN_BUILD;
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -528,22 +528,28 @@ function selectedAgentMode(surface="home"){
  const selector=surface==="chat"?"#mdl2":"#mdl";
  return $(selector)?.textContent.trim()==="Plan"?"Plan":"Build";
 }
-// Product rule: 2D creation is Free; 3D creation is Pro (paid) only.
-function isProPlan(){return String(u.plan||"Free").toLowerCase()==="pro"||window.KRISHN_AUTH?.apiUser?.features?.threeD===true}
-function applyPlanRule(){const pro=isProPlan();if(!pro&&typeof dim!=="undefined"&&dim==="3D")dim="2D";document.querySelectorAll(".dmm .row[data-d]").forEach(r=>{const locked=r.dataset.d==="3D"&&!pro;r.classList.toggle("locked",locked);r.setAttribute("aria-disabled",locked?"true":"false");if(r.dataset.d==="2D"||pro)r.classList.toggle("on",typeof dim!=="undefined"&&r.dataset.d===dim)});document.querySelectorAll("#dml,#dml2").forEach(el=>{if(!pro)el.textContent="2D"})}
+// Owner rule 2026-12-23: no 2D/3D selector. Website/App/Game can be 2D or
+// 3D on any plan with credits; Video/Ads are paper-cut 15-20s on any plan;
+// only Model is Pro-only (credits cannot buy it). Animation: Coming soon.
+function isProPlan(){const plan=String(u.plan||"Free").toLowerCase();return plan==="pro"||plan==="business"||window.KRISHN_AUTH?.apiUser?.features?.model===true}
+function applyPlanRule(){}
 window.KRISHN_APPLY_PLAN_RULE=applyPlanRule;
+function inferDim(prompt,mode){if(mode==="Model")return "3D";if(mode==="Video"||mode==="Ads")return "2D";const dims=[...String(prompt||"").toLowerCase().matchAll(/\b(2d|3d)\b/g)];return dims.length?dims[dims.length-1][1].toUpperCase():"2D"}
+function isModelIntent(value){const t=String(value||"");if(!/\bmodel\b/i.test(t))return false;if(/\b(ai|language|chat|gemini|nemotron|business|revenue)\s+model\b/i.test(t))return false;return /\b(make|build|create|generate|design|render)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(t)}
+function showAnimationSoon(){add("a","Animation is coming soon. Video and Ads are available now — paper-cut 2D cartoon style, 15-20 seconds. Try: \"chai ka ad banao\" or pick Video / Ads.");return true}
+function isCreditsError(error){return error?.code==="CREDITS_EXHAUSTED"||error?.code==="FREE_DAILY_LIMIT"||/out of credits|free limit is full/i.test(error?.message||"")}
 function is3DCreateIntent(value){
  const text=String(value||"");
  return /\b3d\b|three[- ]?dimensional/i.test(text)&&(/\b(make|build|create|generate|design|render|model|scene|website|app)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(text)||/\b(?:3d|three[- ]dimensional)(?:\s+viewing)?\s+mode\b|\b(?:enable|activate|switch to|select|open)\s+3d\b/i.test(text));
 }
 function show3DUpgradePrompt(withChatAnswer){
  if(isProPlan())return false;
- if(withChatAnswer)add("a","3D creation is a Pro (paid) feature, so I can't make a 3D model on the Free plan. 2D creation is free — tell me what to make in 2D, or upgrade to Pro to unlock 3D websites, scenes and models.");
- if(window.KRISHN_ASK_PREMIUM)window.KRISHN_ASK_PREMIUM("3D is a Pro feature","Free includes 2D creation. Upgrade to Pro to unlock 3D websites, scenes and models.","Upgrade to Pro",false,()=>window.KRISHN_PUSH&&window.KRISHN_PUSH("Plans & credit usage",window.KRISHN_PLANS_PAGE));
+ if(withChatAnswer)add("a","Model creation is a Pro feature and cannot be made with credits. Website, App and Game (2D or 3D) and paper-cut Video/Ads can be made with credits on your plan — or upgrade to Pro to unlock Model.");
+ if(window.KRISHN_ASK_PREMIUM)window.KRISHN_ASK_PREMIUM("Model is a Pro feature","Credits cover Website, App, Game, Video and Ads. Upgrade to Pro to unlock Model creation.","Upgrade to Pro",false,()=>window.KRISHN_PUSH&&window.KRISHN_PUSH("Plans & credit usage",window.KRISHN_PLANS_PAGE));
  const skip=$("#dlc");if(skip)skip.textContent="Skip";
  return true;
 }
-function isPlanRequiredError(error){return error?.code==="PLAN_UPGRADE_REQUIRED"||/3D creation is available on the Pro plan/i.test(error?.message||"")}
+function isPlanRequiredError(error){return error?.code==="PLAN_UPGRADE_REQUIRED"||/Model creation is a Pro/i.test(error?.message||"")}
 let activeComposerController=null;
 const SEND_ARROW='<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg>';
 function setComposerBusy(controller){
@@ -564,10 +570,10 @@ window.KRISHN_SET_SEND_BUSY=setComposerBusy;
 function selectedBuildMode(surface="home"){
  const selector=surface==="chat"?"#tpl2":"#tpl";
  const mode=$(selector)?.textContent.trim();
- return ["Website","App","Animation","Game"].includes(mode)?mode:"Website";
+ return ["Website","App","Game","Video","Ads","Model","Animation"].includes(mode)?mode:"Website";
 }
 function hasBuildVerb(value){return /\b(build|create|generate|design|develop|make|render)\b|banao|bana do|bnao|taiyar karo|mabao|bana/i.test(value)}
-function hasBuildNoun(value){return /\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene)\b/i.test(value)}
+function hasBuildNoun(value){return /\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|video|ads?|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene)\b/i.test(value)}
 function hasBuildIntent(value){
  const t=String(value||"");
  // Corrections/conversation ("Nhi animation", "nahi ye nahi") are chat,
@@ -591,23 +597,21 @@ function shouldBuild(value){return hasBuildIntent(value)}
 function applyPromptChoices(value){
  const t=String(value||"").toLowerCase();
  if(!shouldBuild(t))return true;
- const dims=[...t.matchAll(/\b(2d|3d)\b/g)];
- if(dims.length){
-  const wanted=dims[dims.length-1][1].toUpperCase();
-  if(wanted==="3D"&&!isProPlan()){setDim("2D");show3DUpgradePrompt(true);return false}
-  setDim(wanted);
- }
- const type=/\bgame\b/.test(t)?"Game":/\banimation\b/.test(t)?"Animation":/\bapp\b/.test(t)?"App":/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b/.test(t)?"Website":null;
+ if(/\banimation\b/.test(t)&&!/\b(video|ads?)\b/.test(t)){showAnimationSoon();return false}
+ const type=/\bads?\b|advertisement|ad creative/.test(t)?"Ads":/\bvideo\b/.test(t)?"Video":/\bgame\b/.test(t)?"Game":isModelIntent(t)&&!/\b(website|web site|site|app|game|video|ads?)\b/.test(t)?"Model":/\bapp\b/.test(t)?"App":/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b/.test(t)?"Website":null;
+ if(type==="Model"&&!isProPlan()){show3DUpgradePrompt(true);return false}
  if(type&&typeof GT!=="undefined")setG(GT,type);
  return true;
 }
 function isVagueBuild(value){
- const stop=new Set(["banao","bana","banana","banani","banane","banega","bnao","mabao","hai","h","he","karna","karni","krna","kr","kuch","koi","wala","wali","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","kr","karte","ho","hai","tum","tu"]);
+ const stop=new Set(["banao","bana","banana","banani","banane","banega","bnao","mabao","hai","h","he","karna","karni","krna","kr","kuch","koi","wala","wali","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","video","ad","ads","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","kr","karte","ho","hai","tum","tu"]);
  const rest=String(value||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w));
  return rest.length===0;
 }
 const CLARIFY_OPTIONS={
- Animation:[["Bouncing ball","A colorful bouncing ball"],["Rocket launch","A rocket flying to space"],["Beating heart","Beating heart animation"],["Something else","Describe your own scene"]],
+ Video:[["Product video","Paper-cut product story"],["Birthday video","Paper-cut birthday wish"],["Shop video","Paper-cut shop promo"],["Something else","Describe your own video"]],
+ Ads:[["Chai ad","Paper-cut chai advertisement"],["Clothing ad","Paper-cut fashion ad"],["Mobile shop ad","Paper-cut phone shop ad"],["Something else","Describe your own ad"]],
+ Model:[["Car model","Interactive 3D car"],["Chair model","Interactive 3D chair"],["Rocket model","Interactive 3D rocket"],["Something else","Describe your own model"]],
  Website:[["Portfolio","Showcase your work"],["Store","Online shop / store site"],["Restaurant","Menu and booking site"],["Something else","Describe your own idea"]],
  App:[["Todo list","Task list app"],["Calculator","Calculator app"],["Habit tracker","Track daily habits"],["Something else","Describe your own app"]],
  Game:[["Snake","Classic snake game"],["Flappy","Flying flappy game"],["Tic-tac-toe","X and O game"],["Something else","Describe your own game"]]
@@ -651,9 +655,10 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
 function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem("v2")||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
- const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
+ const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
  beginThinking("generate");
- if((dimension==="3D"||is3DCreateIntent(prompt))&&!isProPlan()){endThinking();setDim("2D");show3DUpgradePrompt(true);return}
+ if(mode==="Animation"){endThinking();showAnimationSoon();return}
+ if(mode==="Model"&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){endThinking();add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
@@ -676,19 +681,21 @@ async function runBuildPrompt(prompt,options={}){
       }catch(e){}
     }
   }
-  const ctx=userContext();const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension},controller.signal);
+  const ctx=userContext();const attachments=takeAttachments();const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments},controller.signal);
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
   if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else if(error?.name==="AbortError")add("a","Generation stopped.");
-  else if(isPlanRequiredError(error)){setDim("2D");show3DUpgradePrompt(true)}
+  else if(isPlanRequiredError(error)){show3DUpgradePrompt(true)}
+  else if(error?.code==="COMING_SOON"){showAnimationSoon()}
+  else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||"")+" Nothing more will run until credits reset or you upgrade.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
  }
  finally{clearTimeout(timer);clear();restore()}
 }
 async function runChatReply(message,model){
  beginThinking("chat");
- if(is3DCreateIntent(message)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
+ if(isModelIntent(message)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){endThinking();add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
@@ -696,30 +703,98 @@ async function runChatReply(message,model){
  let _accChats=true;try{_accChats=JSON.parse(localStorage.getItem("v2")||"{}").acc_chats!==false}catch(e){}const messages=_accChats?chatHistory.slice(0,-1).slice(-8):[];const _unusedMsgs=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
-  const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages},controller.signal);
-  add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website, App, Animation or Game?");
+  const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
+  add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website, App, Game, Video or Ads?");
  }catch(error){
   if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else if(error?.name==="AbortError")add("a","Response stopped.");
   else if(isPlanRequiredError(error))show3DUpgradePrompt(true);
+  else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||""));const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
  }
  finally{clearTimeout(timer);clear();restore()}
 }
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim();if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}await runBuildPrompt(t,{model,mode,dimension:dim});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
+
+// Attachments: image (real, sent to Gemini vision), video (one frame +
+// details; full video is NOT processed), text file (contents sent).
+// Other files get an honest note instead of a fake claim.
+let pendingAttachments=[];
+function paintAttachments(){
+ ["#att","#att2"].forEach(sel=>{const box=$(sel);if(!box)return;box.innerHTML="";
+  pendingAttachments.forEach((a,i)=>{
+   const chip=el("span","attc");
+   if(a.thumb){const img=document.createElement("img");img.src=a.thumb;img.alt="";chip.append(img)}
+   const tx=el("span");tx.append(el("b","",a.name),el("small","",a.label));chip.append(tx);
+   const x=el("button","","×");x.type="button";x.setAttribute("aria-label","Remove "+a.name);
+   x.onclick=()=>{pendingAttachments.splice(i,1);paintAttachments()};chip.append(x);box.append(chip);
+  })});
+}
+function takeAttachments(){const out=pendingAttachments.map(a=>a.payload);pendingAttachments=[];paintAttachments();return out}
+function fileToImage(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{try{
+   const scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
+   const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   const dataUrl=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(url);
+   resolve({dataUrl,data:dataUrl.split(",")[1]});
+  }catch(e){URL.revokeObjectURL(url);reject(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("image"))};
+  img.src=url;
+ });
+}
+function videoFrame(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file);const v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.preload="metadata";
+  const fail=()=>{URL.revokeObjectURL(url);reject(new Error("video"))};
+  v.onloadedmetadata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){fail()}};
+  v.onseeked=()=>{try{
+   const scale=Math.min(1,1024/Math.max(v.videoWidth||640,v.videoHeight||360));
+   const c=document.createElement("canvas");c.width=Math.max(1,Math.round((v.videoWidth||640)*scale));c.height=Math.max(1,Math.round((v.videoHeight||360)*scale));
+   c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+   const dataUrl=c.toDataURL("image/jpeg",0.82);const dur=Math.round(v.duration||0);URL.revokeObjectURL(url);
+   resolve({dataUrl,data:dataUrl.split(",")[1],duration:dur});
+  }catch(e){fail()}};
+  v.onerror=fail;v.src=url;
+ });
+}
+async function handleAttachFiles(files){
+ for(const file of [...files]){
+  if(pendingAttachments.length>=5){toast("Max 5 files attach ho sakti hain");break}
+  try{
+   if(file.type.startsWith("image/")){
+    if(pendingAttachments.filter(a=>a.payload.kind==="image").length>=3){toast("Max 3 images");continue}
+    const {dataUrl,data}=await fileToImage(file);
+    pendingAttachments.push({name:file.name,label:"Image · AI dekhega",thumb:dataUrl,payload:{kind:"image",name:file.name,mime:"image/jpeg",data}});
+   }else if(file.type.startsWith("video/")){
+    if(file.size>50*1024*1024){toast("Video 50 MB se chhota rakho");continue}
+    const {dataUrl,data,duration}=await videoFrame(file);
+    pendingAttachments.push({name:file.name,label:"Video frame · poora video process nahi hota",thumb:dataUrl,payload:{kind:"image",name:file.name+" (video frame)",mime:"image/jpeg",data}});
+    pendingAttachments.push({name:file.name,label:"Video details",payload:{kind:"note",name:file.name,text:"User attached a video ("+Math.round(file.size/1024)+" KB"+(duration?", about "+duration+" seconds":"")+"). Only one frame image was provided; the full video was not processed."}});
+   }else if(file.type.startsWith("text/")||/\.(txt|md|json|csv|html|css|js)$/i.test(file.name)){
+    if(file.size>200*1024){toast("Text file 200 KB se chhoti rakho");continue}
+    const text=(await file.text()).slice(0,12000);
+    pendingAttachments.push({name:file.name,label:"Text file · content jayega",payload:{kind:"text",name:file.name,text}});
+   }else{
+    pendingAttachments.push({name:file.name,label:"Ye file type process nahi hota",payload:{kind:"note",name:file.name,text:"User attached a file of type "+(file.type||"unknown")+" ("+Math.round(file.size/1024)+" KB). Its contents were not processed; say so honestly if asked."}});
+    toast("Ye file type abhi process nahi hota — note bhej diya jayega");
+   }
+  }catch(e){toast("File nahi khuli: "+file.name)}
+ }
+ paintAttachments();
+}
+const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
+attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
+["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(mode==="Animation"&&shouldBuild(t)){endThinking();showAnimationSoon();return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
 
-let dim="2D";const DMS=[];
-function closeDM(){DMS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
-function setDim(d){if(d==="3D"&&!isProPlan()){show3DUpgradePrompt();applyPlanRule();return false}dim=d;DMS.forEach(([b,m,l])=>{$(l).textContent=d;m.querySelectorAll("[data-d]").forEach(r=>r.classList.toggle("on",r.dataset.d===d))});return true}
-function dmInit(b,m,l){const bt=$(b),mn=$(m);if(!mn.children.length)mn.innerHTML=$("#dmm").innerHTML;DMS.push([bt,mn,l]);
- bt.onclick=()=>{const o=mn.hidden;closeDM();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
- mn.querySelectorAll("[data-d]").forEach(r=>{r.onclick=()=>{setDim(r.dataset.d);closeDM()}})}
-dmInit("#dm","#dmm","#dml");dmInit("#dm2","#dmm2","#dml2");
-document.addEventListener("click",e=>{if(!e.target.closest(".dm,.dmm"))closeDM()});
-setDim("2D");applyPlanRule();
+let dim="2D"; // legacy only; dimension is inferred from the prompt now
+applyPlanRule();
 const DDS=[],GM={v:null,e:[]},GT={v:null,e:[]};
 const CK=`<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 function closeDD(){DDS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
@@ -727,9 +802,9 @@ function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=n;mn.querySelect
 function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.push([lb,mn]);
  mn.innerHTML=items.map(([n,s])=>`<button class="row" data-v="${n}"><span><b>${n}</b><small>${s}</small></span>${CK}</button>`).join("");
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
- mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{setG(g,r.dataset.v);closeDD()}});
+ mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.v==="Animation"){closeDD();if(typeof toast==="function")toast("Animation — Coming soon");return}setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Build","Builds Website, App, Animation, Game"],["Plan","Chat and planning only — no building"]];
+const MODELS=[["Build","Builds Website, App, Game, Video, Ads, Model"],["Plan","Chat and planning only — no building"]];
 function uiLang(){try{const v=JSON.parse(localStorage.getItem("v2")||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
 const STR={
  en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
@@ -737,7 +812,7 @@ const STR={
 };
 const T=()=>STR[uiLang()];
 window.KRISHN_STUDIO_MODELS=Object.freeze({"Build":"auto","Plan":"auto"});
-const TYPES=[["Website","Pages & sites"],["App","Mobile & web apps"],["Animation","Motion & effects"],["Game","Playable builds"]];
+const TYPES=[["Website","2D or 3D · credits"],["App","Mobile & web apps · credits"],["Game","Playable builds · credits"],["Video","Paper-cut cartoon · 15-20 sec"],["Ads","Paper-cut ad · 15-20 sec"],["Model","Interactive 3D model · Pro only"],["Animation","Coming soon"]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
 dd(GT,"#tpb","#tpm","#tpl",TYPES);dd(GT,"#tpb2","#tpm2","#tpl2",TYPES);
 document.addEventListener("click",e=>{if(!e.target.closest(".dd"))closeDD()});
@@ -777,14 +852,15 @@ window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
- t=(t||$("#ci").value).trim();if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
+ t=(t||$("#ci").value).trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
  if(!applyPromptChoices(t)){endThinking();return}
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
- if(!model){endThinking();add("a","Select an AI model before sending.");return}if(is3DCreateIntent(t)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
- if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model,dimension:dim}}));return}
+ if(!model){endThinking();add("a","Select an AI model before sending.");return}
+ if(mode==="Animation"&&shouldBuild(t)){endThinking();showAnimationSoon();return}
+ if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}
  if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}
- if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,dim);return}runBuildPrompt(t,{model,mode,dimension:dim});return}
+ if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}runBuildPrompt(t,{model,mode});return}
  runChatReply(t,model);
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
@@ -1044,7 +1120,7 @@ window.KRISHN_PERM_GATE=function(name,action){
 window.KRISHN_CREDIT_WARN=function(mode,dimension){
  let on=true;try{on=JSON.parse(localStorage.getItem("v2")||"{}").cbr!==false}catch(e){}
  if(!on)return Promise.resolve(true);
- const cost=({Website:10,App:12,Animation:8,Game:12}[mode]||10)+(dimension==="3D"?15:0);
+ const cost=({Website:10,App:12,Game:12,Video:8,Ads:8,Model:15}[mode]||10)+(dimension==="3D"&&mode!=="Model"?15:0);
  const cr=window.KRISHN_AUTH?.apiUser?.credits;const remaining=cr?cr.remaining:(Number.isFinite(u.total)&&Number.isFinite(u.used)?u.total-u.used:null);
  if(remaining==null||remaining>cost)return Promise.resolve(true);
  return new Promise(resolve=>{ask("This build may use your last credits","It costs about "+cost+" credits and you have "+remaining+" left. Continue?","Continue",false,()=>resolve(true),null,()=>resolve(false))});
@@ -1237,9 +1313,9 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 const PRICE_PLANS=[
- {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","2D Website, App, Animation, Game","Chat and Plan modes","Chats and projects saved in Library"]},
- {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","3D creation unlocked","All types, 2D + 3D","Priority generation"]},
- {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","3D creation + all Pro features","Team workspace","Priority support"]}
+ {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","Website, App, Game (2D/3D) with credits","Paper-cut Video & Ads, 15-20 sec","Chat and Plan modes","Chats and projects saved in Library"]},
+ {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Model creation unlocked (Pro only)","All types incl. 3D","Priority generation"]},
+ {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Model creation + all Pro features","Team workspace","Priority support"]}
 ];
 function pPlans(b){
  let cycle="monthly",selected=(u.plan||"Free").toLowerCase(),users=3;
@@ -1267,7 +1343,7 @@ function pPlans(b){
    }
    wrap.append(opt);
   });
-  const costs=E("p","","How credits are spent: Chat 1 · Animation 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Greetings are free. Failed builds are refunded.");
+  const costs=E("p","","How credits are spent: Chat 1 · Video/Ads 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Model is Pro only (credits cannot buy it). Animation is coming soon. Greetings are free. Failed builds are refunded.");
   costs.style.cssText="opacity:.65;font-size:13px;line-height:1.6;margin-top:6px";wrap.append(costs);
  };
  render();b.append(wrap);
@@ -1337,7 +1413,7 @@ function pReferral(b){
  b.append(card("<b>Invite friends</b><small>Share KRISHN STUDIO with your friends. Bonus credits for invites are coming soon.</small>"));
  b.append(fld("Invite link",link,{ro:1}));
  b.append(btn("Copy link","w",()=>copy(link,"Invite link copied"),"copy"));
- if(navigator.share)b.append(btn("Share…","g w",()=>navigator.share({title:"KRISHN STUDIO",text:"Build websites, apps, animations and games with AI",url:link}).catch(()=>{}),"share"));
+ if(navigator.share)b.append(btn("Share…","g w",()=>navigator.share({title:"KRISHN STUDIO",text:"Build websites, apps, games, paper-cut videos and ads with AI",url:link}).catch(()=>{}),"share"));
 }
 
 // --- Domains (workspace + project) ---
@@ -1419,7 +1495,7 @@ function pDev(b){
  b.append(navRow("dv","API reference (OpenAPI)",{on:()=>openLink(api+"/v1/openapi.json","OpenAPI specification")}));
  b.append(navRow("dv","Models",{sub:"Gemini + NVIDIA Nemotron (Auto)",on:()=>openLink(api+"/v1/models","Models endpoint")}));
  b.append(btn("Check API health","w",async()=>{try{const r=await fetch(api+"/health");note(r.ok?"API is online":"API returned "+r.status)}catch(e){note("API is unreachable") }}));
- b.append(note2("Rate limits: Free 30 credits/day. Chat 1, Animation 8, Website 10, App/Game 12, Edit 5, 3D +15."));
+ b.append(note2("Rate limits: Free 30 credits/day. Chat 1, Video/Ads 8, Website 10, App/Game 12, Edit 5, 3D +15. Model is Pro only."));
 }
 function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye",sub:"Applied to every new project"}));b.append(tog("Members can publish apps","Off blocks publishing from this workspace","pv_pub",true),tog("Scan for sensitive data","Publishing is blocked if a possible secret is found","pv_scan",true));b.append(note2("Project transfers between members are coming soon. Your content is not used to train AI models."))}
 function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);let changed=false;list.forEach(x=>{if(!x.token){x.token="krishn-verify="+rid()+rid();changed=true}});if(changed)st("vdom",list);
@@ -1556,7 +1632,7 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
  const instruction=String(detail.prompt||"").trim().slice(0,2500);
  if(!instruction){add("a","Enter an edit instruction first.");return}
- if(!project){runBuildPrompt(instruction,{model:detail.model,mode:$("#tpl").textContent.trim(),dimension:detail.dimension||dim});return}
+ if(!project){runBuildPrompt(instruction,{model:detail.model,mode:$("#tpl").textContent.trim()});return}
  const existing=genHTML(project);
  const prompt=[
   "Modify the existing KRISHN STUDIO project HTML according to the requested change.",
@@ -1567,17 +1643,17 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   "Current project HTML (source of truth):",
   existing.slice(0,14000)
  ].join("\n\n");
- if(((detail.dimension||project.dimension)==="3D"||is3DCreateIntent(instruction))&&!isProPlan()){show3DUpgradePrompt(true);return}
+ if(project.buildMode==="Model"&&!isProPlan()){show3DUpgradePrompt(true);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:detail.dimension||project.dimension||"2D"},controller.signal);
+  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:project.dimension||"2D",kind:"edit",attachments:takeAttachments()},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
   touch(project);refresh();
- }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
+ }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore()}
 });
 
@@ -1671,7 +1747,7 @@ function pStatus(b){
 }
 function pDocs(b){b.append(E("div","faq",DOCS.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join("")))}
 function pLegal(n){return b=>{b.append(E("div","doc",`<h3>${esc(LEGAL[n][0])}</h3>${esc(LEGAL[n][1])}`))}}
-const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["App","A habit tracker with streaks and a weekly chart"],["App","A booking app for a barber shop with time slots"],["App","A personal finance dashboard with budgets and charts"],["Animation","A looping hero animation with floating gradient orbs"],["Game","A one-button reaction game with a high score"],["Website","A pricing page with three tiers and a monthly/yearly toggle"]];
+const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["App","A habit tracker with streaks and a weekly chart"],["App","A booking app for a barber shop with time slots"],["App","A personal finance dashboard with budgets and charts"],["Ads","A 15 second paper-cut ad for a chai shop"],["Game","A one-button reaction game with a high score"],["Website","A pricing page with three tiers and a monthly/yearly toggle"]];
 function pPrompts(b){b.append(note2("Tap a prompt to drop it into the prompt box."));PROMPTS.forEach(([t,p])=>b.append(navRow(null,p,{sub:t,on:()=>{closePages();shut();go(0);setG(GT,t);ta.value=p;ta.focus()}})))}
 function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
 
