@@ -1427,9 +1427,18 @@ const CN_DETAIL={
 
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){const connected=new Set([...cnOn,...Array.from(cnMine.keys())]).size;$("#cnc").textContent="32 connectors · "+connected+" connected"}
+const CONNECTOR_LOGOS={
+ canva:"https://static.canva.com/web/images/8439b51bb7a19f6e65ce1064bc37c197.svg",
+ spline:"https://spline.design/_next/static/immutable/media/spline-logo-128.30a2cr50ow49g.webp",
+ slack:"https://upload.wikimedia.org/wikipedia/commons/d/d5/Slack_icon_2019.svg",
+ twilio:"https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+ msg91:"https://stuff.thingsofbrand.com/msg91.com/images/imge_msg91.svg",
+ amazons3:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg"
+};
 function connectorLogo(x){
  const slug=x[5]||"";
- return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="https://cdn.simpleicons.org/'+slug+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="background:'+x[2]+'" hidden>'+x[1]+'</span></span>';
+ const src=CONNECTOR_LOGOS[slug]||("https://cdn.simpleicons.org/"+slug);
+ return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="background:'+x[2]+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
 function rowH(x){
