@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.33 -->
+<!-- krishn-build:2026-12-23.34 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -2236,6 +2236,30 @@ const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charse
  line-height:1.2!important;font-weight:550!important;
 }
 
+
+/* Connector brand logo correction: clean white tiles, complete original marks */
+#cn .cnt.brand-logo,
+#cn .cnr .cnt.brand-logo,
+#cn .cnx .cnt.brand-logo,
+#cn .cnd .cnx .cnt.brand-logo{
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  background:#fff!important;
+  border:1px solid rgba(0,0,0,.08)!important;
+  border-radius:12px!important;
+  padding:6px!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+}
+#cn .cnr .cnt.brand-logo{width:44px!important;height:44px!important;min-width:44px!important}
+#cn .cnr .cnt.brand-logo .cn-logo{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;mix-blend-mode:normal!important}
+#cn .cnx .cnt.brand-logo{width:58px!important;height:58px!important;padding:7px!important;margin:0 auto 12px!important}
+#cn .cnd .cnx .cnt.brand-logo{width:58px!important;height:58px!important;padding:7px!important}
+#cn .cnx .cnt.brand-logo .cn-logo,
+#cn .cnd .cnx .cnt.brand-logo .cn-logo{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;mix-blend-mode:normal!important}
+#cn .cnt.brand-logo .cn-fallback{color:#222!important}
+#cn .cnt.brand-logo[data-brand="github"] .cn-logo{filter:none!important}
 </style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
 const DEMOS={
  coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
