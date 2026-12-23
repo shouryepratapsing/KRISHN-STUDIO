@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.18 -->
+<!-- krishn-build:2026-12-23.19 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -457,12 +457,151 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.18";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.19";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
 window.KRISHN_UID=(()=>{try{return localStorage.getItem("krishn-last-user")||""}catch(e){return ""}})();
 window.KRISHN_LS=base=>base+(window.KRISHN_UID?":"+window.KRISHN_UID:"");
+// Interface language: English is the default; Hindi (हिन्दी) is chosen in
+// Settings -> Preferences -> Language and persisted in the per-user v2 store
+// (key "lang"). tr() translates display strings only — internal values
+// (Build/Plan, Website/App/..., settings keys, stored options) stay English
+// so routing and saved data never break when the language flips.
+function uiLang(){try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
+const UI_TR={
+"Home":"घर","Library":"लाइब्रेरी","Profile":"प्रोफ़ाइल","Chat":"चैट","Projects":"प्रोजेक्ट",
+"Credits":"क्रेडिट","Settings":"सेटिंग","Sign out":"साइन आउट","Log out":"लॉग आउट","Upgrade":"अपग्रेड",
+"Upgrade plan":"प्लान अपग्रेड करो","Appearance theme":"दिखावट थीम","Navigation":"नेविगेशन",
+"Let’s build something,":"चलो कुछ बनाते हैं,","Build anything…":"कुछ भी बनाओ…","Ask anything…":"कुछ भी पूछो…",
+"Search…":"खोजो…","Search":"खोजो","New project":"नया प्रोजेक्ट","Close":"बंद करो","Back":"वापस",
+"Send":"भेजो","Stop":"रोको","Voice":"आवाज़","Preview":"झलक",
+"Attach image, video or file":"फ़ोटो, वीडियो या फ़ाइल जोड़ो",
+"Free":"मुफ़्त","Live credit balance is not connected yet":"क्रेडिट बैलेंस अभी जुड़ा नहीं है",
+"Inbox":"इनबॉक्स","What’s new":"नया क्या है","What's new":"नया क्या है",
+"Account settings":"अकाउंट सेटिंग","Workspace settings":"वर्कस्पेस सेटिंग","Connectors":"कनेक्टर",
+"Get free credits":"मुफ़्त क्रेडिट पाओ","Support":"सहायता","Documentation":"दस्तावेज़",
+"Appearance":"दिखावट","Community":"समुदाय","Preferences":"प्राथमिकताएँ","Security":"सुरक्षा",
+"Personalization":"निजीकरण","Instructions":"निर्देश","Skills":"कौशल","Memory":"यादें",
+"Access & devices":"पहुँच और डिवाइस","Browsers":"ब्राउज़र","Channels & apps":"चैनल और ऐप",
+"Permissions":"अनुमतियाँ","Plans & credit usage":"प्लान और क्रेडिट उपयोग","People":"लोग",
+"KRISHN STUDIO’s access":"KRISHN STUDIO की पहुँच","Customization":"अनुकूलन","Templates":"टेम्पलेट",
+"Events & Hooks":"इवेंट और हुक","Connector settings":"कनेक्टर सेटिंग","Build & deploy":"बनाओ और डिप्लॉय",
+"MCP server":"MCP सर्वर","Domains":"डोमेन","Developer":"डेवलपर","Admin":"एडमिन",
+"Privacy & security":"गोपनीयता और सुरक्षा","Identity":"पहचान","API keys":"API कुंजियाँ",
+"App permissions":"ऐप अनुमतियाँ","Data controls":"डेटा नियंत्रण","Audit":"ऑडिट",
+"Security center":"सुरक्षा केंद्र","No results":"कोई नतीजा नहीं","Language":"भाषा",
+"Interface language. Chat replies always match your message language.":"इंटरफ़ेस की भाषा। चैट के जवाब हमेशा तुम्हारे संदेश की भाषा में होंगे।",
+"Chat suggestions":"चैट सुझाव","Suggested prompts in project chat":"प्रोजेक्ट चैट में सुझाए गए प्रॉम्प्ट",
+"Warn before credits run out":"क्रेडिट खत्म होने से पहले चेतावनी दो",
+"Ask before a build that would use your last credits":"आखिरी क्रेडिट इस्तेमाल करने से पहले पूछो",
+"Notifications & sound":"सूचना और आवाज़","Generation complete sound":"बनने पर आवाज़",
+"Always":"हमेशा","Only when away":"सिर्फ़ दूर होने पर","Never":"कभी नहीं","Notifications":"सूचनाएँ",
+"Browser alert when a build finishes":"बनना पूरा होने पर ब्राउज़र सूचना","Privacy":"गोपनीयता",
+"Your content is not used to train AI models. KRISHN STUDIO does not train models on user content.":"तुम्हारा कंटेंट AI मॉडल ट्रेन करने में इस्तेमाल नहीं होता। KRISHN STUDIO यूज़र कंटेंट पर मॉडल ट्रेन नहीं करता।",
+"Build":"बनाओ","Plan":"योजना","Website":"वेबसाइट","App":"ऐप","Game":"गेम","Video":"वीडियो",
+"Ads":"विज्ञापन","Model":"मॉडल","Animation":"एनिमेशन","Coming soon":"जल्द आ रहा है",
+"Builds Website, App, Game, Video, Ads, Model":"वेबसाइट, ऐप, गेम, वीडियो, विज्ञापन, मॉडल बनाता है",
+"Chat and planning only — no building":"सिर्फ़ चैट और योजना — बनाना नहीं",
+"2D or 3D · credits":"2D या 3D · क्रेडिट","Mobile & web apps · credits":"मोबाइल और वेब ऐप · क्रेडिट",
+"Playable builds · credits":"खेलने लायक गेम · क्रेडिट","Paper-cut cartoon · 15-20 sec":"पेपर-कट कार्टून · 15-20 सेकंड",
+"Paper-cut ad · 15-20 sec":"पेपर-कट विज्ञापन · 15-20 सेकंड","Interactive 3D model · Pro only":"इंटरैक्टिव 3D मॉडल · सिर्फ़ Pro",
+"Light":"लाइट","Dark":"डार्क","System":"सिस्टम","Theme":"थीम","Dashboard background":"डैशबोर्ड पृष्ठभूमि","None":"कोई नहीं",
+"All":"सभी","Recents":"हाल के","Created by me":"मेरे बनाए","Shared with me":"मेरे साथ साझा",
+"No chats yet. Start a conversation from Home and it will be saved here.":"अभी कोई चैट नहीं। घर से बात शुरू करो, वह यहाँ सहेजी जाएगी।",
+"No projects yet. Tap + to start one.":"अभी कोई प्रोजेक्ट नहीं। शुरू करने के लिए + दबाओ।",
+"No projects match this filter":"इस फ़िल्टर से कोई प्रोजेक्ट नहीं मिलता",
+"3 saved templates · bookmark any template to save more":"3 सहेजे टेम्पलेट · और सहेजने के लिए किसी टेम्पलेट को बुकमार्क करो",
+"Skip":"छोड़ो","Submit":"भेजो","Something else":"कुछ और","Write your own…":"अपना लिखो…",
+"Cancel":"रद्द करो","Save":"सहेजो","Delete":"हटाओ","Open":"खोलो","Use":"इस्तेमाल करो",
+"Product video":"प्रोडक्ट वीडियो","Paper-cut product story":"पेपर-कट प्रोडक्ट कहानी",
+"Birthday video":"जन्मदिन वीडियो","Paper-cut birthday wish":"पेपर-कट जन्मदिन शुभकामना",
+"Shop video":"दुकान वीडियो","Paper-cut shop promo":"पेपर-कट दुकान प्रचार",
+"Describe your own video":"अपना वीडियो बताओ","Chai ad":"चाय विज्ञापन","Paper-cut chai advertisement":"पेपर-कट चाय विज्ञापन",
+"Clothing ad":"कपड़ों का विज्ञापन","Paper-cut fashion ad":"पेपर-कट फ़ैशन विज्ञापन",
+"Mobile shop ad":"मोबाइल दुकान विज्ञापन","Paper-cut phone shop ad":"पेपर-कट फ़ोन दुकान विज्ञापन",
+"Describe your own ad":"अपना विज्ञापन बताओ","Car model":"कार मॉडल","Interactive 3D car":"इंटरैक्टिव 3D कार",
+"Chair model":"कुर्सी मॉडल","Interactive 3D chair":"इंटरैक्टिव 3D कुर्सी","Rocket model":"रॉकेट मॉडल",
+"Interactive 3D rocket":"इंटरैक्टिव 3D रॉकेट","Describe your own model":"अपना मॉडल बताओ",
+"Portfolio":"पोर्टफ़ोलियो","Showcase your work":"अपना काम दिखाओ","Store":"दुकान",
+"Online shop / store site":"ऑनलाइन दुकान साइट","Restaurant":"रेस्तरां","Menu and booking site":"मेनू और बुकिंग साइट",
+"Describe your own idea":"अपना आइडिया बताओ","Todo list":"कामों की सूची","Task list app":"काम सूची ऐप",
+"Calculator":"कैलकुलेटर","Calculator app":"कैलकुलेटर ऐप","Habit tracker":"आदत ट्रैकर",
+"Track daily habits":"रोज़ की आदतें देखो","Describe your own app":"अपना ऐप बताओ",
+"Snake":"साँप वाला गेम","Classic snake game":"क्लासिक साँप गेम","Flappy":"फ़्लैपी",
+"Flying flappy game":"उड़ने वाला फ़्लैपी गेम","Tic-tac-toe":"टिक-टैक-टो","X and O game":"X और O गेम",
+"Describe your own game":"अपना गेम बताओ","What kind of store is it?":"किस तरह की दुकान है?",
+"Grocery store":"किराना दुकान","Daily essentials":"रोज़ की ज़रूरतें","Clothing store":"कपड़ों की दुकान",
+"Clothes and fashion":"कपड़े और फ़ैशन","Mobile shop":"मोबाइल दुकान","Phones and accessories":"फ़ोन और सामान",
+"Describe your store":"अपनी दुकान बताओ","Whose portfolio is it?":"पोर्टफ़ोलियो किसका है?",
+"Developer portfolio":"डेवलपर पोर्टफ़ोलियो","Code and projects":"कोड और प्रोजेक्ट","Designer":"डिज़ाइनर",
+"Design work":"डिज़ाइन काम","Student":"विद्यार्थी","Studies and skills":"पढ़ाई और कौशल",
+"Describe yourself":"अपने बारे में बताओ","What kind of restaurant is it?":"किस तरह का रेस्तरां है?",
+"Dhaba":"ढाबा","Indian food":"भारतीय खाना","Cafe":"कैफ़े","Coffee and snacks":"कॉफ़ी और नाश्ता",
+"Fast food":"फ़ास्ट फ़ूड","Burgers, pizza, rolls":"बर्गर, पिज़्ज़ा, रोल","Describe your restaurant":"अपना रेस्तरां बताओ",
+"What is the todo list for?":"कामों की सूची किसके लिए है?","Daily tasks":"रोज़ के काम","Everyday work":"रोज़ का काम",
+"Study":"पढ़ाई","Study plan":"पढ़ाई योजना","Shopping":"खरीदारी","Shopping list":"खरीदारी सूची",
+"Allow":"अनुमति दो","Always allow":"हमेशा अनुमति दो","Ask each time":"हर बार पूछो","Never allow":"कभी अनुमति मत दो",
+"Display name":"दिखने वाला नाम","Username":"यूज़रनेम","Email":"ईमेल","Login methods":"लॉगिन तरीके",
+"Danger zone":"ख़तरा क्षेत्र","Delete account":"अकाउंट हटाओ","Current session":"मौजूदा सेशन",
+"Sessions":"सेशन","Status":"स्थिति","Signed in":"साइन इन है","Not signed in":"साइन इन नहीं है",
+"Session started":"सेशन शुरू हुआ","Last active":"आखिरी सक्रिय","This device":"यह डिवाइस",
+"Another session":"दूसरा सेशन","Revoke":"रद्द करो","Ends this session on this device":"इस डिवाइस पर यह सेशन खत्म करता है",
+"New":"नया","Save skill":"कौशल सहेजो","Name":"नाम","When to use it":"कब इस्तेमाल करें",
+"Remembered":"याद रखा है","Add memory":"याद जोड़ो","Clear all memory":"सारी यादें साफ़ करो",
+"Help center":"सहायता केंद्र","Contact support":"सहायता से संपर्क","Report abuse":"गलत इस्तेमाल की रिपोर्ट",
+"Terms & privacy":"शर्तें और गोपनीयता","Prompts":"प्रॉम्प्ट","Changelog":"बदलाव सूची",
+"Pages":"पेज","Actions":"कार्रवाई","Search projects and pages…":"प्रोजेक्ट और पेज खोजो…",
+"Monthly":"मासिक","Yearly":"सालाना","Select a Plan":"प्लान चुनो","Current plan":"मौजूदा प्लान",
+"See plans":"प्लान देखो","Workspace":"वर्कस्पेस","General":"सामान्य","Visibility":"दिखावट स्तर",
+"Private":"निजी","Public":"सार्वजनिक","Remix":"रीमिक्स","Copy":"कॉपी","Move":"हटाकर रखो",
+"Edit":"बदलो","Pin":"पिन करो","Unpin":"पिन हटाओ","Chat about this project":"इस प्रोजेक्ट पर चैट करो",
+"Remove from Saved":"सहेजे से हटाओ","Drafts":"ड्राफ़्ट","Files":"फ़ाइलें","Analytics":"विश्लेषण",
+"Database":"डेटाबेस","Users":"यूज़र","Storage":"स्टोरेज","Secrets":"गुप्त कुंजियाँ","Payments":"भुगतान",
+"Emails":"ईमेल","History":"इतिहास","Share":"साझा करो","Publish":"प्रकाशित करो","Loading…":"लोड हो रहा है…",
+"Mark all as read":"सभी पढ़ा हुआ मानो","You're all caught up.":"सब पढ़ लिया है।"
+};
+const tr=s=>uiLang()==="hi"?(UI_TR[s]||s):s;
+window.KRISHN_TR=tr;window.KRISHN_UI_LANG=uiLang;
+function appearanceLabel(){try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");if(v.tmode==="system")return "System";if(v.tmode==="dark")return "Dark";if(v.tmode==="light")return "Light"}catch(e){}return document.documentElement.dataset.theme==="dark"?"Dark":"Light"}
+// Repaint every main screen in the chosen language. Called on load, after
+// sign-in (name/plan arrive), and immediately when Language changes.
+function applyLang(){
+ document.documentElement.lang=uiLang()==="hi"?"hi":"en";
+ const tabs=[...document.querySelectorAll("#bar .tab")];
+ ["Home","Library","Profile"].forEach((n,i)=>{const t=tabs[i];if(!t)return;const node=[...t.childNodes].find(x=>x.nodeType===3);if(node)node.nodeValue=tr(n)});
+ const lh=document.querySelector("#v1 h2");if(lh)lh.textContent=tr("Library");
+ const ph2=document.querySelector("#v2 h2");if(ph2)ph2.textContent=tr("Profile");
+ document.querySelectorAll(".lt button").forEach(b=>{b.textContent=tr(b.dataset.t==="p"?"Projects":"Chat")});
+ const taEl=$("#ta");if(taEl)taEl.placeholder=tr("Build anything…");
+ const ciEl=$("#ci");if(ciEl)ciEl.placeholder=tr("Ask anything…");
+ const spq=$("#spq");if(spq)spq.placeholder=tr("Search…");
+ const up=$("#upgrade");if(up){const spn=up.querySelector("span");if(spn)spn.textContent=tr("Upgrade");up.setAttribute("aria-label",tr("Upgrade plan"))}
+ const crt=document.querySelector(".crt");if(crt){const node=[...crt.childNodes].find(x=>x.nodeType===3);if(node)node.nodeValue=tr("Credits")+" "}
+ const ms=$("#menuSettings");if(ms)ms.textContent=tr("Settings");
+ const so=document.querySelector("#menu .row.red");if(so)so.textContent=tr("Sign out");
+ const wsb=$("#wsb");if(wsb)wsb.textContent=tr("Workspace settings");
+ const gt=$("#gt");if(gt&&typeof u!=="undefined"){gt.textContent=tr("Let’s build something,");const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;gt.appendChild(gm)}
+ const pl=$("#pl");if(pl&&typeof u!=="undefined")pl.textContent=tr(u.plan);
+ ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b){b.setAttribute("aria-label",tr("Attach image, video or file"));b.title=tr("Attach image, video or file")}});
+ ["#snd","#cs"].forEach(sel=>{const b=$(sel);if(b&&!b.classList.contains("is-busy")){b.setAttribute("aria-label",tr("Send"));b.title=tr("Send")}});
+ document.querySelectorAll('button[aria-label="Voice"],button[aria-label="आवाज़"]').forEach(b=>b.setAttribute("aria-label",tr("Voice")));
+ const plus=$("#plus");if(plus)plus.setAttribute("aria-label",tr("New project"));
+ const srb=document.querySelector(".srb");if(srb)srb.setAttribute("aria-label",tr("Search"));
+ ["#cwx","#spx"].forEach(sel=>{const b=$(sel);if(b)b.setAttribute("aria-label",tr("Close"))});
+ const cwp=$("#cwp");if(cwp)cwp.setAttribute("aria-label",tr("Preview"));
+ const tgEl=$("#tg");if(tgEl)tgEl.setAttribute("aria-label",tr("Appearance theme"));
+ const barEl=$("#bar");if(barEl)barEl.setAttribute("aria-label",tr("Navigation"));
+ document.querySelectorAll("#flt .chip").forEach(c=>{c.textContent=tr(c.dataset.f)});
+ document.querySelectorAll(".ddm .row[data-v]").forEach(r=>{const b=r.querySelector("b"),sm=r.querySelector("small");if(b)b.textContent=tr(r.dataset.v);if(sm)sm.textContent=tr(r.dataset.s||sm.textContent)});
+ try{if(typeof paintProfile==="function")paintProfile()}catch(e){}
+ try{if(typeof paint==="function")paint()}catch(e){}
+ try{const spEl=$("#sp");if(spEl&&spEl.dataset.k&&typeof paintSP==="function")paintSP(spEl.dataset.k)}catch(e){}
+ try{if(typeof paintLB==="function")paintLB()}catch(e){}
+ try{setG(GM,GM.v);setG(GT,GT.v)}catch(e){}
+}
+window.KRISHN_APPLY_LANG=applyLang;
+
 window.KRISHN_CLEAR_LOCAL=all=>{try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k==="v2"||k.startsWith("v2:")||k==="krishn-chats"||k.startsWith("krishn-chats:")))keys.push(k)}keys.forEach(k=>{if(all||k===window.KRISHN_LS("v2")||k===window.KRISHN_LS("krishn-chats"))localStorage.removeItem(k)});if(all){localStorage.removeItem("theme");localStorage.removeItem("krishn-last-user")}}catch(e){}};
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
@@ -471,19 +610,20 @@ try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text(
 const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
 ["#av","#av2"].forEach(s=>$(s).textContent=ini);
-$("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;$("#pl").textContent=u.plan;
-$("#gt").textContent="Let’s build something,";const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
-function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(!Number.isFinite(u.total)||!Number.isFinite(u.used)){if(left)left.textContent="—";if(fill)fill.style.width="0%";if(cap)cap.textContent="Live credit balance is not connected yet";return}const remaining=Math.max(0,u.total-u.used);if(left)left.textContent=remaining.toFixed(1)+" left";if(fill)fill.style.width=(u.total>0?u.used/u.total*100:0)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
+$("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;$("#pl").textContent=tr(u.plan);
+$("#gt").textContent=tr("Let’s build something,");const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
+function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(!Number.isFinite(u.total)||!Number.isFinite(u.used)){if(left)left.textContent="—";if(fill)fill.style.width="0%";if(cap)cap.textContent=tr("Live credit balance is not connected yet");return}const remaining=Math.max(0,u.total-u.used);if(left)left.textContent=remaining.toFixed(1)+(uiLang()==="hi"?" बचे":" left");if(fill)fill.style.width=(u.total>0?u.used/u.total*100:0)+"%";if(cap)cap.textContent=uiLang()==="hi"?(u.used.toFixed(1)+" / "+u.total+" क्रेडिट इस्तेमाल हुए"):(u.used.toFixed(1)+" of "+u.total+" credits used")}
 paint();
 // Refetch plan/credits from the server (after chat/build/edit/checkout).
 let _crAt=0,_crBusy=null;
-window.KRISHN_REFRESH_CREDITS=force=>{const now=Date.now();if(_crBusy)return _crBusy;if(!force&&now-_crAt<3000)return Promise.resolve(false);if(!window.KRISHN_API?.request||!window.KRISHN_AUTH?.clerk?.session)return Promise.resolve(false);_crAt=now;_crBusy=(async()=>{try{const res=await window.KRISHN_API.request("/v1/me",{method:"GET"});if(!res.ok)return false;const me=await res.json();const d=me.data||{};if(window.KRISHN_AUTH)window.KRISHN_AUTH.apiUser=d;u.plan=d.plan==="business"?"Business":d.plan==="pro"?"Pro":"Free";if(d.credits){u.total=d.credits.limit;u.used=d.credits.used}paint();const pc=$("#pl");if(pc)pc.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule();return true}catch(e){return false}finally{_crBusy=null}})();return _crBusy};
+window.KRISHN_REFRESH_CREDITS=force=>{const now=Date.now();if(_crBusy)return _crBusy;if(!force&&now-_crAt<3000)return Promise.resolve(false);if(!window.KRISHN_API?.request||!window.KRISHN_AUTH?.clerk?.session)return Promise.resolve(false);_crAt=now;_crBusy=(async()=>{try{const res=await window.KRISHN_API.request("/v1/me",{method:"GET"});if(!res.ok)return false;const me=await res.json();const d=me.data||{};if(window.KRISHN_AUTH)window.KRISHN_AUTH.apiUser=d;u.plan=d.plan==="business"?"Business":d.plan==="pro"?"Pro":"Free";if(d.credits){u.total=d.credits.limit;u.used=d.credits.used}paint();const pc=$("#pl");if(pc)pc.textContent=tr(u.plan);if(typeof applyPlanRule==="function")applyPlanRule();return true}catch(e){return false}finally{_crBusy=null}})();return _crBusy};
 
 // profile tab
 const ic={ws:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4"/>',user:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',pref:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',sec:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',shd:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>',ins:'<rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="m16.5 6 3.5-1 2 14-3.5 1z"/>',skl:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h4M8 12h8M8 16h5"/>',mem:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',dev:'<rect x="3" y="5" width="13" height="10" rx="2"/><rect x="15" y="10" width="6" height="10" rx="1.5"/><path d="M3 19h8"/>',perm:'<rect x="3" y="4" width="14" height="11" rx="2"/><rect x="13" y="14" width="8" height="7" rx="2"/><path d="M15 14v-1.5a2 2 0 0 1 4 0V14"/>',plan:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',ppl:'<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/>',slk:'<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',acc:'<circle cx="9" cy="6" r="3"/><path d="M4 18v-3a3 3 0 0 1 3-3h2M13 14h7v6h-7z"/>',tpl:'<rect x="4" y="3" width="16" height="6" rx="2"/><path d="M4 14h4M4 19h4M12 14h8M12 19h8"/>',bolt:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',git:'<circle cx="6" cy="18" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M6 15.5V3M17 8.5c0 5-6 4-9.5 7"/>',mcp:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 15h4"/>',dv:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/>',idn:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c.8-1.8 2.4-2.5 4.5-2.5s3.7.7 4.5 2.5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',app:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="14" cy="18" r="2.5"/><path d="M14 4v6M11 7h6"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',aud:'<path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/>',sc:'<path d="M5 9h14V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM5 14h14M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',inbox:'<path d="M3 13l2.5-7A2 2 0 0 1 7.4 4.6h9.2A2 2 0 0 1 18.5 6l2.5 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5a4 4 0 0 0 8 0h5"/>',bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',conn:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M18 8.5v1a3 3 0 0 1-3 3H9"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/>',book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',appearance:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .8 3.5 2.6 3.5 5.7"/>',out:'<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>'};
 const CH='<svg class="c" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 const R=(k,t,c,x)=>`<button class="row pr" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${t}${x||""}${c?CH:""}</button>`;
-$("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${ini}</span><span><b>${u.full}</b><small>${u.email}</small></span>${CH}</button>`+R("inbox","Inbox",1)+R("bell","What’s new",1)+"<hr>"+R("gear","Account settings")+R("ws","Workspace settings")+R("conn","Connectors")+R("gift","Get free credits")+R("help","Support",1)+R("book","Documentation",1)+R("appearance","Appearance",1,'<em id="ap"></em>')+R("people","Community")+R("out","Log out");
+function paintProfile(){$("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${(u.name||"U")[0].toUpperCase()}</span><span><b>${u.full}</b><small>${u.email}</small></span>${CH}</button>`+R("inbox",tr("Inbox"),1)+R("bell",tr("What’s new"),1)+"<hr>"+R("gear",tr("Account settings"))+R("ws",tr("Workspace settings"))+R("conn",tr("Connectors"))+R("gift",tr("Get free credits"))+R("help",tr("Support"),1)+R("book",tr("Documentation"),1)+R("appearance",tr("Appearance"),1,'<em id="ap"></em>')+R("people",tr("Community"))+R("out",tr("Log out"));const ap=$("#ap");if(ap)ap.textContent=tr(appearanceLabel());if(window.KRISHN_UPD_INBOX)window.KRISHN_UPD_INBOX()}
+paintProfile();
 
 
 // settings screens
@@ -492,12 +632,12 @@ const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["Pe
 const BO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>';
 const sp=$("#sp");
 function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",sec="";
- $("#spt").textContent=a?"Account settings":"Workspace settings";
- (a?AS:WS).forEach(x=>{if(typeof x==="string"){sec='<div class="sl">'+x+'</div>';return}
-  if(q&&!x[0].toLowerCase().includes(q))return;h+=sec;sec="";
+ $("#spt").textContent=tr(a?"Account settings":"Workspace settings");
+ (a?AS:WS).forEach((x,xi)=>{if(typeof x==="string"){sec='<div class="sl">'+tr(x)+'</div>';return}
+  if(q&&!x[0].toLowerCase().includes(q)&&!tr(x[0]).toLowerCase().includes(q))return;h+=sec;sec="";
   const i=x[1]==="S"?'<span class="av" style="width:22px;height:22px;border-radius:6px;font-size:12px;background:#48484a;flex:none">S</span>':`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[x[1]]}</svg>`;
-  h+=`<button class="row pr">${i}${x[0]}${x[2]?`<span class="bd">${BO}${x[2]}</span>`:""}</button>`});
- $("#spl").innerHTML=h||'<div class="sl">No results</div>';$("#wsb").hidden=!a}
+  h+=`<button class="row pr" data-i="${xi}">${i}${tr(x[0])}${x[2]?`<span class="bd">${BO}${tr(x[2])}</span>`:""}</button>`});
+ $("#spl").innerHTML=h||'<div class="sl">'+tr("No results")+'</div>';$("#wsb").hidden=!a}
 function openSP(k){sp.dataset.k=k;$("#spq").value="";paintSP(k);sp.hidden=false;$("#spl").scrollTop=0}
 $("#spq").oninput=()=>paintSP(sp.dataset.k);
 $("#spx").onclick=()=>{sp.hidden=true};
@@ -522,7 +662,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".pfw")){menu.hidden=
 
 // theme toggle
 const root=document.documentElement,tg=$("#tg");
-function theme(d,save){root.dataset.theme=d?"dark":"light";tg.setAttribute("aria-checked",d);$("#ap").textContent=d?"Dark":"Light";if(save)try{localStorage.setItem("theme",d?"dark":"light")}catch(e){}}
+function theme(d,save){root.dataset.theme=d?"dark":"light";tg.setAttribute("aria-checked",d);const _ap=$("#ap");if(_ap)_ap.textContent=tr(d?"Dark":"Light");if(save)try{localStorage.setItem("theme",d?"dark":"light")}catch(e){}}
 let saved=null;try{saved=localStorage.getItem("theme")}catch(e){}
 theme(saved?saved==="dark":true);
 tg.onclick=()=>theme(tg.getAttribute("aria-checked")!=="true",true);
@@ -563,8 +703,10 @@ function userContext(){
  }catch(e){return ""}
 }
 function selectedAgentMode(surface="home"){
+ try{if(typeof GM!=="undefined"&&GM.v)return GM.v==="Plan"?"Plan":"Build"}catch(e){}
  const selector=surface==="chat"?"#mdl2":"#mdl";
- return $(selector)?.textContent.trim()==="Plan"?"Plan":"Build";
+ const label=$(selector)?.textContent.trim();
+ return label==="Plan"||label==="योजना"?"Plan":"Build";
 }
 // Owner rule 2026-12-23: no 2D/3D selector. Website/App/Game can be 2D or
 // 3D on any plan with credits; Video/Ads are paper-cut 15-20s on any plan;
@@ -573,7 +715,7 @@ function isProPlan(){const plan=String(u.plan||"Free").toLowerCase();return plan
 function applyPlanRule(){}
 window.KRISHN_APPLY_PLAN_RULE=applyPlanRule;
 function inferDim(prompt,mode){if(mode==="Model")return "3D";if(mode==="Video"||mode==="Ads")return "2D";const dims=[...String(prompt||"").toLowerCase().matchAll(/\b(2d|3d)\b/g)];return dims.length?dims[dims.length-1][1].toUpperCase():"2D"}
-function isModelIntent(value){const t=String(value||"");if(!/\bmodel\b/i.test(t))return false;if(/\b(ai|language|chat|gemini|nemotron|business|revenue)\s+model\b/i.test(t))return false;return /\b(make|build|create|generate|design|render)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(t)}
+function isModelIntent(value){const t=String(value||"");if(!/\bmodel\b|मॉडल/i.test(t))return false;if(/\b(ai|language|chat|gemini|nemotron|business|revenue)\s+model\b/i.test(t))return false;return /\b(make|build|create|generate|design|render)\b|banao|bana\s*do|banado|bnao|taiyar\s*karo|mabao|बनाओ|बना\s*दो/i.test(t)}
 function showAnimationSoon(){add("a","Animation is coming soon. Video and Ads are available now — paper-cut 2D cartoon style, 15-20 seconds. Try: \"chai ka ad banao\" or pick Video / Ads.");return true}
 function isCreditsError(error){return error?.code==="CREDITS_EXHAUSTED"||error?.code==="FREE_DAILY_LIMIT"||/out of credits|free limit is full/i.test(error?.message||"")}
 function is3DCreateIntent(value){
@@ -606,46 +748,89 @@ function setComposerBusy(controller){
 function stopActiveResponse(){if(activeComposerController&&!activeComposerController.signal.aborted){activeComposerController.abort();return true}return false}
 window.KRISHN_SET_SEND_BUSY=setComposerBusy;
 function selectedBuildMode(surface="home"){
+ try{if(typeof GT!=="undefined"&&GT.v)return GT.v}catch(e){}
  const selector=surface==="chat"?"#tpl2":"#tpl";
  const mode=$(selector)?.textContent.trim();
  return ["Website","App","Game","Video","Ads","Model","Animation"].includes(mode)?mode:"Website";
 }
-function hasBuildVerb(value){return /\b(build|create|generate|design|develop|make|render)\b|banao|bana do|bnao|taiyar karo|mabao|bana/i.test(value)}
-function hasBuildNoun(value){return /\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|video|ads?|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene)\b/i.test(value)}
-function hasBuildIntent(value){
- const t=String(value||"");
- // Corrections/conversation ("Nhi animation", "nahi ye nahi") are chat,
- // not build orders, unless an explicit build verb follows.
- if(/^\s*(nhi|nahi|no|not|mat|ruk|ruko|pehle|matlab|arre|acha|accha)\b/i.test(t)&&!hasBuildVerb(t))return false;
+// Chat vs build routing. Conversation, greetings, questions, corrections
+// and negations ("mat banao", "nahi chahiye", "kaise banau?") stay chat;
+// only a real build order builds. Hinglish and Devanagari both count.
+const BUILD_VERB_RE=/\b(build|create|generate|develop|render|design)\b|\bmake\b(?!\s+(sure|it|this|that|the|them|him|her|me|us)\b)|banao|bana\s*do|bana\s*de|bana\s*doge|banado|bnao|bna\s*do|mabao|taiyar\s*karo|bana\s*dalo|\bbana\b(?!\s+(tha|gayi|gaya|hai|hoga|hogi))|\bbna\b|बनाओ|बना\s*दो|बना\s*दे|बना\s*दोगे|तैयार\s*करो/i;
+const BUILD_NOUN_RE=/\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|video|ads?|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene|logo|poster|banner)\b|वेबसाइट|ऐप|गेम|वीडियो|विज्ञापन|एनिमेशन|मॉडल|पेज|लोगो/i;
+const BUILD_DESIRE_RE=/(banana|banani|banane|बनाना|बनानी)\s+(hai|h|chahiye|है|चाहिए)|\b(chahiye|चाहिए)\b|\b(want|need)\b[^.?!]*\b(website|app|game|video|ads?|page|store|shop|blog|portfolio|dashboard|tool|chatbot)\b/i;
+const NEG_RE=/\b(mat|nahi|nhi|nahin|don't|do not|never|no need|ruk|ruko|stop|मत|नहीं|नही|रुको)\b/i;
+function hasBuildVerb(value){return BUILD_VERB_RE.test(String(value||""))}
+function hasBuildNoun(value){return BUILD_NOUN_RE.test(String(value||""))}
+function clauseBuilds(clause){
+ const t=String(clause||"").trim();if(!t)return false;
+ if(NEG_RE.test(t))return false;
  if(hasBuildVerb(t))return true;
- if(/chahiye/i.test(t)&&hasBuildNoun(t))return true;
- if(hasBuildNoun(t)&&/(ke liye|for my|mera|meri|\bek\b|\bone\b|\bnew\b|naya|nayi)/i.test(t))return true;
- if(hasBuildNoun(t)&&t.trim().split(/\s+/).length<=3)return true;
+ if(BUILD_DESIRE_RE.test(t)&&hasBuildNoun(t))return true;
+ if(hasBuildNoun(t)&&/(ke liye|for my|mera|meri|mere|\bek\b|\bone\b|\bnew\b|naya|nayi|एक|मेरी|मेरा|मेरे|के लिए)/i.test(t))return true;
+ if(hasBuildNoun(t)&&t.split(/\s+/).length<=3)return true;
  return false;
 }
-function isChatOnlyIntent(value){
- const t=String(value||"").trim().toLowerCase();
- if(hasBuildIntent(t))return false;
- return true;
+function hasBuildIntent(value){
+ const t=String(value||"").trim();if(!t)return false;
+ const low=t.toLowerCase();
+ // Greetings / small talk / thanks / bye only — always chat.
+ if(/^(hi+|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|yo|good\s+(morning|evening|night)|shukriya|thanks|thank you|dhanyavad|धन्यवाद|bye|ok|okay|acha|accha|theek hai|ठीक है|haan|ha|yes|no|nahi|nhi|नहीं|hmm+|suno|bhai|bro)[\s!.,]*$/i.test(low))return false;
+ if(/(kya haal|kaise ho|kaisi ho|how are you|kya kar rahe|क्या हाल|कैसे हो|कैसी हो)/i.test(low)&&!hasBuildVerb(low))return false;
+ // Learning / capability / how-to questions are chat, not build orders —
+ // unless the same message also gives an explicit order ("...banao").
+ const explicitOrder=/\b(build|create|make|generate)\b[^?]*\b(for me|please|now)\b|banao|bana\s*do|bana\s*doge|banado|बनाओ|बना\s*दो|बना\s*दोगे/i.test(low);
+ if(!explicitOrder&&/(kaise|कैसे|kaisa|kaisi|कैसा|कैसी|kahan|kidhar|कहाँ|kyun|क्यों|kya hota|what is|how\s+(to|do|does|can)|seekhna|sikhna|सीखना|learn|tutorial|sikhao|सिखाओ|bana\s+sak(te|ta|ti)|बना\s+सकते|can you\s+(build|make|create)|kya tum[^?]*bana|क्या तुम|banau\b|banate hain|बनाऊँ|बनाऊं)/i.test(low))return false;
+ if(!explicitOrder&&/\?\s*$/.test(t)&&/^(kya|kaise|kyun|kab|kaun|kahan|क्या|कैसे|क्यों|कब|कौन|कहाँ|what|how|why|when|where|who|can|do|does|is|are)\b/i.test(low))return false;
+ // Past / already-made references are conversation ("website ban gayi").
+ if(!explicitOrder&&/(banaya tha|bana tha|ban gayi|ban gaya|ban gya|बन गया|बन गई|बनाया था|i made|i built|maine[^.]*banaya)/i.test(low))return false;
+ // Edit-style asks route to edit/chat, not a fresh build ("make it blue",
+ // "header bada karo", "rang badlo") — unless a new build is ordered.
+ if(/^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(low)&&!/(banao|banado|बनाओ|\bbuild\b|\bcreate\b|\bgenerate\b)/i.test(low))return false;
+ // Clause by clause: a negated clause ("animation nahi", "mat banao")
+ // never builds; a later positive clause ("video banao") still does.
+ const typeAlt="(?:website|site|app|game|video|ads?|animation|model|page|वेबसाइट|ऐप|गेम|वीडियो|विज्ञापन|एनिमेशन|मॉडल)";
+ const cleaned=low.replace(new RegExp("\\b"+typeAlt+"\\s+(?:nahi|nhi|नहीं)\\b","g")," ")
+   .replace(new RegExp("\\b(?:nahi|nhi|not|no|नहीं)\\s+(?:ek\\s+|a\\s+|the\\s+)?"+typeAlt+"\\b","g")," ");
+ const clauses=cleaned.split(/[,;।]|\b(?:but|lekin|par|बल्कि|लेकिन)\b/);
+ return clauses.some(clauseBuilds);
 }
+function isChatOnlyIntent(value){return !hasBuildIntent(value)}
 function shouldBuild(value){return hasBuildIntent(value)}
-// Prompt choices win over the selectors: "2d game banao" auto-shifts the
-// dimension to 2D and the type to Game. 3D on Free stops with the upgrade
-// answer instead of building.
-function applyPromptChoices(value){
+// Which type did the user actually ask for? The last positively-mentioned
+// type wins; negated mentions ("animation nahi, video banao") are ignored.
+function requestedType(value){
  const t=String(value||"").toLowerCase();
+ const pats=[["Ads",/\bads?\b|advertisement|ad creative|विज्ञापन/g],["Video",/\bvideo\b|वीडियो/g],
+  ["Game",/\bgame\b|गेम/g],["Animation",/\banimation\b|एनिमेशन/g],
+  ["Model",/\bmodel\b|मॉडल/g],["App",/\bapp\b|ऐप/g],
+  ["Website",/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b|वेबसाइट/g]];
+ let best=null,bestAt=-1;
+ for(const [type,re] of pats){let m;while((m=re.exec(t))){
+  const before=t.slice(Math.max(0,m.index-16),m.index),after=t.slice(m.index+m[0].length,m.index+m[0].length+16);
+  const negated=/(?:^|[,;]\s*)(?:nahi|nhi|not|no|mat|नहीं|मत)\s+(?:ek\s+|a\s+|the\s+)?$/.test(before)||/^\s*(nahi|nhi|not|mat|नहीं|मत)\b/.test(after);
+  if(!negated&&m.index>bestAt){best=type;bestAt=m.index}
+ }}
+ if(best==="Model"&&!isModelIntent(t))return null;
+ return best;
+}
+// Prompt choices win over the selectors: "2d game banao" auto-shifts the
+// type to Game. Model on Free stops with the upgrade answer.
+function applyPromptChoices(value){
+ const t=String(value||"");
  if(!shouldBuild(t))return true;
- if(/\banimation\b/.test(t)&&!/\b(video|ads?)\b/.test(t)){showAnimationSoon();return false}
- const type=/\bads?\b|advertisement|ad creative/.test(t)?"Ads":/\bvideo\b/.test(t)?"Video":/\bgame\b/.test(t)?"Game":isModelIntent(t)&&!/\b(website|web site|site|app|game|video|ads?)\b/.test(t)?"Model":/\bapp\b/.test(t)?"App":/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b/.test(t)?"Website":null;
+ const type=requestedType(t);
+ if(type==="Animation"){showAnimationSoon();return false}
  if(type==="Model"&&!isProPlan()){show3DUpgradePrompt(true);return false}
  if(type&&typeof GT!=="undefined")setG(GT,type);
  return true;
 }
 function isVagueBuild(value){
- const stop=new Set(["banao","bana","banana","banani","banane","banega","bnao","mabao","hai","h","he","karna","karni","krna","kr","kuch","koi","wala","wali","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","ek","one","a","an","the","mera","meri","my","new","naya","nayi","2d","3d","website","site","app","animation","game","video","ad","ads","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","kr","karte","ho","hai","tum","tu"]);
- const rest=String(value||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w));
+ const stop=new Set(["banao","bana","banana","banani","banane","banega","bnao","mabao","hai","h","he","karna","karni","krna","kr","kuch","koi","wala","wali","make","build","create","generate","design","develop","render","karo","do","chahiye","mujhe","please","pls","ek","one","a","an","the","mera","meri","mere","my","new","naya","nayi","2d","3d","website","site","app","animation","game","video","ad","ads","model","scene","page","landing","portfolio","dashboard","store","shop","blog","tool","form","player","chatbot","ke","liye","for","nhi","nahi","no","not","mat","ruk","ruko","pehle","matlab","arre","acha","accha","ky","kya","karte","ho","tum","tu","bhi","sa","si","se","ka","ki","ko","me","mein","par","badhiya","mast","cool","nice","good","best","simple","basic","chota","choti","bada","badi","anything","something","whatever","na","yaar","bhai","jaldi","abhi","ekdum","full","free","online","web","mobile","apna","apni","ye","yeh","woh","wo","is","us","kar","karke","krdo","kardo","dedo","de","second","seconds","sec","minute","minutes","बनाओ","बना","बनाना","बनानी","है","चाहिए","मुझे","एक","कुछ","कोई","मेरी","मेरा","मेरे","के","लिए","वेबसाइट","ऐप","गेम","वीडियो","विज्ञापन","मॉडल","एनिमेशन","पेज","अच्छा","बढ़िया","भी","सा","सी","नया","नई","कृपया","का","की","को","में","पर"]);
+ const rest=String(value||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097F ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w)&&!/^\d+$/.test(w));
  return rest.length===0;
 }
+window.KRISHN_INTENT={shouldBuild,isVagueBuild,hasBuildIntent,requestedType,isChatOnlyIntent};
 const CLARIFY_OPTIONS={
  Video:[["Product video","Paper-cut product story"],["Birthday video","Paper-cut birthday wish"],["Shop video","Paper-cut shop promo"],["Something else","Describe your own video"]],
  Ads:[["Chai ad","Paper-cut chai advertisement"],["Clothing ad","Paper-cut fashion ad"],["Mobile shop ad","Paper-cut phone shop ad"],["Something else","Describe your own ad"]],
@@ -664,20 +849,20 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  const followup=followupFor?CLARIFY_FOLLOWUPS[followupFor]:null;
  const options=followup?followup.options:(CLARIFY_OPTIONS[mode]||CLARIFY_OPTIONS.Website);
  const wrap=el("div","ca");const card=el("div","clarify-card");
- card.append(el("div","clarify-q",followup?followup.q:T().clarifyQ(mode)));
+ card.append(el("div","clarify-q",followup?tr(followup.q):T().clarifyQ(mode)));
  let selected=null;
- const input=el("input","clarify-input");input.placeholder="Write your own…";
+ const input=el("input","clarify-input");input.placeholder=tr("Write your own…");
  options.forEach(([name,desc])=>{
   const b=el("button","clarify-opt");b.type="button";
-  const radio=el("span","radio");const text=el("span");text.append(el("b","",name),el("small","",desc));
+  const radio=el("span","radio");const text=el("span");text.append(el("b","",tr(name)),el("small","",tr(desc)));
   b.append(radio,text);
-  b.onclick=()=>{selected=name;card.querySelectorAll(".clarify-opt").forEach(x=>x.classList.toggle("on",x===b));if(name!=="Kuch aur")input.value="";else input.focus()};
+  b.onclick=()=>{selected=name;card.querySelectorAll(".clarify-opt").forEach(x=>x.classList.toggle("on",x===b));if(name!=="Something else")input.value="";else input.focus()};
   card.append(b);
  });
  card.append(input);
  const actions=el("div","clarify-actions");
- const skip=el("button","clarify-skip","Skip");skip.type="button";
- const submit=el("button","clarify-submit","Submit");submit.type="button";
+ const skip=el("button","clarify-skip",tr("Skip"));skip.type="button";
+ const submit=el("button","clarify-submit",tr("Submit"));submit.type="button";
  skip.onclick=()=>{wrap.remove();runBuildPrompt(followupFor?followupFor+" "+mode.toLowerCase()+" banao":prompt,{model,mode,dimension})};
  submit.onclick=()=>{
   const subject=input.value.trim()||(selected&&selected!=="Something else"?selected:"");
@@ -690,7 +875,7 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  actions.append(skip,submit);card.append(actions);wrap.append(card);
  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
 }
-function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
+function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(String(value||"").trim())||/(rang|color|colour)\s+(badlo|change)|बड़ा\s+करो|छोटा\s+करो/i.test(value)}
 function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
@@ -836,17 +1021,16 @@ applyPlanRule();
 const DDS=[],GM={v:null,e:[]},GT={v:null,e:[]};
 const CK=`<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 function closeDD(){DDS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
-function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=n;mn.querySelectorAll("[data-v]").forEach(r=>r.classList.toggle("on",r.dataset.v===n))})}
+function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=tr(n);mn.querySelectorAll("[data-v]").forEach(r=>r.classList.toggle("on",r.dataset.v===n))})}
 function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.push([lb,mn]);
- mn.innerHTML=items.map(([n,s])=>`<button class="row" data-v="${n}"><span><b>${n}</b><small>${s}</small></span>${CK}</button>`).join("");
+ mn.innerHTML=items.map(([n,s])=>`<button class="row" data-v="${n}" data-s="${s}"><span><b>${tr(n)}</b><small>${tr(s)}</small></span>${CK}</button>`).join("");
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.v==="Animation"){closeDD();if(typeof toast==="function")toast("Animation — Coming soon");return}setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
 const MODELS=[["Build","Builds Website, App, Game, Video, Ads, Model"],["Plan","Chat and planning only — no building"]];
-function uiLang(){try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
 const STR={
  en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
- hi:{clarifyQ:m=>"Kis cheez ki "+m+" banaun? Chun lo, ya apna idea likh do.",pickFirst:"Pehle chun lo ya apna idea likh do",somethingElse:"Kuch aur"}
+ hi:{clarifyQ:m=>tr(m)+" किस बारे में बनाऊँ? एक चुनो, या अपना आइडिया लिख दो।",pickFirst:"पहले एक चुनो या अपना आइडिया लिख दो",somethingElse:"कुछ और"}
 };
 const T=()=>STR[uiLang()];
 window.KRISHN_STUDIO_MODELS=Object.freeze({"Build":"auto","Plan":"auto"});
@@ -877,7 +1061,24 @@ function saveCurrentChat(){
  chats.unshift(entry);
  try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
  if(typeof paintLB==="function")paintLB();
+ queueChatSync(entry);
 }
+// Chats server sync: local copy stays the instant source; the account copy
+// (per-user KV via /v1/chats) makes chats survive new devices. Uploads are
+// debounced per chat and silent on failure (next save retries).
+let _chatSyncTimers={};
+function queueChatSync(entry){if(!entry?.id)return;clearTimeout(_chatSyncTimers[entry.id]);_chatSyncTimers[entry.id]=setTimeout(async()=>{try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(entry.id),{method:"PUT",body:JSON.stringify({chat:entry})})}catch(e){}},1200)}
+window.KRISHN_SYNC_CHATS=async function(){try{
+ const res=await window.KRISHN_API.request("/v1/chats",{method:"GET"});if(!res.ok)return;
+ const remote=(await res.json()).data?.chats||[];const local=loadChats();const byId=new Map(local.map(c=>[c.id,c]));let changed=false;
+ for(const meta of remote){const cur=byId.get(meta.id);
+  if(cur&&(cur.updatedAt||0)>=(meta.updatedAt||0)){if((cur.updatedAt||0)>(meta.updatedAt||0))queueChatSync(cur);continue}
+  try{const r=await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(meta.id),{method:"GET"});if(!r.ok)continue;const chat=(await r.json()).data?.chat;if(chat?.id){byId.set(chat.id,chat);changed=true}}catch(e){}}
+ const remoteIds=new Set(remote.map(c=>c.id));
+ for(const c of local){if(!remoteIds.has(c.id))queueChatSync(c)}
+ if(changed){const merged=[...byId.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,50);try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(merged))}catch(e){}if(typeof paintLB==="function")paintLB()}
+}catch(e){}};
+window.KRISHN_DELETE_CHAT=async function(id){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(loadChats().filter(c=>c.id!==id)))}catch(e){}if(typeof paintLB==="function")paintLB();try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}};
 window.KRISHN_OPEN_CHAT=function(id){
  const chat=loadChats().find(c=>c.id===id);if(!chat)return;
  currentChatId=chat.id;cm.innerHTML="";chatHistory.length=0;
@@ -1128,7 +1329,7 @@ const WF=['<rect x="8" y="8" width="104" height="8" rx="3"/><rect x="8" y="22" w
 const LB={p:[["Coffee shop site","Edited 1d ago",0],["Habit tracker","Edited 2d ago",1],["Wedding invite","Edited 3d ago",2],["Pet store","Edited 5d ago",3]],s:[["Landing page","Template",0],["Dashboard","Template",1],["Portfolio","Template",2]]};
 let lt="c";
 function paintLB(){$("#lg").innerHTML=(LB[lt]||[]).map(([n,t,w])=>`<div class="lcard"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[w]}</svg></div><b>${n}</b><small>${t}</small></div>`).join("");
- $("#lc").textContent=lt==="s"?"3 saved templates · bookmark any template to save more":"";
+ $("#lc").textContent=lt==="s"?tr("3 saved templates · bookmark any template to save more"):"";
  document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt))}
 document.querySelectorAll(".lt button").forEach(b=>{b.onclick=()=>{lt=b.dataset.t;paintLB()}});
 $("#plus").onclick=()=>{go(0);ta.focus()};
@@ -1223,7 +1424,7 @@ function download(name,text,type){const a=E("a");a.href=URL.createObjectURL(new 
 // ---- full-screen page stack (same look as the Account/Workspace settings screens) ----
 const pg=E("div","stg pgx");pg.hidden=true;pg.innerHTML='<div class="sh"><button class="x glass" id="pgx" aria-label="Back"></button><span id="pgt"></span><button class="pgA" id="pga" hidden></button></div><div class="pgb" id="pgb"></div>';app.appendChild(pg);
 const stack=[];
-function render(){const f=stack[stack.length-1],b=$("#pgb");b.innerHTML="";$("#pgt").textContent=typeof f.title==="function"?f.title():f.title;$("#pgx").innerHTML=stack.length>1?BK:XI;const a=$("#pga");a.hidden=true;a.onclick=null;f.build(b,f);if(f.act){a.hidden=false;a.textContent=f.act[0];a.onclick=f.act[1]}b.scrollTop=f.sc||0}
+function render(){const f=stack[stack.length-1],b=$("#pgb");b.innerHTML="";$("#pgt").textContent=tr(typeof f.title==="function"?f.title():f.title);$("#pgx").innerHTML=stack.length>1?BK:XI;const a=$("#pga");a.hidden=true;a.onclick=null;f.build(b,f);if(f.act){a.hidden=false;a.textContent=tr(f.act[0]);a.onclick=f.act[1]}b.scrollTop=f.sc||0}
 function push(title,build,act){if(stack.length)stack[stack.length-1].sc=$("#pgb").scrollTop;stack.push({title,build,act});pg.hidden=false;render()}
 function pop(){stack.pop();if(!stack.length){pg.hidden=true;$("#pgb").innerHTML="";return}render()}
 function refresh(){if(stack.length){stack[stack.length-1].sc=$("#pgb").scrollTop;render()}}
@@ -1233,14 +1434,14 @@ $("#pgx").onclick=pop;
 // ---- bottom sheet ----
 const shk=E("div","shk");shk.hidden=true;const shs=E("div","shs");shs.hidden=true;shs.innerHTML='<div class="gh"></div><div class="shh" id="shh"></div><div class="shb" id="shb"></div>';app.append(shk,shs);
 const resetSh=()=>{shk.hidden=shs.hidden=true;shs.style.transform=shs.style.transition="";shk.style.opacity=shk.style.transition=""};
-function sheet(title,build){$("#shh").textContent=title;const b=$("#shb");b.innerHTML="";build(b);shs.style.transform=shs.style.transition="";shk.style.opacity=shk.style.transition="";shk.hidden=shs.hidden=false;b.scrollTop=0}
+function sheet(title,build){$("#shh").textContent=tr(title);const b=$("#shb");b.innerHTML="";build(b);shs.style.transform=shs.style.transition="";shk.style.opacity=shk.style.transition="";shk.hidden=shs.hidden=false;b.scrollTop=0}
 const shut=resetSh;shk.onclick=shut;swipe(shs,shk,$("#shb"),resetSh);
 
 // ---- confirm / prompt dialog ----
 const dk=E("div","shk dlk");dk.hidden=true;const dl=E("div","dlg");dl.hidden=true;app.append(dk,dl);
 function closeDlg(){dk.hidden=dl.hidden=true;dl.innerHTML=""}
 dk.onclick=closeDlg;
-function ask(title,msg,ok,danger,cb,inp,onCancel){dl.innerHTML=`<b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":""}" id="dlo">${esc(ok||"OK")}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=()=>{closeDlg();onCancel&&onCancel()};$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
+function ask(title,msg,ok,danger,cb,inp,onCancel){dl.innerHTML=`<b>${esc(tr(title))}</b>${msg?`<p>${esc(tr(msg))}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(tr(inp.ph||""))}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">${esc(tr("Cancel"))}</button><button class="pb ${danger?"d":""}" id="dlo">${esc(tr(ok||"OK"))}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=()=>{closeDlg();onCancel&&onCancel()};$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
 function askPremium(title,msg,ok,danger,cb,inp){
  const tone=danger?"danger":"default";
  const glyph=danger
@@ -1250,10 +1451,10 @@ function askPremium(title,msg,ok,danger,cb,inp){
  dl.dataset.tone=tone;
  dl.innerHTML=`<div class="premium-dialog-icon ${danger?"is-danger":""}" aria-hidden="true">${glyph}</div>
   <div class="premium-dialog-eyebrow">KRISHN STUDIO</div>
-  <b class="premium-dialog-title">${esc(title)}</b>
-  ${msg?`<p class="premium-dialog-message">${esc(msg)}</p>`:""}
+  <b class="premium-dialog-title">${esc(tr(title))}</b>
+  ${msg?`<p class="premium-dialog-message">${esc(tr(msg))}</p>`:""}
   ${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}
-  <div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":"premium-primary"}" id="dlo">${esc(ok||"OK")}</button></div>`;
+  <div class="dlb"><button class="pb g" id="dlc">${esc(tr("Cancel"))}</button><button class="pb ${danger?"d":"premium-primary"}" id="dlo">${esc(tr(ok||"OK"))}</button></div>`;
  dk.hidden=dl.hidden=false;
  const i=$("#dli");
  if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}
@@ -1262,22 +1463,22 @@ function askPremium(title,msg,ok,danger,cb,inp){
 }
 
 // ---- builders ----
-const sl=t=>E("div","sl",esc(t));
+const sl=t=>E("div","sl",esc(tr(t)));
 const hr=()=>E("hr");
-function navRow(k,label,o){o=o||{};const b=E("button","row pr"+(o.sub?" two":"")+(o.cls?" "+o.cls:""));b.innerHTML=(k?sv(k):"")+(o.sub?`<span class="rt"><b>${esc(label)}</b><small>${esc(o.sub)}</small></span>`:esc(label))+(o.val!=null?`<em>${esc(o.val)}</em>`:"")+(o.badge?`<span class="bd">${BO}${esc(o.badge)}</span>`:"")+(o.chev===false?"":CH);if(o.on)b.onclick=o.on;return b}
-function tog(label,sub,key,def,cb){const row=E("div","row pr tgr");const v=()=>!!g(key,def);row.innerHTML=`<span class="rt"><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><button class="sw" role="switch" aria-label="${esc(label)}" aria-checked="${v()}"></button>`;const s=row.querySelector(".sw");const flip=()=>{const n=!v();st(key,n);s.setAttribute("aria-checked",n);cb&&cb(n)};s.onclick=e=>{e.stopPropagation();flip()};row.onclick=flip;return row}
+function navRow(k,label,o){o=o||{};const b=E("button","row pr"+(o.sub?" two":"")+(o.cls?" "+o.cls:""));b.innerHTML=(k?sv(k):"")+(o.sub?`<span class="rt"><b>${esc(tr(label))}</b><small>${esc(tr(o.sub))}</small></span>`:esc(tr(label)))+(o.val!=null?`<em>${esc(tr(o.val))}</em>`:"")+(o.badge?`<span class="bd">${BO}${esc(tr(o.badge))}</span>`:"")+(o.chev===false?"":CH);if(o.on)b.onclick=o.on;return b}
+function tog(label,sub,key,def,cb){const row=E("div","row pr tgr");const v=()=>!!g(key,def);row.innerHTML=`<span class="rt"><b>${esc(tr(label))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span><button class="sw" role="switch" aria-label="${esc(tr(label))}" aria-checked="${v()}"></button>`;const s=row.querySelector(".sw");const flip=()=>{const n=!v();st(key,n);s.setAttribute("aria-checked",n);cb&&cb(n)};s.onclick=e=>{e.stopPropagation();flip()};row.onclick=flip;return row}
 function pickRow(label,key,opts,def,o){o=o||{};const r=navRow(o.icon,label,{val:g(key,def),sub:o.sub,on:()=>pick(label,opts,g(key,def),v=>{st(key,v);o.cb&&o.cb(v);refresh()})});return r}
-function fld(label,val,o){o=o||{};const l=E("label","fl");l.innerHTML=`<span>${esc(label)}</span>`+(o.area?`<textarea class="fi" placeholder="${esc(o.ph||"")}" ${o.ro?"readonly":""}></textarea>`:`<input class="fi" type="${o.type||"text"}" placeholder="${esc(o.ph||"")}" ${o.ro?"readonly":""}>`);const i=l.querySelector(".fi");i.value=val==null?"":val;if(o.on){const h=()=>o.on(i.value);i.addEventListener(o.area?"input":"change",h);if(!o.area)i.addEventListener("keydown",e=>{if(e.key==="Enter"){i.blur()}})}return l}
-function btn(label,cls,on,icon){const b=E("button","pb "+(cls||""),(icon?sv(icon):"")+esc(label));if(on)b.onclick=on;return b}
+function fld(label,val,o){o=o||{};const l=E("label","fl");l.innerHTML=`<span>${esc(tr(label))}</span>`+(o.area?`<textarea class="fi" placeholder="${esc(tr(o.ph||""))}" ${o.ro?"readonly":""}></textarea>`:`<input class="fi" type="${o.type||"text"}" placeholder="${esc(tr(o.ph||""))}" ${o.ro?"readonly":""}>`);const i=l.querySelector(".fi");i.value=val==null?"":val;if(o.on){const h=()=>o.on(i.value);i.addEventListener(o.area?"input":"change",h);if(!o.area)i.addEventListener("keydown",e=>{if(e.key==="Enter"){i.blur()}})}return l}
+function btn(label,cls,on,icon){const b=E("button","pb "+(cls||""),(icon?sv(icon):"")+esc(tr(label)));if(on)b.onclick=on;return b}
 const card=h=>E("div","pcd",h);
 const banner=(h,w)=>E("div","bn"+(w?" w":""),h);
-const note2=t=>E("div","nt",esc(t));
-function seg(opts,cur,on){const d=E("div","seg");opts.forEach(o=>{const b=E("button",o===cur?"on":"",esc(o));b.onclick=()=>on(o);d.append(b)});return d}
-function empty(k,t,act){const d=E("div","emp",sv(k||"folder")+esc(t));if(act)d.append(act);return d}
-function kv(k,v){return E("div","kv",`<span>${esc(k)}</span><b>${esc(v)}</b>`)}
-function pick(title,opts,cur,cb){sheet(title,b=>{opts.forEach(o=>{const lbl=Array.isArray(o)?o[0]:o,sub=Array.isArray(o)?o[1]:"";const r=E("button","row pr two"+(lbl===cur?" on":""),`<span class="rt"><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${sv("check").replace("<svg",'<svg class="rk"')}`);r.onclick=()=>{shut();cb(lbl)};b.append(r)})})}
+const note2=t=>E("div","nt",esc(tr(t)));
+function seg(opts,cur,on){const d=E("div","seg");opts.forEach(o=>{const b=E("button",o===cur?"on":"",esc(tr(o)));b.onclick=()=>on(o);d.append(b)});return d}
+function empty(k,t,act){const d=E("div","emp",sv(k||"folder")+esc(tr(t)));if(act)d.append(act);return d}
+function kv(k,v){return E("div","kv",`<span>${esc(tr(k))}</span><b>${esc(tr(v))}</b>`)}
+function pick(title,opts,cur,cb){sheet(title,b=>{opts.forEach(o=>{const lbl=Array.isArray(o)?o[0]:o,sub=Array.isArray(o)?o[1]:"";const r=E("button","row pr two"+(lbl===cur?" on":""),`<span class="rt"><b>${esc(tr(lbl))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span>${sv("check").replace("<svg",'<svg class="rk"')}`);r.onclick=()=>{shut();cb(lbl)};b.append(r)})})}
 function locked(body,plan,fill){const need=E("div");need.append(banner("<b>"+esc(plan)+" plan feature.</b> Upgrade to use this in your workspace.",1),btn("See plans","w",()=>push("Plans & credit usage",pPlans)));const d=E("div","dim");fill(d);body.append(need,d)}
-function row2(label,sub,right){const r=E("div","row pr two");r.innerHTML=`<span class="rt"><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>`;if(right)r.append(right);return r}
+function row2(label,sub,right){const r=E("div","row pr two");r.innerHTML=`<span class="rt"><b>${esc(tr(label))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span>`;if(right)r.append(right);return r}
 function icoBtn(k,label,on){const b=E("button","ri2");b.innerHTML=sv(k);b.setAttribute("aria-label",label);b.onclick=e=>{e.stopPropagation();on()};return b}
 // ---- persisted audit / usage logs ----
 const audit=g("audit",[]);function aud(m){audit.unshift({t:Date.now(),m});audit.length=Math.min(audit.length,60);st("audit",audit)}
@@ -1315,7 +1516,7 @@ function pProfile(b){
 
 // --- Preferences ---
 function pPrefs(b){
- b.append(pickRow("Language","lang",["English","हिन्दी"],"English",{icon:"web",sub:"Interface language. Chat replies always match your message language."}));
+ b.append(pickRow("Language","lang",["English","हिन्दी"],"English",{icon:"web",sub:"Interface language. Chat replies always match your message language.",cb:()=>{if(window.KRISHN_APPLY_LANG)window.KRISHN_APPLY_LANG()}}));
  b.append(sl("Chat"));
  b.append(tog("Chat suggestions","Suggested prompts in project chat","sugg",true,v=>{const sg=$("#sg");if(sg)sg.hidden=!v}));
  b.append(sl("Credits"));
@@ -1635,7 +1836,7 @@ function pSecCenter(b){
 const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
 
 // open the right screen when a settings row is tapped
-$("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const lab=[...b.childNodes].find(n=>n.nodeType===3);const name=lab?lab.textContent.trim():"";const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const first=(acc?AS:WS).find(x=>typeof x!=="string")[0];const s=name===first?map[0]:map[name];if(s)push(s[0],s[1])});
+$("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const list=acc?AS:WS;const item=list[Number(b.dataset.i)];if(!item||typeof item==="string")return;const first=list.find(x=>typeof x!=="string")[0];const s=item[0]===first?map[0]:map[item[0]];if(s)push(s[0],s[1])});
 
 // ===== v2 projects: model, demos, project screen (Preview / Files / Code / More) =====
 const slug=s=>(s||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"project";
@@ -1787,7 +1988,7 @@ async function loadInboxNews(){if(_inboxLoaded)return;_inboxLoaded=true;
  updInbox();
 }
 const readSet=new Set(g("inbox_read",[]));
-function updInbox(){const n=INBOX.filter(i=>!readSet.has(i.id)).length;const r=$('#pfl [data-k="inbox"]');if(!r)return;let em=r.querySelector("em.ct");if(!n){if(em)em.remove();return}if(!em){em=E("em","ct");r.insertBefore(em,r.querySelector(".c"))}em.textContent=n}
+function updInbox(){window.KRISHN_UPD_INBOX=updInbox;const n=INBOX.filter(i=>!readSet.has(i.id)).length;const r=$('#pfl [data-k="inbox"]');if(!r)return;let em=r.querySelector("em.ct");if(!n){if(em)em.remove();return}if(!em){em=E("em","ct");r.insertBefore(em,r.querySelector(".c"))}em.textContent=n}
 function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.length&&stack[stack.length-1].fn===pInbox)refresh()});b.append(seg(["Inbox","What's new"],f.tab,v=>{f.tab=v;refresh()}));
  if(f.tab==="Inbox"){if(!INBOX.length)b.append(empty("inbox","You're all caught up."));INBOX.forEach(i=>{const un=!readSet.has(i.id);const r=navRow(null,i.t,{sub:i.s+" · "+i.d,chev:false,on:()=>{readSet.add(i.id);st("inbox_read",[...readSet]);updInbox();if(i.go)push("Get free credits",pReferral);else refresh()}});if(un)r.insertAdjacentHTML("afterbegin",'<span class="dot"></span>');b.append(r)});if(INBOX.some(i=>!readSet.has(i.id)))b.append(btn("Mark all as read","g w",()=>{INBOX.forEach(i=>readSet.add(i.id));st("inbox_read",[...readSet]);updInbox();refresh()}))}
  else NEWS.forEach(n=>b.append(card(`<b>${esc(n[0])}</b><small>${esc(n[1])}</small>`)))}
@@ -1824,11 +2025,11 @@ function pPrompts(b){b.append(note2("Tap a prompt to drop it into the prompt box
 function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
 
 // appearance: theme + dashboard background
-function setTheme(m){st("tmode",m);if(m==="system"){try{localStorage.removeItem("theme")}catch(e){}theme(matchMedia("(prefers-color-scheme:dark)").matches,false);$("#ap").textContent="System"}else theme(m==="dark",true)}
+function setTheme(m){st("tmode",m);if(m==="system"){try{localStorage.removeItem("theme")}catch(e){}theme(matchMedia("(prefers-color-scheme:dark)").matches,false);const _ap=$("#ap");if(_ap)_ap.textContent=tr("System")}else theme(m==="dark",true)}
 function appearanceSheet(){sheet("Appearance",b=>{const m=g("tmode",tg.getAttribute("aria-checked")==="true"?"dark":"light");b.append(sl("Theme"),seg(["Light","Dark","System"],m.charAt(0).toUpperCase()+m.slice(1),v=>{setTheme(v.toLowerCase());appearanceSheet()}),sl("Dashboard background"));[["None",""],["Aurora","aurora"],["Dusk","dusk"],["Mint","mint"]].forEach(([n,k])=>{const r=E("button","row pr"+((g("bg","")===k)?" on":""),esc(n)+sv("check").replace("<svg",'<svg class="rk"'));r.onclick=()=>{st("bg",k);document.body.dataset.bg=k;appearanceSheet()};b.append(r)})})}
 tg.addEventListener("click",()=>st("tmode",tg.getAttribute("aria-checked")==="true"?"dark":"light"));
 document.body.dataset.bg=g("bg","");
-if(g("tmode")==="system"){theme(matchMedia("(prefers-color-scheme:dark)").matches,false);$("#ap").textContent="System"}
+if(g("tmode")==="system"){theme(matchMedia("(prefers-color-scheme:dark)").matches,false);const _ap=$("#ap");if(_ap)_ap.textContent=tr("System")}
 try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{if(g("tmode")==="system")theme(e.matches,false)})}catch(e){}
 
 // profile tab rows
@@ -1861,10 +2062,10 @@ const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div c
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
   lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
-  lc.textContent=chats.length?chats.length+" saved chat"+(chats.length===1?"":"s"):"No chats yet. Start a conversation from Home and it will be saved here."}
+  lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):tr("No chats yet. Start a conversation from Home and it will be saved here.")}
  else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
- else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project"}};
+  lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":tr(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
+ else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=uiLang()==="hi"?(t.length+" शुरुआती टेम्पलेट (डेमो) · प्रोजेक्ट शुरू करने के लिए रीमिक्स करो"):(t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project")}};
 
 // open / long-press / right-click / ⋯
 const lgEl=$("#lg");let lpT=0,lpF=false;
@@ -1912,6 +2113,7 @@ window.KRISHN_PROJECT_PAGE=function(k){
  const m=map[k];if(m&&m[1])push(m[0],m[1]);else note("Coming soon")};
 
 })();
+applyLang();
 </script>
 <script>
 (async function bootKrishnAuth(){
@@ -1929,7 +2131,7 @@ window.KRISHN_PROJECT_PAGE=function(k){
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/chats"&&method==="GET")||(/^\/v1\/chats\/[A-Za-z0-9_-]+$/.test(path)&&(method==="GET"||method==="PUT"||method==="DELETE"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
@@ -1966,9 +2168,9 @@ window.KRISHN_PROJECT_PAGE=function(k){
   const sessionToken=await clerk.session.getToken();if(!sessionToken){await clerk.signOut();goLogin();return}
   const user=clerk.user||{},full=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||"KRISHN STUDIO user",email=user.primaryEmailAddress?.emailAddress||user.emailAddresses?.[0]?.emailAddress||"",name=user.firstName||user.username||full.split(" ")[0]||"User";
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
-  if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
+  if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent=window.KRISHN_TR?window.KRISHN_TR("Let’s build something,"):"Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}if(window.KRISHN_APPLY_LANG)window.KRISHN_APPLY_LANG();const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true;if(window.KRISHN_SYNC_SETTINGS)window.KRISHN_SYNC_SETTINGS()}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true;if(window.KRISHN_SYNC_SETTINGS)window.KRISHN_SYNC_SETTINGS();if(window.KRISHN_SYNC_CHATS)window.KRISHN_SYNC_CHATS()}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
