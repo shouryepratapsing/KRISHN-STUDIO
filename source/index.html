@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.10 -->
+<!-- krishn-build:2026-12-23.11 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -145,6 +145,13 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .cnh{gap:8px}.cnh span{flex:1}
 .cnbig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:22px;margin:12px 0 0;box-shadow:0 0 0 1px var(--line);background:rgba(127,127,127,.08);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.cnbig:active{transform:scale(.98)}.cnbig b{font-size:18px}.cnbig small{font-size:14px}.cnbig .c{opacity:.6;flex:none}
 .cng{background:rgba(127,127,127,.18);color:var(--ink);box-shadow:none}.cnbr{margin:6px 8px}
+.cngroup{background:rgba(127,127,127,.14);border-radius:20px;margin:8px 2px 14px;padding:2px 14px;overflow:hidden}
+.cnr{padding:11px 2px;border-radius:0;gap:12px}.cnr+.cnr{border-top:1px solid rgba(127,127,127,.22)}
+.cnr .cnt{width:40px;height:40px;border-radius:11px}.cnr .cnt.brand-logo{padding:7px;background:#fff}
+.cnr .cni b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnlink{flex:none;background:none;border:0;padding:6px 0 6px 10px;font-size:16px;font-weight:600;color:#0a84ff;cursor:pointer}
+.cnlink.dim{color:var(--ink3);font-weight:500}
+
 
 /* ===== v2: screens copied from KRISHN STUDIO (uses the shell's own tokens) ===== */
 .pgx{z-index:90}.pgx .sh{flex:none}.pgb{flex:1;overflow:auto;padding:6px 0 24px;min-height:0;-webkit-overflow-scrolling:touch}
@@ -448,7 +455,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.10";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.11";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -965,10 +972,10 @@ function rowH(x){
  else if(cfg?.connectable){status="Connect your account";btnLabel="Connect"}
  else if(cfg?.mode==="frontend-sdk"){status="Built into generated 3D projects";btnLabel="Built in"}
  else if(cfg?.mode==="client-action"){status="Opens on your device";btnLabel="Device"}
- else if(cfg?.mode==="azure-job"){status="Runs on KRISHN STUDIO Azure cloud";btnLabel="Azure"}
- else if(cfg?.mode==="local-agent"){status="Needs the local workspace agent";btnLabel="Local"}
+ else if(cfg?.mode==="azure-job"){status="Coming soon";btnLabel="Coming soon"}
+ else if(cfg?.mode==="local-agent"){status="Coming soon";btnLabel="Coming soon"}
  else{status="Not connected";btnLabel="Connect"}
- return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small><small class="cnapi-status">'+status+'</small></span><button class="cnb'+(connected?' on':'')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b></span><button class="cnlink'+(btnLabel==="Connect"?'':' dim')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
 }
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
@@ -978,9 +985,9 @@ function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].t
   h='<button class="cnbig" data-v="on"><span class="cnt cng">'+IC_ON+'</span><span class="cni"><b>API verified</b><small>'+(cnOn.size?cnOn.size+" verified":"No API checks passed yet")+'</small></span>'+CH+'</button>'
    +'<button class="cnbig" data-v="browse"><span class="cnt cng">'+IC_BR+'</span><span class="cni"><b>Browse connectors</b><small>'+(tot-cnOn.size)+' available to connect</small></span>'+CH+'</button>'}
  else if(cnView==="on"){const on=[];CN.forEach(([t,it])=>it.forEach(x=>{if((cnMine.has(x[6]||x[5])||cnOn.has(x[0]))&&ok(x))on.push(x)}));
-  h=on.length?on.map(rowH).join(""):'<div class="cne">'+(q?"No match":"Nothing connected yet")+'</div>'+(q?"":'<button class="cnb on cnbr" data-v="browse">Browse connectors</button>');
+  h=on.length?'<div class="cngroup">'+on.map(rowH).join("")+"</div>":'<div class="cne">'+(q?"No match":"Nothing connected yet")+'</div>'+(q?"":'<button class="cnb on cnbr" data-v="browse">Browse connectors</button>');
   $("#cnc").textContent=cnMine.size+" connected"}
- else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnMine.has(x[6]||x[5])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div>'+m.map(rowH).join("")});
+ else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnMine.has(x[6]||x[5])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div><div class="cngroup">'+m.map(rowH).join("")+'</div>'});
   if(!n)h='<div class="cne">'+(q?"No results":"Everything is connected")+'</div>';$("#cnc").textContent=n+" available"}
  $("#cnl").innerHTML=h;
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
