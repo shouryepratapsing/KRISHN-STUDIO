@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-24.02 -->
+<!-- krishn-build:2026-12-24.01 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -625,17 +625,6 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 #cn .cni b{font-size:14px;font-weight:600}
 #cn .cni small{font-size:11px;color:rgba(255,255,255,.43)}
 
-
-/* Final connector brand marks: bundled local originals on clean white tiles */
-#cn .cnt.brand-logo,#cn .cnr .cnt.brand-logo,#cn .cnd .cnx .cnt.brand-logo{
- display:grid!important;place-items:center!important;box-sizing:border-box!important;
- background:#fff!important;border:1px solid rgba(0,0,0,.08)!important;
- border-radius:12px!important;overflow:hidden!important;box-shadow:none!important;
-}
-#cn .cnr .cnt.brand-logo{width:44px!important;height:44px!important;min-width:44px!important;padding:6px!important}
-#cn .cnd .cnx .cnt.brand-logo{width:64px!important;height:64px!important;min-width:64px!important;padding:8px!important}
-#cn .cnt.brand-logo .cn-logo{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;mix-blend-mode:normal!important}
-#cn .cnt.brand-logo .cn-fallback{color:#222!important;font-size:10px!important;line-height:1.1!important;text-align:center!important}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -1505,46 +1494,47 @@ const CN_DETAIL={
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){const connected=new Set([...cnOn,...Array.from(cnMine.keys())]).size;$("#cnc").textContent="32 connectors · "+connected+" connected"}
 const CONNECTOR_LOGOS={
- github:"./assets/connector-logos/github.svg",
- netlify:"./assets/connector-logos/netlify.svg",
- cloudflare:"./assets/connector-logos/cloudflare.svg",
- namecheap:"./assets/connector-logos/namecheap.svg",
- hostinger:"./assets/connector-logos/hostinger.svg",
- supabase:"./assets/connector-logos/supabase.svg",
- firebase:"./assets/connector-logos/firebase.svg",
- mongodb:"./assets/connector-logos/mongodb.svg",
- neon:"./assets/connector-logos/neon.svg",
- cloudinary:"./assets/connector-logos/cloudinary.svg",
- canva:"./assets/connector-logos/canva.svg",
- framer:"./assets/connector-logos/framer.svg",
- spline:"./assets/connector-logos/spline.svg",
- unsplash:"./assets/connector-logos/unsplash.svg",
- notion:"./assets/connector-logos/notion.svg",
- slack:"./assets/connector-logos/slack.svg",
- linear:"./assets/connector-logos/linear.svg",
- gmail:"./assets/connector-logos/gmail.svg",
- razorpay:"./assets/connector-logos/razorpay.svg",
- stripe:"./assets/connector-logos/stripe.svg",
- shopify:"./assets/connector-logos/shopify.svg",
- woocommerce:"./assets/connector-logos/woocommerce.svg",
- resend:"./assets/connector-logos/resend.svg",
- twilio:"./assets/connector-logos/twilio.svg",
- msg91:"./assets/connector-logos/msg91.svg",
- googleanalytics:"./assets/connector-logos/google-analytics.svg",
- posthog:"./assets/connector-logos/posthog.svg",
- elevenlabs:"./assets/connector-logos/elevenlabs.svg",
- huggingface:"./assets/connector-logos/hugging-face.svg",
- perplexity:"./assets/connector-logos/perplexity.svg",
- amazons3:"./assets/connector-logos/aws-s3.svg"
+ github:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/github/default.svg",
+ netlify:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/netlify/default.svg",
+ cloudflare:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
+ namecheap:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/namecheap/default.svg",
+ hostinger:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hostinger/default.svg",
+ supabase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/supabase/default.svg",
+ firebase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/firebase/default.svg",
+ "mongodb-atlas":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mongodb/default.svg",
+ neon:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/neon/default.svg",
+ cloudinary:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudinary/default.svg",
+ canva:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/canva/default.svg",
+ framer:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/framer/default.svg",
+ spline:"https://www.google.com/s2/favicons?domain=spline.design&sz=128",
+ unsplash:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/unsplash/default.svg",
+ notion:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/notion/default.svg",
+ slack:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/slack/default.svg",
+ linear:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/linear/default.svg",
+ gmail:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/gmail/default.svg",
+ razorpay:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/razorpay/default.svg",
+ stripe:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/stripe/default.svg",
+ shopify:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/shopify/default.svg",
+ woocommerce:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/woocommerce/default.svg",
+ resend:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/resend/default.svg",
+ twilio:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/twilio/default.svg",
+ msg91:"https://www.google.com/s2/favicons?domain=msg91.com&sz=128",
+ "cloudflare-r2":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
+ amazons3:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg",
+ unsplashAlt:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/unsplash/default.svg",
+ "google-analytics":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/google-analytics/default.svg",
+ posthog:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/posthog/default.svg",
+ elevenlabs:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/elevenlabs/default.svg",
+ "hugging-face":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hugging-face/default.svg",
+ perplexity:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/perplexity/default.svg"
 };
 function connectorLogo(x){
  const slug=x[5]||"";
  const aliases={"mongodb-atlas":"mongodb","cloudflare-r2":"cloudflare","aws-s3":"amazons3","google-analytics":"googleanalytics","hugging-face":"huggingface"};
  const iconSlug=aliases[slug]||slug;
  const brandColor=({namecheap:"#de3723",hostinger:"#673de6",github:"#24292f",netlify:"#00ad9f",cloudflare:"#f38020",supabase:"#3ecf8e",firebase:"#ff9100",mongodb:"#47a248",neon:"#00c47c",canva:"#00c4cc",framer:"#0055ff",spline:"#5b5bd6",slack:"#611f69",linear:"#5e6ad2",gmail:"#ea4335",razorpay:"#3395ff",stripe:"#635bff",shopify:"#96bf48",resend:"#111111",twilio:"#f22f46",msg91:"#e65100",cloudinary:"#3448c5",unsplash:"#111111",elevenlabs:"#111111",huggingface:"#d9a400",perplexity:"#20808d",notion:"#111111",woocommerce:"#96588a",googleanalytics:"#e37400",amazons3:"#ff9900"})[slug]||"#d5d5dc";
- const src=CONNECTOR_LOGOS[slug];
- if(!src)throw new Error("Missing bundled connector logo for "+x[0]+" ("+slug+")");
- return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="'+esc(x[0])+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
+ const src=CONNECTOR_LOGOS[slug]||("https://www.google.com/s2/favicons?domain="+encodeURIComponent((x[0]||"").toLowerCase().replace(/\\s+/g,""))+"&sz=128");
+ return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
 function rowH(x){
