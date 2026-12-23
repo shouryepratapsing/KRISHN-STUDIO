@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.17 -->
+<!-- krishn-build:2026-12-23.18 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -457,7 +457,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.17";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.18";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -488,7 +488,7 @@ $("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${ini}</span
 
 // settings screens
 const AS=[[u.full,"user"],["Preferences","pref"],["Security","sec"],"Personalization",["Instructions","ins"],["Skills","skl"],["Memory","mem"],"Access & devices",["Browsers","web"],["Channels & apps","dev"],["Permissions","perm"]];
-const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl"],["Events & Hooks","bolt"],["Connector settings","conn"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv"],"Admin",["Admin panel","sc"],["Privacy & security","shd"],["Identity","idn"],["API keys","key"],["App permissions","app"],["Data controls","db"],["Audit","aud"],["Security center","sc"]];
+const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl"],["Events & Hooks","bolt"],["Connector settings","conn"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv"],"Admin",["Privacy & security","shd"],["Identity","idn"],["API keys","key"],["App permissions","app"],["Data controls","db"],["Audit","aud"],["Security center","sc"]];
 const BO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>';
 const sp=$("#sp");
 function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",sec="";
@@ -1632,26 +1632,7 @@ function pSecCenter(b){
  b.append(kv("Projects checked (local)",""+projects.length),kv("Possible exposed secrets",""+findings));
  b.append(note2((findings?"Review the flagged projects and remove any real keys. ":"No obvious exposed secrets found in your saved projects. ")+"This is a basic pattern check on this device, not a full security scan."));
 }
-async function pAdmin(b){
- b.append(note2("Loading admin panel…"));
- try{
-  const res=await window.KRISHN_API.request("/v1/admin/overview",{method:"GET"});
-  const j=await res.json().catch(()=>({}));
-  b.innerHTML="";
-  if(res.status===403){b.append(empty("sc","Admin access only. This panel is only for the KRISHN STUDIO owner."));return}
-  if(!res.ok){b.append(empty("sc","Could not load admin panel ("+res.status+")."));return}
-  const d=j.data||{};
-  b.append(sl("System"),kv("API","Online"),kv("Build",window.KRISHN_BUILD||""));
-  b.append(sl("Credits today"),kv("Free calls today",(d.credits?.globalFreeToday??0)+" / "+(d.credits?.globalFreeLimit??400)),kv("Users active today",""+(d.credits?.usersActiveToday??0)));
-  b.append(sl("Component library (private)"),kv("Total components",""+(d.library?.total??0)));
-  (d.library?.items||[]).slice(0,50).forEach(c=>b.append(kv(c.name+" · "+c.category,c.source+(c.hasCode?" · code":""))));
-  if(!(d.library?.items||[]).length)b.append(note2("Library is empty. Add components from the admin panel."));
-  b.append(sl("Payments"),kv("Cashfree",d.payments?(d.payments.mode+" · "+(d.payments.paid||0)+" paid of "+(d.payments.total||0)+" orders"):"Not loaded"));
-  b.append(sl("Configured (status only)"));
-  Object.entries(d.configured||{}).forEach(([k,v])=>b.append(kv(k,v?"Configured":"Not configured")));
- }catch(e){b.innerHTML="";b.append(empty("sc","Could not load admin panel. Check your connection and try again."))}
-}
-const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter],"Admin panel":["Admin panel",pAdmin]};
+const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
 
 // open the right screen when a settings row is tapped
 $("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const lab=[...b.childNodes].find(n=>n.nodeType===3);const name=lab?lab.textContent.trim():"";const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const first=(acc?AS:WS).find(x=>typeof x!=="string")[0];const s=name===first?map[0]:map[name];if(s)push(s[0],s[1])});
