@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.30 -->
+<!-- krishn-build:2026-12-23.31 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -559,6 +559,71 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 
 /* Keep connector category groups at natural height so the list scrolls instead of collapsing */
 #cnl>.cnlab,#cnl>.cngroup,#cnl>.cnc{flex:none}
+
+/* KRISHN connector inner screens — compact, restrained, consistent */
+#cn.detail .cnh{
+ position:sticky;top:0;z-index:45;display:flex!important;align-items:center;gap:10px;
+ height:56px;min-height:56px;padding:0 12px;
+ background:rgba(28,28,31,.86)!important;
+ border-bottom:1px solid rgba(255,255,255,.08);
+ -webkit-backdrop-filter:blur(22px) saturate(1.4);
+ backdrop-filter:blur(22px) saturate(1.4);
+}
+#cn.detail #cnb{
+ display:grid!important;place-items:center;flex:none;width:36px;height:36px;
+ border-radius:50%;background:rgba(255,255,255,.08);color:#f5f5f7;
+ border:1px solid rgba(255,255,255,.06);box-shadow:none;font-size:23px;line-height:1;
+}
+#cn.detail #cnt2{display:block;flex:1;min-width:0;text-align:left;color:#f5f5f7;font-size:17px;font-weight:600;letter-spacing:-.02em}
+#cn.detail #cnx{display:none!important}
+#cn.detail .cnd-back{display:none!important}
+#cn.detail #cnl{scroll-padding-top:56px}
+#cn.detail .cnd{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding:6px 14px 100px;color:#f5f5f7;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cn.detail .cnd .cnx{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 14px;text-align:left}
+#cn.detail .cnd .cnx .cnt,#cn.detail .cnd .cnx .cnt.brand-logo{width:44px;height:44px;min-width:44px;border-radius:12px;margin:0;padding:6px;display:grid;place-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.07);box-shadow:none}
+#cn.detail .cnd .cnx .cnt img{width:30px;height:30px;max-width:100%;max-height:100%;object-fit:contain}
+#cn.detail .cnd .cnx .cnt[data-brand="github"] img{filter:brightness(0) invert(1)}
+#cn.detail .cnd .cnx .cn-fallback{font-size:14px;font-weight:750;background:transparent!important}
+#cn.detail .cnd .cnx .tag{flex:1;min-width:180px;margin:0;color:rgba(255,255,255,.62);font-size:13px;line-height:1.4}
+#cn.detail .cnd .cnx-kicker,#cn.detail .cnd .cnx-lab{margin:12px 2px 7px;color:rgba(255,255,255,.4);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+#cn.detail .cnd .cnx-info{margin:0 0 12px;padding:6px 14px;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:rgba(255,255,255,.055)}
+#cn.detail .cnd .cnx-info-heading{margin:7px 0 3px;color:rgba(255,255,255,.42);font-size:11px;font-weight:650;letter-spacing:.06em}
+#cn.detail .cnd .cnx-feature{display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.82);font-size:13px;font-weight:450;line-height:1.35}
+#cn.detail .cnd .cnx-feature-icon{display:grid;place-items:center;flex:none;width:18px;height:18px;color:rgba(255,255,255,.55)}
+#cn.detail .cnd .cnx-feature-icon svg{width:17px;height:17px}
+#cn.detail .cnd .cnx-sec{display:none!important}
+#cn.detail .cnd .cnx-status,#cn.detail .cnd .cnx-note{display:flex;align-items:flex-start;gap:8px;margin:4px 2px 0;padding:8px 0 14px;color:rgba(255,255,255,.62);font-size:12px;line-height:1.4}
+#cn.detail .cnd .cnx-status-dot{display:block;flex:none;width:7px;height:7px;margin:5px 0 0;border-radius:50%;background:#d6a85f}
+#cn.detail .cnd .cnx-status b{display:block;color:rgba(255,255,255,.7);font-size:12px;font-weight:600}
+#cn.detail .cnd .cnx-status p{margin:2px 0 0;color:rgba(255,255,255,.46);font-size:11.5px;line-height:1.4}
+#cn.detail .cnd .cnx-note{display:block;color:rgba(255,255,255,.52);font-size:12px}
+#cn.detail .cnd .cnx-terms{margin:4px 0 14px;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.38);font-size:11px;line-height:1.4}
+#cn.detail .cnx-footer,#cn.detail .cnx-actions{position:sticky;bottom:0;z-index:20;display:flex;flex-direction:column;margin-top:auto;padding:8px 0 calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);background:#161618}
+#cn.detail .cnx-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:14px;background:#f5f5f7;color:#17171a;font:650 14px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:none}
+#cn.detail .cnx-card{margin:0 0 10px;padding:3px 14px;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:rgba(255,255,255,.055)}
+#cn.detail .cnx-row{min-height:52px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#cn.detail .cnx-row:last-child{border-bottom:0}
+#cn.detail .cnx-row+.cnx-row{border-top:0}
+#cn.detail .cnx-lab{margin:14px 2px 7px}
+#cn.detail .cnx-ava{width:36px;height:36px;background:rgba(255,255,255,.09);font-size:13px}
+#cn.detail .cnx-link{min-height:40px;padding:8px 0;color:rgba(255,255,255,.72);font-size:13px;font-weight:550}
+#cn.detail .cnx-disc{min-height:42px;margin:0 0 10px;padding:8px 14px;border:1px solid rgba(255,85,112,.18);border-radius:12px;background:rgba(255,85,112,.07);color:#ff7188;font-size:13px}
+#cn.detail .cnx-perm-btn{font-size:13px;color:rgba(255,255,255,.62)}
+#cn.detail .cnx-perm-btn[data-v="Allow"]{color:#a78bfa;font-weight:550}
+#cn.detail .cnx-perm-btn[data-v="Never"]{color:#ff7188}
+#cn.detail .cnx-perm-menu{background:#29292e;border:1px solid rgba(255,255,255,.1)}
+#cn.detail .cnx-perm-menu button{font-size:13px;padding:11px 14px}
+#cn .cnr .cnt,#cn .cnr .cnt.brand-logo{width:44px;height:44px;min-width:44px;border-radius:12px;padding:6px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.07)}
+#cn .cnr .cnt img{width:30px;height:30px;object-fit:contain}
+#cn .cnr .cnt[data-brand="github"] img{filter:brightness(0) invert(1)}
+#cn .cnr .cn-fallback{background:transparent!important;font-size:13px;font-weight:750}
+#cn .cnlink{display:inline-flex;align-items:center;justify-content:center;flex:none;height:28px;min-height:28px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.10);color:#f2f2f5;font-size:12.5px;font-weight:550}
+#cn .cnlab{margin:15px 4px 7px;color:rgba(255,255,255,.42);font-size:11px;letter-spacing:.06em;font-weight:650}
+#cn .cngroup{border:1px solid rgba(255,255,255,.07);border-radius:16px;background:rgba(255,255,255,.055);padding:2px 14px}
+#cn .cnr{min-height:62px;border-bottom:1px solid rgba(255,255,255,.07)}
+#cn .cni b{font-size:14px;font-weight:600}
+#cn .cni small{font-size:11px;color:rgba(255,255,255,.43)}
+
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -1438,7 +1503,8 @@ const CONNECTOR_LOGOS={
 function connectorLogo(x){
  const slug=x[5]||"";
  const src=CONNECTOR_LOGOS[slug]||("https://cdn.simpleicons.org/"+slug);
- return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="background:'+x[2]+'" hidden>'+x[1]+'</span></span>';
+ const brandColor=({namecheap:"#e11d48",hostinger:"#7c3aed",github:"#f5f5f7",netlify:"#32c3a0",cloudflare:"#f38020",supabase:"#3ecf8e",firebase:"#ff9100",mongodb:"#47a248",neon:"#00e599",canva:"#20c4cb",framer:"#8b5cf6",spline:"#a78bfa",slack:"#e01e5a",linear:"#8b8af5",gmail:"#ea4335",razorpay:"#3395ff",stripe:"#8b5cf6",shopify:"#95bf47",resend:"#e5e5e5",twilio:"#f22f46",msg91:"#2f86f6",cloudinary:"#3448c5",unsplash:"#f5f5f7",elevenlabs:"#f5f5f7",huggingface:"#f6c94d",perplexity:"#20b8cd"})[slug]||"#d5d5dc";
+ return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
 function rowH(x){
@@ -1470,7 +1536,7 @@ function paintCN(){
  cnCount();
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
-function setView(v){cnView="all";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=false;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
+function setView(v){cnView="all";$("#cn").classList.remove("detail");window.KRISHN_CONNECTOR_TITLE="";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=false;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";$("#cnb").onclick=()=>closeCN(true);paintCN();$("#cnl").scrollTop=0}
 async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
 async function loadCatalog(){try{const api=window.KRISHN_API;if(!api)return;const res=window.KRISHN_AUTH?.clerk?.session?await api.request("/v1/connectors",{method:"GET"}):await api.publicGet("/v1/connectors");if(!res.ok)return;const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";paintCN()}catch(e){}}
 function openCN(){lastMv="";setView("all");loadCatalog();loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
@@ -1485,14 +1551,15 @@ function updateConnectorState(name,verified){
  toast(verified?name+" API check passed":name+" API check did not pass");
 }
 
-function cnFull(build){document.querySelector("#cn .cnh").hidden=true;$("#cnsr").hidden=true;$("#cnc").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
+function cnFull(build){$("#cn").classList.add("detail");document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=true;$("#cnc").hidden=true;$("#cnt2").textContent=window.KRISHN_CONNECTOR_TITLE||"Connector";$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnb").onclick=cnBackToList;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
 function cnBackToList(){setView("all")}
 function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly);
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  const esc=window.KRISHN_UI.esc;
- const head='<div class="cnx">'+connectorLogo(item)+'<h3>'+esc(name)+'</h3><p class="tag">'+esc(item?.[3]||"")+'</p></div>';
+ window.KRISHN_CONNECTOR_TITLE=name;
+ const head='<div class="cnx">'+connectorLogo(item)+'<p class="tag">'+esc(item?.[3]||"")+'</p></div>';
  const mine=cnMine.get(connectorId);
  const connectorModeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config?.mode]||"";
  const startOAuthConnect=async()=>{toast("Opening "+name+"...");
@@ -1512,25 +1579,20 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
    const check='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
    const taskRows=tasks.map(task=>'<div class="cnx-feature"><span class="cnx-feature-icon">'+check+'</span><span>'+esc(task)+'</span></div>').join("");
    const status=connectorAccessOff?"Connected-app access is switched off":loading?"Checking connector availability":ready?"Ready for provider sign-in":connectorModeNote||"Connection setup is not enabled yet";
-   const note=connectorAccessOff?"Turn on Connected apps access in Workspace settings before starting a connection.":loading?"Connector information is still loading. Try again in a moment.":ready?"You will review the provider's sign-in and permissions before continuing.":connectorModeNote||"This connector is part of the 32-provider catalogue. Its secure connection flow is not enabled yet, so it will not be shown as connected.";
-   wrap.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'
+   const note=connectorAccessOff?"Turn on Connected apps access in Workspace settings before starting a connection.":loading?"Connector information is still loading. Try again in a moment.":ready?"Provider sign-in will let you review access before continuing.":connectorModeNote||"This connector is listed in KRISHN STUDIO. Its provider authorization is not configured yet.";
+   wrap.innerHTML='<div class="cnx-kicker">'+esc(category)+'</div>'
     +head
-    +'<div class="cnx-kicker">'+esc(category)+'</div>'
-    +'<section class="cnx-info"><div class="cnx-info-heading">Use with KRISHN STUDIO</div>'+taskRows+'</section>'
-    +'<section class="cnx-sec"><span class="cnx-info-symbol">'+icon+'</span><div><b>You choose what to connect</b><p>Review the access requested by the provider before continuing. Only approve permissions you need.</p></div></section>'
-    +'<section class="cnx-sec"><span class="cnx-info-symbol">'+icon+'</span><div><b>Keep connection status clear</b><p>KRISHN STUDIO will show this connector as connected only after its provider confirms access.</p></div></section>'
+    +'<section class="cnx-info"><div class="cnx-info-heading">USE WITH KRISHN STUDIO</div>'+taskRows+'</section>'
     +'<div class="cnx-status"><span class="cnx-status-dot"></span><div><b>'+esc(status)+'</b><p>'+esc(note)+'</p></div></div>'
-    +'<p class="cnx-terms">You can review connector access before authorizing it. A connector is never marked connected just because this screen was opened.</p>'
-    +'<div class="cnx-actions"><button class="cnx-blue" type="button">Connect</button><button class="cnx-cancel" type="button">Cancel</button></div>';
-   const action=wrap.querySelector(".cnx-blue");
+    +'<div class="cnx-actions"><button class="cnx-primary" type="button">Connect</button></div>';
+   const action=wrap.querySelector(".cnx-primary");
    action.onclick=async()=>{
     if(loading){await loadCatalog();return}
     if(connectorAccessOff){window.KRISHN_UI.note("Turn on Connected apps access in Workspace settings first.");return}
     if(ready){if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;await startOAuthConnect();return}
     window.KRISHN_UI.note(connectorModeNote||name+" connection is not ready yet. Nothing was connected.");
    };
-   wrap.querySelector(".cnx-cancel").onclick=cnBackToList;
-   wrap.querySelector(".cnd-back").onclick=cnBackToList;
+   
   });
   return;
  }
@@ -1558,7 +1620,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
     +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Read GitHub repository content":(readCaps.length?readCaps.join(", "):"Read content"))+'</span>'+permBtn("read",pvRead)+'</div></div>'
     +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Change GitHub repository content":(writeCaps.length?writeCaps.join(", "):"Change content"))+'</span>'+permBtn("write",pvWrite)+'</div></div>'
     +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span>'+permBtn("background",pvBg)+'</div></div>'
-    +'<button class="cnx-link" data-a="test" style="text-align:center;margin-top:10px">Test connection</button>';
+    +'<div class="cnx-footer"><button class="cnx-primary" data-a="test" type="button">Test connection</button></div>';
    wrap.querySelector(".cnd-back").onclick=cnBackToList;
    wrap.querySelectorAll(".cnx-perm-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();wrap.querySelectorAll(".cnx-perm-menu").forEach(m=>m.remove());const menu=document.createElement("div");menu.className="cnx-perm-menu";["Allow","Ask","Never"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="Never"?"Deny":o;b.onclick=ev=>{ev.stopPropagation();permSet(btn.dataset.p,o);btn.dataset.v=o;btn.firstChild.textContent=(o==="Never"?"Deny":o)+" ";menu.remove();window.KRISHN_UI.note("Saved")};menu.append(b)});btn.parentElement.append(menu);setTimeout(()=>document.addEventListener("click",function h(){menu.remove();document.removeEventListener("click",h)}),0)});
    const add=wrap.querySelector('[data-a="add"]');if(add)add.onclick=()=>{if(config.oauth&&config.oauthReady)oauthGo();else window.KRISHN_UI.note("Disconnect first")};
@@ -1576,26 +1638,22 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
    +'<div class="cnx-sec">'+ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>')+'<div><b>Keep an eye on things</b><p>KRISHN STUDIO may take unexpected actions. Monitor it carefully. Your token is stored encrypted and never shown again.</p></div></div>'
    +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>');
   if(modeNote||accOff){
-   const n=window.KRISHN_UI.E("p","cnx-terms");
-   n.textContent=modeNote||"Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.";
+   const n=window.KRISHN_UI.E("p","cnx-note");
+   n.textContent=modeNote||"Connected-app access is off. Turn it on in Workspace settings to continue.";
    wrap.append(n);
-   const actions=window.KRISHN_UI.E("div","cnx-actions");
-   const action=window.KRISHN_UI.E("button","cnx-blue");action.type="button";action.textContent="Connect";
-   action.onclick=()=>window.KRISHN_UI.note(accOff?"Turn on Connected apps access in Workspace settings before connecting.":modeNote+" Nothing was connected.");
-   const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=cnBackToList;
-   actions.append(action,c);wrap.append(actions);
-   wrap.querySelector(".cnd-back").onclick=cnBackToList;return;
+   const actions=window.KRISHN_UI.E("div","cnx-footer");
+   const action=window.KRISHN_UI.E("button","cnx-primary");action.type="button";action.textContent="Connect";
+   action.onclick=()=>window.KRISHN_UI.note(accOff?"Turn on Connected apps access in Workspace settings first.":modeNote+" Nothing was connected.");
+   actions.append(action);wrap.append(actions);return;
   }
-  const blue=window.KRISHN_UI.E("button","cnx-blue");
-  blue.type="button";blue.textContent="Connect";
+  const primary=window.KRISHN_UI.E("button","cnx-primary");
+  primary.type="button";primary.textContent="Connect";
   if(config.oauth&&config.oauthReady){
-   blue.onclick=async()=>{if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;oauthGo()};
+   primary.onclick=async()=>{if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;oauthGo()};
   }else{
-   blue.onclick=()=>window.KRISHN_UI.note(modeNote||config.setup||name+" connection setup is not enabled yet. Nothing was connected.");
+   primary.onclick=()=>window.KRISHN_UI.note(modeNote||config.setup||name+" connection setup is not enabled yet. Nothing was connected.");
   }
-  const c=window.KRISHN_UI.E("button","cnx-cancel");c.type="button";c.textContent="Cancel";c.onclick=cnBackToList;
-  const actions=window.KRISHN_UI.E("div","cnx-actions");actions.append(blue,c);wrap.append(actions);
-  wrap.querySelector(".cnd-back").onclick=cnBackToList;
+  const actions=window.KRISHN_UI.E("div","cnx-footer");actions.append(primary);wrap.append(actions);
  });
 }
 // Capture the tap before the connector list can handle it. This avoids missed
