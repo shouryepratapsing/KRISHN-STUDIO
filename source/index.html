@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.14 -->
+<!-- krishn-build:2026-12-23.15 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -105,7 +105,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .shr button{height:128px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:700;background:rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.shr button:active{transform:scale(.96)}.shr svg{width:26px;height:26px}
 :root[data-theme="light"] .shr button{background:rgba(0,0,0,.05)}
 .cws hr{margin:10px 4px}
-.toast{position:absolute;left:50%;top:76px;z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));z-index:300;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
@@ -457,7 +457,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.14";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.15";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1007,7 +1007,7 @@ function updateConnectorState(name,verified){
  clearTimeout(rt);paintCN();
  toast(verified?name+" API check passed":name+" API check did not pass");
 }
-function showConnectorConfirm(name){
+function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly);
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
@@ -1051,11 +1051,11 @@ function showConnectorConfirm(name){
    return;
   }
   const ic=(p)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
-  wrap.innerHTML=head
+  wrap.innerHTML=head+(tokenOnly?'':''
    +'<div class="cnx-sec">'+ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>')+'<div><b>Level up with '+esc(name)+'</b><p>KRISHN STUDIO will access things like '+(caps.length?esc(caps.join(", ").toLowerCase()):"your "+esc(name)+" data")+' when you build with it.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+'<div><b>You choose what KRISHN STUDIO can do</b><p>By default, KRISHN STUDIO will ask before taking actions it thinks need review. Disconnect at any time here.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>')+'<div><b>Keep an eye on things</b><p>KRISHN STUDIO may take unexpected actions. Monitor it carefully. Your token is stored encrypted and never shown again.</p></div></div>'
-   +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>';
+   +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>');
   if(modeNote||accOff){const n=window.KRISHN_UI.E("p","cnx-terms");n.textContent=modeNote||"Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.";wrap.append(n);
    const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=()=>window.KRISHN_UI.shut();wrap.append(c);return}
   const inputs={};
@@ -1082,12 +1082,12 @@ function showConnectorConfirm(name){
 // Capture the tap before the connector list can handle it. This avoids missed
 // delegated taps when the list is re-rendered after searching or switching views.
 async function directConnect(name){
+ toast("Opening "+name+"...");
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
- if(!config){showConnectorConfirm(name);return}
+ if(!config){setTimeout(()=>toast("Not ready"),700);return}
  if(config.oauth&&config.oauthReady){
-  toast("Opening "+name+"...");
   try{const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/oauth/start",{method:"POST"});
    const payload=await res.json().catch(()=>({}));
    if(!res.ok)throw new Error(payload.error?.message||"One-click connect is not set up yet");
@@ -1095,9 +1095,8 @@ async function directConnect(name){
   }catch(e){toast(e.message||"Failed")}
   return;
  }
- if(config.oauth&&!config.oauthReady&&!config.connectable){toast("Not ready");return}
- if(!config.connectable){toast(config.mode==="client-action"?"Device":(config.mode==="frontend-sdk"?"Built in":"Coming soon"));return}
- showConnectorConfirm(name);
+ if(!config.connectable){setTimeout(()=>toast(config.mode==="client-action"?"Device":(config.mode==="frontend-sdk"?"Built in":"Coming soon")),700);return}
+ showConnectorConfirm(name,{tokenOnly:true});
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("#cnl [data-n]");
