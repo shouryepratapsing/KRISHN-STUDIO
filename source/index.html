@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.5 -->
+<!-- krishn-build:2026-12-23.6 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -105,7 +105,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .shr button{height:128px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:700;background:rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.shr button:active{transform:scale(.96)}.shr svg{width:26px;height:26px}
 :root[data-theme="light"] .shr button{background:rgba(0,0,0,.05)}
 .cws hr{margin:10px 4px}
-.toast{position:absolute;left:50%;top:76px;z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.toast{position:absolute;left:50%;top:76px;z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
@@ -167,7 +167,7 @@ textarea.fi{height:150px;padding:12px 14px;resize:none;line-height:1.4}
 .dlk{z-index:160}.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:161;width:min(320px,calc(100% - 40px));box-sizing:border-box;border-radius:26px;padding:22px 16px 14px;text-align:center;background:#2a2a2d;box-shadow:0 0 0 1px var(--line),0 30px 60px -20px rgba(0,0,0,.7);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 :root[data-theme="light"] .dlg{background:#fff}
 .dlg b{display:block;font-size:18px}.dlg p{margin:8px 4px 0;color:var(--ink3);font-size:14px;line-height:1.4}.dlb{display:flex;gap:10px;margin-top:16px}.dlb .pb{flex:1;height:44px;padding:0}.dlg .fi{margin-top:12px}
-#toast2{max-width:calc(100% - 28px);white-space:normal;text-align:center;top:18px}
+#toast2{top:18px}
 .dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none}
 .pr em.ct{background:#ef4444;color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:auto}
 .ra{display:flex;gap:10px}.srb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);background:rgba(127,127,127,.12)}
@@ -429,7 +429,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.5";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.6";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -914,7 +914,11 @@ function endDrag(){if(!dg)return;dg=false;const v=dy/Math.max(1,Date.now()-t0);
  if(dy>120||(dy>40&&v>.5)){cws.style.transition="transform .25s ease-out";cws.style.transform="translateY(105%)";cwk.style.transition="opacity .25s";cwk.style.opacity="0";setTimeout(()=>{cws.hidden=cwk.hidden=true;cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition="";tpb.setAttribute("aria-expanded","false")},260)}
  else{cws.style.transition="transform .3s cubic-bezier(.3,1.3,.5,1)";cws.style.transform="";cwk.style.opacity=""}}
 cws.addEventListener("touchend",endDrag);cws.addEventListener("touchcancel",endDrag);
-let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
+function shortMsg(m){m=String(m==null?"":m).trim();if(!m)return m;const w=m.replace(/[.…]+$/,"").split(/\s+/);if(/^opening\b/i.test(m))return "Opening";if(w.length<=2)return m.replace(/…$/,"");
+const R=[[/^opening\b/i,"Opening"],[/one-click|oauth|register an|not set up|isn'?t set|not connected yet|isn'?t connected/i,"Not ready"],[/coming soon/i,"Coming soon"],[/already running/i,"Already running"],[/credits? (finished|exhausted|khatam)|out of credits|no credits/i,"Credits finished"],[/payment failed/i,"Payment failed"],[/confirming|confirmation/i,"Confirming payment"],[/valid (10-digit|mobile|phone)/i,"Invalid number"],[/valid domain/i,"Invalid domain"],[/dns check failed/i,"DNS failed"],[/no dns record/i,"No record"],[/checking txt/i,"Checking…"],[/txt record not found/i,"Not found"],[/max \d+ (files|images)|limit/i,"Limit reached"],[/too (large|big)|se chhota|se chhoti|50 mb|200 kb/i,"Too large"],[/process nahi|not supported|unsupported/i,"Not supported"],[/build a project/i,"Build first"],[/signed in/i,"Signed in"],[/sign in/i,"Sign in"],[/blocked by permissions/i,"Blocked"],[/is required/i,"Required"],[/connection is working|api is online|check passed/i,"Working"],[/check did not pass|test failed|health check failed/i,"Test failed"],[/unreachable/i,"API unreachable"],[/couldn'?t copy/i,"Copy failed"],[/could not|couldn'?t|failed|nahi khuli/i,"Failed"],[/\bsaved\b/i,"Saved"],[/\bcopied\b/i,"Copied"],[/\bdeleted\b/i,"Deleted"],[/\bcreated\b/i,"Created"],[/\bsent\b/i,"Sent"],[/\bconnected\b/i,"Connected"],[/loading/i,"Loading"],[/isn'?t available|not available|isn'?t connected|not connected/i,"Not ready"]];
+for(const[r,v]of R)if(r.test(m))return v;
+return w.slice(0,2).join(" ").replace(/[—–:;,]+$/,"")}
+window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 $("#cwp").onclick=()=>{if(window.KRISHN_CURRENT_PROJECT&&window.KRISHN_OPEN_PROJECT){window.KRISHN_OPEN_PROJECT();return}toast("Build a project first — its preview will open here")};
 // connectors screen
 const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine","godot"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs","threejs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma","figma"]]],
@@ -1159,7 +1163,7 @@ const XI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 
 // toast that sits above every v2 layer
 const tz=E("div","toast");tz.id="toast2";tz.setAttribute("role","status");tz.style.zIndex=170;app.appendChild(tz);
-let tt2;function note(m){tz.textContent=m;tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),2200)}
+let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),2200)}
 function copy(t,m){const fb=()=>{const a=E("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");note(m||"Copied")}catch(e){note("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(t).then(()=>note(m||"Copied"),fb)}catch(e){fb()}}
 function openLink(url,label){if(url)window.open(url,"_blank","noopener");else note((label||"This link")+" isn't set yet (see LINKS in the code)")}
 function download(name,text,type){const a=E("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
