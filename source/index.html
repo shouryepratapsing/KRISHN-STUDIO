@@ -1485,7 +1485,7 @@ function updateConnectorState(name,verified){
  toast(verified?name+" API check passed":name+" API check did not pass");
 }
 
-function cnFull(build){document.querySelector("#cn .cnh").hidden=true;$("#cnsr").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
+function cnFull(build){document.querySelector("#cn .cnh").hidden=true;$("#cnsr").hidden=true;$("#cnc").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
 function cnBackToList(){setView("all")}
 function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly);
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
@@ -2144,7 +2144,38 @@ const slug=s=>(s||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 // ---- demo apps that live inside each project / template ----
-const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n
+/* Connector detail polish: clean header, reliable back target, compact bottom actions */
+#cn .cnd .cnd-back{
+ position:relative!important;top:auto!important;left:auto!important;
+ display:grid!important;place-items:center!important;align-self:flex-start!important;
+ width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+ margin:0 0 12px!important;padding:0!important;border:1px solid rgba(255,255,255,.09)!important;
+ border-radius:50%!important;background:#2c2c30!important;color:#f5f5f7!important;
+ box-shadow:none!important;z-index:5!important;flex:none!important;
+}
+#cn .cnd .cnx{padding-top:0!important}
+#cn .cnd .cnx .cnt{margin-top:0!important}
+#cn .cnd .cnx-actions{
+ position:sticky!important;bottom:0!important;z-index:12!important;
+ gap:2px!important;margin-top:auto!important;
+ padding:8px 0 calc(3px + env(safe-area-inset-bottom,0px))!important;
+ border-top:1px solid rgba(255,255,255,.13)!important;
+ background:#161618!important;
+}
+#cn .cnd .cnx-actions .cnx-blue{
+ width:100%!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:10px 16px!important;border-radius:13px!important;
+ font:600 14px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+ box-shadow:none!important;
+}
+#cn .cnd .cnx-actions .cnx-cancel{
+ width:100%!important;height:34px!important;min-height:34px!important;
+ margin:0!important;padding:6px 12px!important;font-size:13px!important;
+ line-height:1.2!important;font-weight:550!important;
+}
+
+</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
 const DEMOS={
  coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
  habit:n=>doc(n,`body{background:#0f1115;color:#f4f4f6;padding:22px 18px}h1{font-size:28px}#s{color:#9aa0ac;margin:6px 0 18px}ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#181b22;margin-bottom:10px;cursor:pointer}li span{width:26px;height:26px;border-radius:50%;border:2px solid #3b4252;display:grid;place-items:center;font-size:14px}li.on span{background:#22c55e;border-color:#22c55e;color:#04130d}li em{margin-left:auto;font-style:normal;color:#f59e0b}.w{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:20px}.w i{flex:1;border-radius:8px;background:#6366f1}`,`<h1>Today</h1><p id="s"></p><ul id="l"></ul>\n<div class="w"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:30%"></i></div>\n<script>\nvar H=[['Drink water',3],['Read 20 pages',5],['Walk 30 min',2],['Meditate',7]],done={};\nfunction d(){var h='',c=0;H.forEach(function(x,i){var on=done[i];if(on)c++;h+='<li class="'+(on?'on':'')+'" onclick="t('+i+')"><span>'+(on?'✓':'')+'</span>'+x[0]+'<em>'+(x[1]+(on?1:0))+' 🔥</em></li>'});document.getElementById('l').innerHTML=h;document.getElementById('s').textContent=c+' of '+H.length+' done'}\nwindow.t=function(i){done[i]=!done[i];d()};d();\n<\/script>`),
