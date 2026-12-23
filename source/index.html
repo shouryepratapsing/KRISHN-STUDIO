@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.12 -->
+<!-- krishn-build:2026-12-23.13 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -152,6 +152,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .cnlink{flex:none;background:none;border:0;padding:6px 0 6px 10px;font-size:15px;font-weight:600;color:#0a84ff;cursor:pointer}
 .cnlink.dim{color:var(--ink3);font-weight:500}
 #cnl .sl{margin:16px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.04em}.cns .srch{margin:8px 0 2px;height:42px;border-radius:13px}
+.cnlab{color:var(--ink3);font-size:13px;font-weight:600;margin:16px 4px 6px}.cnchev{color:var(--ink3);flex:none;display:grid;place-items:center}.cnh span{text-align:center}
 
 
 /* ===== v2: screens copied from KRISHN STUDIO (uses the shell's own tokens) ===== */
@@ -456,7 +457,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.12";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.13";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -976,31 +977,31 @@ function rowH(x){
  else if(cfg?.mode==="azure-job"){status="Coming soon";btnLabel="Coming soon"}
  else if(cfg?.mode==="local-agent"){status="Coming soon";btnLabel="Coming soon"}
  else{status="Not connected";btnLabel="Connect"}
- return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b></span><button class="cnlink'+(btnLabel==="Connect"?'':' dim')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
+ const right=connected?'<span class="cnchev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>':'<button class="cnlink'+(btnLabel==="Connect"?'':' dim')+'" data-n="'+x[0]+'">'+btnLabel+'</button>';
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b></span>'+right+'</div>'
 }
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
 const IC_BR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
-function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].toLowerCase().includes(q)||x[3].toLowerCase().includes(q);let h="";
- if(cnView==="home"){const tot=CN.reduce((a,c)=>a+c[1].length,0);
-  h='<button class="cnbig" data-v="on"><span class="cnt cng">'+IC_ON+'</span><span class="cni"><b>API verified</b><small>'+(cnOn.size?cnOn.size+" verified":"No API checks passed yet")+'</small></span>'+CH+'</button>'
-   +'<button class="cnbig" data-v="browse"><span class="cnt cng">'+IC_BR+'</span><span class="cni"><b>Browse connectors</b><small>'+(tot-cnOn.size)+' available to connect</small></span>'+CH+'</button>'}
- else if(cnView==="on"){const on=[];CN.forEach(([t,it])=>it.forEach(x=>{if((cnMine.has(x[6]||x[5])||cnOn.has(x[0]))&&ok(x))on.push(x)}));
-  h=on.length?'<div class="cngroup">'+on.map(rowH).join("")+"</div>":'<div class="cne">'+(q?"No match":"Nothing connected yet")+'</div>'+(q?"":'<button class="cnb on cnbr" data-v="browse">Browse connectors</button>');
-  $("#cnc").textContent=cnMine.size+" connected"}
- else{let n=0;CN.forEach(([t,it])=>{const m=it.filter(x=>!cnMine.has(x[6]||x[5])&&ok(x));if(!m.length)return;n+=m.length;h+='<div class="sl">'+t.toUpperCase()+'</div><div class="cngroup">'+m.map(rowH).join("")+'</div>'});
-  if(!n)h='<div class="cne">'+(q?"No results":"Everything is connected")+'</div>';$("#cnc").textContent=n+" available"}
+function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].toLowerCase().includes(q)||x[3].toLowerCase().includes(q);
+ const all=CN.flatMap(c=>c[1]).filter(ok);
+ const on=all.filter(x=>cnMine.has(x[6]||x[5])||cnOn.has(x[0]));
+ const av=all.filter(x=>!cnMine.has(x[6]||x[5])&&!cnOn.has(x[0]));
+ let h="";
+ if(on.length)h+='<div class="cnlab">Connected</div><div class="cngroup">'+on.map(rowH).join("")+"</div>";
+ if(av.length)h+='<div class="cnlab">Available</div><div class="cngroup">'+av.map(rowH).join("")+"</div>";
+ if(!h)h='<div class="cne">No results</div>';
  $("#cnl").innerHTML=h;
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
-function setView(v){cnView=v;$("#cnq").value="";$("#cnsr").hidden=$("#cnc").hidden=$("#cnb").hidden=v==="home";$("#cnt2").textContent=v==="on"?"Already connected":v==="browse"?"Browse connectors":"Connectors";paintCN();$("#cnl").scrollTop=0}
+function setView(v){cnView="all";$("#cnsr").hidden=false;$("#cnc").hidden=true;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
 async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
-function openCN(){lastMv="";setView("home");loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
+function openCN(){lastMv="";$("#cnq").value="";setView("all");loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
 (function(){const q=new URLSearchParams(location.search);if(q.has("connected")){const ok=q.get("connected")==="1";history.replaceState(null,"",location.pathname);setTimeout(()=>{openCN();toast(ok?"Connector connected":(q.get("msg")||"Connection failed"))},800)}})();
 function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition=""};
  if(anim!==true){fin();return}cnEl.style.transition="transform .3s cubic-bezier(.4,0,.8,.4)";cnEl.style.transform="translateY(105%)";cnk.style.transition="opacity .3s";cnk.style.opacity="0";setTimeout(fin,310)}
 $("#cnq").oninput=paintCN;$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
-$("#cnb").onclick=()=>setView("home");
+$("#cnb").onclick=()=>closeCN(true);
 function updateConnectorState(name,verified){
  if(verified)cnOn.add(name);else cnOn.delete(name);
  clearTimeout(rt);paintCN();
@@ -1029,18 +1030,18 @@ function showConnectorConfirm(name){
   const wrap=window.KRISHN_UI.E("div");wrap.style.position="relative";s.append(wrap);
   if(mine){
    const acct=mine.account||(mine.source==="server"?"KRISHN STUDIO":"Your account");
-   const pv=permGet(),pvShort=pv==="Always allow"?"Allow":pv==="Never allow"?"Never":"Ask";
+   const pv=permGet(),pvShort=pv==="Always allow"?"Allow":pv==="Never allow"?"Deny":"Ask";
    const readCaps=caps.filter(c=>/read/i.test(c)),writeCaps=caps.filter(c=>!/read/i.test(c));
    wrap.innerHTML='<button class="cnx-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head
     +'<div class="cnx-lab">Accounts</div><div class="cnx-card"><div class="cnx-row"><span class="cnx-ava">'+esc(acct.slice(0,1).toUpperCase())+'</span><span class="grow">'+esc(acct)+'</span></div>'
     +(mine.source==="user"?'<button class="cnx-link" data-a="add">Add new account</button>':'<div class="cnx-row"><span class="grow" style="color:var(--ink3);font-size:14px">Connected by KRISHN STUDIO for everyone</span></div>')+'</div>'
     +(mine.source==="user"?'<button class="cnx-disc" data-a="disc">Disconnect</button>':"")
-    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(readCaps.length?readCaps.join(", "):"Read "+name+" data")+'</span><select class="cnx-sel" data-p="1"><option'+(pvShort==="Allow"?" selected":"")+'>Allow</option><option'+(pvShort==="Ask"?" selected":"")+'>Ask</option><option'+(pvShort==="Never"?" selected":"")+'>Never</option></select></div></div>'
-    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(writeCaps.length?writeCaps.join(", "):"Use "+name+" in builds")+'</span><select class="cnx-sel" data-p="1"><option'+(pvShort==="Allow"?" selected":"")+'>Allow</option><option'+(pvShort==="Ask"?" selected":"")+'>Ask</option><option'+(pvShort==="Never"?" selected":"")+'>Never</option></select></div></div>'
+    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(readCaps.length?readCaps.join(", "):"Read "+name+" data")+'</span><select class="cnx-sel" data-p="1"><option'+(pvShort==="Allow"?" selected":"")+'>Allow</option><option'+(pvShort==="Ask"?" selected":"")+'>Ask</option><option'+(pvShort==="Never"?" selected":"")+'>Deny</option></select></div></div>'
+    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(writeCaps.length?writeCaps.join(", "):"Use "+name+" in builds")+'</span><select class="cnx-sel" data-p="1"><option'+(pvShort==="Allow"?" selected":"")+'>Allow</option><option'+(pvShort==="Ask"?" selected":"")+'>Ask</option><option'+(pvShort==="Never"?" selected":"")+'>Deny</option></select></div></div>'
     +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span><span style="color:var(--ink3);font-size:14px">Not used yet</span></div></div>'
     +'<button class="cnx-link" data-a="test" style="text-align:center;margin-top:10px">Test connection</button>';
    wrap.querySelector(".cnx-back").onclick=()=>window.KRISHN_UI.shut();
-   wrap.querySelectorAll("[data-p]").forEach(sel=>sel.onchange=()=>{permSet(sel.value==="Allow"?"Always allow":sel.value==="Never"?"Never allow":"Ask each time");wrap.querySelectorAll("[data-p]").forEach(o=>o.value=sel.value);window.KRISHN_UI.note("Saved")});
+   wrap.querySelectorAll("[data-p]").forEach(sel=>sel.onchange=()=>{permSet(sel.value==="Allow"?"Always allow":sel.value==="Deny"?"Never allow":"Ask each time");wrap.querySelectorAll("[data-p]").forEach(o=>o.value=sel.value);window.KRISHN_UI.note("Saved")});
    const add=wrap.querySelector('[data-a="add"]');if(add)add.onclick=()=>{if(config.oauth&&config.oauthReady)oauthGo();else window.KRISHN_UI.note("Disconnect first")};
    wrap.querySelector('[data-a="test"]').onclick=async()=>{try{const r=await window.KRISHN_API.testConnector(connectorId);window.KRISHN_UI.note(r.ok?name+" connection is working.":name+" test failed: "+(r.message||r.status))}catch(e){window.KRISHN_UI.note(e.message||"Test failed")}};
    const disc=wrap.querySelector('[data-a="disc"]');if(disc)disc.onclick=()=>window.KRISHN_UI.ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
