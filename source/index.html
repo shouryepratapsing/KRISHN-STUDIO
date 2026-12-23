@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.32 -->
+<!-- krishn-build:2026-12-23.33 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -400,7 +400,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .cnd .cnx-terms{border-top:1px solid #48484e;color:#a8a8b0}
 .cnx-perm{position:relative;flex:none}
 .cnx-perm-btn{background:none;border:0;color:#d8d8de;font:16px system-ui,-apple-system,Roboto,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;padding:10px 2px}
-.cnx-perm-menu{position:absolute;right:0;top:calc(100% + 4px);width:190px;background:#333338;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.55);padding:6px;z-index:20}
+.cnx-perm-menu{position:absolute;right:0;top:auto;bottom:calc(100% + 6px);width:190px;max-height:min(190px,calc(100dvh - 32px));overflow-y:auto;background:#333338;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.55);padding:6px;z-index:80}
 .cnx-perm-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#f5f5f7;font:16px system-ui,-apple-system,Roboto,sans-serif;padding:14px 16px;border-radius:12px;cursor:pointer}
 .cnx-perm-menu button:active{background:#45454c}
 /* owner fix 2026-12-23.24: no grey top band, back always visible */
@@ -611,7 +611,8 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 #cn.detail .cnx-perm-btn{font-size:13px;color:rgba(255,255,255,.62)}
 #cn.detail .cnx-perm-btn[data-v="Allow"]{color:#a78bfa;font-weight:550}
 #cn.detail .cnx-perm-btn[data-v="Never"]{color:#ff7188}
-#cn.detail .cnx-perm-menu{background:#29292e;border:1px solid rgba(255,255,255,.1)}
+#cn.detail .cnx-perm-menu{top:auto;bottom:calc(100% + 6px);z-index:80;background:#29292e;border:1px solid rgba(255,255,255,.1)}
+#cn.detail .cnx-perm:has(.cnx-perm-menu){z-index:80}
 #cn.detail .cnx-perm-menu button{font-size:13px;padding:11px 14px}
 #cn .cnr .cnt,#cn .cnr .cnt.brand-logo{width:44px;height:44px;min-width:44px;border-radius:12px;padding:6px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.07)}
 #cn .cnr .cnt img{width:30px;height:30px;object-fit:contain}
