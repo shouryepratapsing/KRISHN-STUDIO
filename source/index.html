@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-22.3 -->
+<!-- krishn-build:2026-12-23.1 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a 2D/3D creative composer, model and project selectors, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -451,7 +451,7 @@ $("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${ini}</span
 
 // settings screens
 const AS=[[u.full,"user"],["Preferences","pref"],["Security","sec"],"Personalization",["Instructions","ins"],["Skills","skl"],["Memory","mem"],"Access & devices",["Browsers","web"],["Channels & apps","dev"],["Permissions","perm"]];
-const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl","Business"],["Events & Hooks","bolt","Business"],["Connector settings","conn","Business"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv","Enterprise"],"Admin",["Admin panel","sc"],["Privacy & security","shd"],["Identity","idn"],["API keys & OAuth","key"],["App permissions","app"],["Data controls","db","Enterprise"],["Audit","aud","Enterprise"],["Security center","sc","Business"]];
+const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl"],["Events & Hooks","bolt"],["Connector settings","conn"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv"],"Admin",["Admin panel","sc"],["Privacy & security","shd"],["Identity","idn"],["API keys","key"],["App permissions","app"],["Data controls","db"],["Audit","aud"],["Security center","sc"]];
 const BO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>';
 const sp=$("#sp");
 function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",sec="";
@@ -516,10 +516,10 @@ function userContext(){
  try{
   const v=JSON.parse(localStorage.getItem("v2")||"{}");const parts=[];
   if(v.ins_acc)parts.push("User instructions: "+v.ins_acc);
-  if(v.ins_ws)parts.push("Workspace instructions: "+v.ins_ws);
+  if(v.acc_know!==false&&v.ins_ws)parts.push("Workspace instructions: "+v.ins_ws);
   const mem=(v.mem||[]).map(m=>m.t).filter(Boolean);
   if(mem.length)parts.push("Remembered about the user: "+mem.join("; "));
-  const skills=[...(v.skl_acc||[]),...(v.skl_ws||[])];
+  const skills=[...(v.skl_acc||[]),...(v.acc_know===false?[]:(v.skl_ws||[]))];
   skills.forEach(sk=>{if(sk.name&&sk.body)parts.push("Skill \""+sk.name+"\" ("+(sk.desc||"")+"): "+sk.body)});
   return parts.join("\n").slice(0,2800);
  }catch(e){return ""}
@@ -649,7 +649,7 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
 }
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
-function projectContext(){const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
+function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem("v2")||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=options.dimension||dim||"2D";
  beginThinking("generate");
@@ -657,6 +657,8 @@ async function runBuildPrompt(prompt,options={}){
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){endThinking();add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
+ if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Create & edit projects","create or edit a project"))){endThinking();return}
+ if(window.KRISHN_CREDIT_WARN&&!(await window.KRISHN_CREDIT_WARN(mode,dimension))){endThinking();return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},130000);
  try{
@@ -681,7 +683,7 @@ async function runBuildPrompt(prompt,options={}){
     }catch(e){}
   }
   const ctx=userContext();const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension},controller.signal);
-  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));
+  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
   if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else if(error?.name==="AbortError")add("a","Generation stopped.");
@@ -697,7 +699,7 @@ async function runChatReply(message,model){
  if(!model){endThinking();add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){endThinking();add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
- const messages=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
+ let _accChats=true;try{_accChats=JSON.parse(localStorage.getItem("v2")||"{}").acc_chats!==false}catch(e){}const messages=_accChats?chatHistory.slice(0,-1).slice(-8):[];const _unusedMsgs=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages},controller.signal);
@@ -895,6 +897,7 @@ function showConnectorConfirm(name){
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  if(!config){window.KRISHN_UI.note("Connector catalog is loading. Try again in a moment.");return}
  const mine=cnMine.get(connectorId);
+ try{const _v=JSON.parse(localStorage.getItem("v2")||"{}");if(_v.acc_conn===false&&!mine){window.KRISHN_UI.note("Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.");return}}catch(e){}
  if(config.mode==="frontend-sdk"){window.KRISHN_UI.note(name+" is built into generated 3D projects. Nothing to connect.");return}
  if(config.mode==="client-action"){window.KRISHN_UI.note(name+" opens on your device when you export a project. Nothing to connect.");return}
  if(config.mode==="azure-job"){window.KRISHN_UI.note(name+" runs on our Azure cloud. Renders run as Azure jobs, nothing to install.");return}
@@ -917,6 +920,7 @@ function showConnectorConfirm(name){
   }
   if(config.oauth){
     s.append(window.KRISHN_UI.btn("Connect with "+name,"w",async()=>{
+      if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;
       try{
         const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/oauth/start",{method:"POST"});
         const payload=await res.json().catch(()=>({}));
@@ -935,6 +939,7 @@ function showConnectorConfirm(name){
     inputs[f.key]=l.querySelector(".fi");s.append(l);
   });
   s.append(window.KRISHN_UI.btn("Connect "+name,"w",async()=>{
+    if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;
     const credentials={};
     for(const f of config.fields||[]){
       const v=inputs[f.key].value.trim();
@@ -1016,7 +1021,49 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const app=$(".app");
 let X={};try{X=JSON.parse(localStorage.getItem("v2")||"{}")||{}}catch(e){}
 const g=(k,d)=>(k in X?X[k]:d);
-const st=(k,v)=>{X[k]=v;try{localStorage.setItem("v2",JSON.stringify(X))}catch(e){}};
+const SYNC_KEYS=new Set(["full","handle","wsn","wsid","lang","sugg","cbr","snd","notif","ins_acc","ins_ws","skl_acc","skl_ws","mem","templates","vis_def","pv_pub","pv_scan","applvl","ap_ext","ap_rev","acc_code","acc_chats","acc_conn","acc_know","inbox_read","domw","vdom"]);
+const isSyncKey=k=>SYNC_KEYS.has(k)||k.startsWith("perm_")||k.startsWith("hook_");
+let _syncPending={},_syncTimer=null;
+function queueSettingsSync(k,v){if(!isSyncKey(k))return;_syncPending[k]=v;clearTimeout(_syncTimer);_syncTimer=setTimeout(async()=>{const body=_syncPending;_syncPending={};try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:body})})}catch(e){}},800)}
+const st=(k,v)=>{X[k]=v;try{localStorage.setItem("v2",JSON.stringify(X))}catch(e){}queueSettingsSync(k,v)};
+// Pull account settings from the server (survive new devices); first time, push local ones up.
+window.KRISHN_SYNC_SETTINGS=async function(){
+ try{
+  const res=await window.KRISHN_API.request("/v1/settings",{method:"GET"});if(!res.ok)return;
+  const payload=await res.json();const remote=payload.data?.settings||{};
+  if(!Object.keys(remote).length){const local={};Object.keys(X).forEach(k=>{if(isSyncKey(k))local[k]=X[k]});if(Object.keys(local).length)await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:local})});return}
+  Object.entries(remote).forEach(([k,v])=>{if(isSyncKey(k))X[k]=v});
+  try{localStorage.setItem("v2",JSON.stringify(X))}catch(e){}
+  if(X.full){u.full=X.full;u.name=String(X.full).split(" ")[0]}if(X.handle)u.handle=X.handle;
+  if(typeof applyUser==="function")applyUser();
+  const sg=$("#sg");if(sg&&X.sugg===false)sg.hidden=true;
+ }catch(e){}
+};
+// Permission gate: Never blocks, Ask each time asks, Always allows.
+window.KRISHN_PERM_GATE=function(name,action){
+ let v="Ask each time";try{v=JSON.parse(localStorage.getItem("v2")||"{}")["perm_"+name]||v}catch(e){}
+ if(v==="Always allow")return Promise.resolve(true);
+ if(v==="Never allow"){note("Blocked by Permissions: "+name);return Promise.resolve(false)}
+ return new Promise(resolve=>{ask("Allow KRISHN STUDIO to "+action+"?","You set “"+name+"” to Ask each time in Permissions.","Allow",false,()=>resolve(true),null,()=>resolve(false))});
+};
+// Credit warning before a build that would use the last credits.
+window.KRISHN_CREDIT_WARN=function(mode,dimension){
+ let on=true;try{on=JSON.parse(localStorage.getItem("v2")||"{}").cbr!==false}catch(e){}
+ if(!on)return Promise.resolve(true);
+ const cost=({Website:10,App:12,Animation:8,Game:12}[mode]||10)+(dimension==="3D"?15:0);
+ const cr=window.KRISHN_AUTH?.apiUser?.credits;const remaining=cr?cr.remaining:(Number.isFinite(u.total)&&Number.isFinite(u.used)?u.total-u.used:null);
+ if(remaining==null||remaining>cost)return Promise.resolve(true);
+ return new Promise(resolve=>{ask("This build may use your last credits","It costs about "+cost+" credits and you have "+remaining+" left. Continue?","Continue",false,()=>resolve(true),null,()=>resolve(false))});
+};
+// Generation-complete sound + browser notification (Preferences).
+window.KRISHN_NOTIFY_DONE=function(title){
+ let v={};try{v=JSON.parse(localStorage.getItem("v2")||"{}")}catch(e){}
+ const snd=v.snd||"Never";
+ if(snd==="Always"||(snd==="Only when away"&&document.hidden)){
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ctx=new AC();[880,1174].forEach((f,i)=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.frequency.value=f;o.connect(gn);gn.connect(ctx.destination);gn.gain.setValueAtTime(.12,ctx.currentTime+i*.16);gn.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.35);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.4)})}}catch(e){}
+ }
+ if(v.notif&&"Notification"in window&&Notification.permission==="granted"&&document.hidden){try{new Notification("KRISHN STUDIO",{body:title})}catch(e){}}
+};
 const rid=()=>Math.random().toString(36).slice(2,9);
 const short=(t,n)=>t.length>(n||40)?t.slice(0,n||40):t;
 Object.assign(ic,{pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',dl:'<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',play:'<path d="M8 5v14l11-7z"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',chat:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.2-1-1.5-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sparkle:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/>'});
@@ -1050,7 +1097,7 @@ const shut=resetSh;shk.onclick=shut;swipe(shs,shk,$("#shb"),resetSh);
 const dk=E("div","shk dlk");dk.hidden=true;const dl=E("div","dlg");dl.hidden=true;app.append(dk,dl);
 function closeDlg(){dk.hidden=dl.hidden=true;dl.innerHTML=""}
 dk.onclick=closeDlg;
-function ask(title,msg,ok,danger,cb,inp){dl.innerHTML=`<b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":""}" id="dlo">${esc(ok||"OK")}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=closeDlg;$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
+function ask(title,msg,ok,danger,cb,inp,onCancel){dl.innerHTML=`<b>${esc(title)}</b>${msg?`<p>${esc(msg)}</p>`:""}${inp?`<input class="fi" id="dli" value="${esc(inp.val||"")}" placeholder="${esc(inp.ph||"")}" ${inp.pw?'type="password"':""}>`:""}<div class="dlb"><button class="pb g" id="dlc">Cancel</button><button class="pb ${danger?"d":""}" id="dlo">${esc(ok||"OK")}</button></div>`;dk.hidden=dl.hidden=false;const i=$("#dli");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#dlo").click()}}$("#dlc").onclick=()=>{closeDlg();onCancel&&onCancel()};$("#dlo").onclick=()=>{const v=i?i.value.trim():null;if(inp&&inp.req&&!v){i.focus();return}closeDlg();cb&&cb(v)}}
 function askPremium(title,msg,ok,danger,cb,inp){
  const tone=danger?"danger":"default";
  const glyph=danger
@@ -1108,10 +1155,10 @@ function askLogout(){ask("Log out?","You'll need to log in again to keep buildin
 // --- Profile (tap the user card) ---
 function pProfile(b){
  b.append(card(`<span class="av big" style="margin:0 auto 10px">${esc(u.name[0].toUpperCase())}</span><b>${esc(u.full)}</b><small>${esc(u.email)}</small>`));b.lastChild.classList.add("cen");
- b.append(fld("Display name",u.full,{on:v=>{v=v.trim();if(!v)return;u.full=v;u.name=v.split(" ")[0];st("full",v);applyUser();note("Profile saved");refresh()}}));
- b.append(fld("Username",u.handle,{on:v=>{v=v.trim().replace(/^@?/,"@");u.handle=v;st("handle",v);applyUser();note("Username saved")}}));
+ b.append(fld("Display name",u.full,{on:async v=>{v=v.trim();if(!v)return;u.full=v;u.name=v.split(" ")[0];st("full",v);applyUser();try{const parts=v.split(/\s+/);await window.KRISHN_AUTH.clerk.user.update({firstName:parts[0],lastName:parts.slice(1).join(" ")||undefined});note("Profile saved")}catch(e){note("Saved in KRISHN STUDIO (login provider did not accept the change)")}refresh()}}));
+ b.append(fld("Username",u.handle,{on:async v=>{v=v.trim().replace(/^@?/,"@");u.handle=v;st("handle",v);applyUser();try{await window.KRISHN_AUTH.clerk.user.update({username:v.slice(1)});note("Username saved")}catch(e){note("Saved in KRISHN STUDIO (username may be taken)")}refresh()}}));
  b.append(fld("Email",u.email,{ro:1}));
- b.append(tog("Show my name & avatar publicly","On your published apps and showcase","pubprof",true));
+ b.append(note2("Public showcase profiles are coming soon. Your name is not shown publicly yet."));
  b.append(sl("Login methods"));
  const ext=window.KRISHN_AUTH?.clerk?.user?.externalAccounts||[];
  if(ext.length)ext.forEach(a=>b.append(navRow("web",a.provider||"Connected account",{val:a.emailAddress||"Linked",chev:false})));
@@ -1134,7 +1181,7 @@ function pPrefs(b){
  b.append(pickRow("Generation complete sound","snd",["Always","Only when away","Never"],"Never"));
  b.append(tog("Notifications","Browser alert when a build finishes","notif",false,v=>{if(v&&"Notification"in window)Notification.requestPermission()}));
  b.append(sl("Privacy"));
- b.append(tog("Opt out of AI model training","Your content is not used to train models","notrain",false));
+ b.append(note2("Your content is not used to train AI models. KRISHN STUDIO does not train models on user content."));
 }
 
 // --- Security ---
@@ -1145,6 +1192,14 @@ function pSecurity(b){
  b.append(kv("Status",sess?"Signed in":"Not signed in"));
  if(sess)b.append(kv("Session started",sess.createdAt?new Date(sess.createdAt).toLocaleString():"—"),kv("Last active",sess.lastActiveAt?new Date(sess.lastActiveAt).toLocaleString():"—"));
  b.append(sl("Sessions"));
+ const sessList=E("div");b.append(sessList);
+ (async()=>{try{const user=window.KRISHN_AUTH?.clerk?.user;if(!user||!user.getSessions){sessList.append(note2("Session list is not available in this browser."));return}
+  const sessions=await user.getSessions();const curId=window.KRISHN_AUTH?.clerk?.session?.id;
+  if(!sessions.length){sessList.append(note2("No sessions found."));return}
+  sessions.forEach(sn=>{const isCur=sn.id===curId;const r=row2(isCur?"This device":"Another session",(sn.lastActiveAt?("Last active "+new Date(sn.lastActiveAt).toLocaleString()):"")+(sn.status?" · "+sn.status:""));
+   if(!isCur&&typeof sn.revoke==="function")r.append(btn("Revoke","g",()=>ask("Revoke this session?","That device will be signed out.","Revoke",true,async()=>{try{await sn.revoke();note("Session revoked");refresh()}catch(e){note("Could not revoke session")}})));
+   sessList.append(r)});
+ }catch(e){sessList.append(note2("Could not load sessions. Try again later."))}})();
  b.append(navRow("out","Log out",{chev:false,sub:"Ends this session on this device",on:()=>ask("Log out?","","Log out",true,()=>{aud("Logged out");logout()})}));
 }
 
@@ -1176,8 +1231,8 @@ function pChannels(b){
 }
 
 // --- Permissions ---
-const PERMS=[["Create & edit projects","Always allow"],["Publish projects","Ask each time"],["Generate media","Ask each time"],["Use test users","Ask each time"],["Use local MCP servers","Ask each time"],["Use connectors","Ask each time"],["Use the built-in backend","Ask each time"]];
-function pPerms(b){b.append(note2("Choose whether KRISHN STUDIO acts without asking."));PERMS.forEach(([n,d])=>{b.append(navRow(null,n,{val:g("perm_"+n,d),on:()=>pick(n,["Always allow","Ask each time","Never allow"],g("perm_"+n,d),v=>{st("perm_"+n,v);aud("Permission “"+n+"” → "+v);refresh()})}))})}
+const PERMS=[["Create & edit projects","Always allow"],["Publish projects","Ask each time"],["Use connectors","Ask each time"]];
+function pPerms(b){b.append(note2("Choose whether KRISHN STUDIO acts without asking. These are enforced before building, publishing and connecting apps."));PERMS.forEach(([n,d])=>{b.append(navRow(null,n,{val:g("perm_"+n,d),on:()=>pick(n,["Always allow","Ask each time","Never allow"],g("perm_"+n,d),v=>{st("perm_"+n,v);aud("Permission “"+n+"” → "+v);refresh()})}))})}
 const permOf=n=>g("perm_"+n,(PERMS.find(p=>p[0]===n)||[0,"Ask each time"])[1]);
 
 // map Account-settings rows to their screens
@@ -1328,10 +1383,10 @@ function pTemplates(b){
  const projects=g("pr",[]);
  if(projects.length)b.append(btn("Save a project as template","w",()=>pick("Choose a project",projects.map(pr=>pr.name),null,n=>{
    const pr=projects.find(x=>x.name===n);if(!pr)return;
-   tpls.unshift({id:rid(),name:pr.name,html:pr.html||"",mode:pr.buildMode||"Website"});st("templates",tpls);aud("Saved template "+n);refresh();
+   tpls.unshift({id:rid(),name:pr.name,html:pr.generatedHtml||pr.html||"",mode:pr.buildMode||"Website"});st("templates",tpls);aud("Saved template "+n);refresh();
  })));
  if(!tpls.length)b.append(empty("tpl","No templates yet."));
- tpls.forEach(t=>{const r=row2(t.name,t.mode+" template");r.append(btn("Use","g",()=>{const o=mkProj(t.name+" copy",0,"Edited just now","site");o.html=t.html;o.buildMode=t.mode;PR.unshift(o);savePR();lt="p";paintLB();note("Project created from template")}),icoBtn("trash","Delete template",()=>{st("templates",tpls.filter(x=>x.id!==t.id));refresh()}));b.append(r)});
+ tpls.forEach(t=>{const r=row2(t.name,t.mode+" template");r.append(btn("Use","g",()=>{const o=mkProj(t.name+" copy",0,"Edited just now","site");o.generatedHtml=t.html||undefined;o.buildMode=t.mode;PR.unshift(o);savePR();lt="p";paintLB();window.KRISHN_FIRE_HOOK&&window.KRISHN_FIRE_HOOK("Project created",{project:t.name+" copy",source:"template"});note("Project created from template")}),icoBtn("trash","Delete template",()=>{st("templates",tpls.filter(x=>x.id!==t.id));refresh()}));b.append(r)});
 }
 function pHooks(b){
  b.append(note2("Send a POST request to your webhook URL when these events happen."));
@@ -1360,7 +1415,7 @@ function pConnSet(b){
 }
 function pMcp(b){
  const api=window.KRISHN_AUTH?.apiBaseUrl||"https://krishn-studio-api.shouryepratapsingh.workers.dev";
- b.append(note2("The KRISHN STUDIO API is live. Use an API key from API keys & OAuth to call it."));
+ b.append(note2("The KRISHN STUDIO API is live. Use an API key from API keys to call it."));
  b.append(fld("API base URL",api,{ro:1}),btn("Copy URL","w",()=>copy(api,"URL copied"),"copy"));
  b.append(navRow("dv","OpenAPI specification",{sub:api+"/v1/openapi.json",on:()=>openLink(api+"/v1/openapi.json","OpenAPI specification")}));
  b.append(note2("MCP server publishing for your apps is coming soon."));
@@ -1372,9 +1427,13 @@ function pDev(b){
  b.append(btn("Check API health","w",async()=>{try{const r=await fetch(api+"/health");note(r.ok?"API is online":"API returned "+r.status)}catch(e){note("API is unreachable") }}));
  b.append(note2("Rate limits: Free 30 credits/day. Chat 1, Animation 8, Website 10, App/Game 12, Edit 5, 3D +15."));
 }
-function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye"}));b.append(tog("Members can publish apps","","pv_pub",true),tog("Allow members to transfer projects","Editor project transfers","pv_tr",false),tog("Scan for sensitive data","Check projects for leaked keys and personal data","pv_scan",true),tog("Opt out of AI model training","Workspace content isn't used to train models","notrain_ws",false))}
-function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);const l=fld("Domain","",{ph:"company.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}list.push({d:v});st("vdom",list);aud("Verified domain added: "+v);refresh()}));
- list.forEach(x=>{const r=row2(x.d,"Add a TXT record to verify");r.append(icoBtn("trash","Remove",()=>{st("vdom",list.filter(y=>y.d!==x.d));refresh()}));b.append(r)});
+function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye",sub:"Applied to every new project"}));b.append(tog("Members can publish apps","Off blocks publishing from this workspace","pv_pub",true),tog("Scan for sensitive data","Publishing is blocked if a possible secret is found","pv_scan",true));b.append(note2("Project transfers between members are coming soon. Your content is not used to train AI models."))}
+function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);let changed=false;list.forEach(x=>{if(!x.token){x.token="krishn-verify="+rid()+rid();changed=true}});if(changed)st("vdom",list);
+ const l=fld("Domain","",{ph:"company.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}if(list.some(x=>x.d===v)){note("Already added");return}list.push({d:v,token:"krishn-verify="+rid()+rid(),verified:false});st("vdom",list);aud("Domain added for verification: "+v);refresh()}));
+ if(!list.length)b.append(empty("web","No domains yet. Add one, then add the TXT record shown to verify you own it."));
+ list.forEach(x=>{const r=row2(x.d,x.verified?"Verified":"Not verified — add TXT record: "+x.token);
+  if(!x.verified)r.append(btn("Check","g",async()=>{note("Checking TXT record…");try{const res=await fetch("https://dns.google/resolve?name="+encodeURIComponent(x.d)+"&type=TXT");const j=await res.json();const found=(j.Answer||[]).some(a=>String(a.data||"").includes(x.token));if(found){x.verified=true;st("vdom",list);aud("Domain verified: "+x.d);note(x.d+" verified");refresh()}else note("TXT record not found yet. DNS can take time to update.")}catch(e){note("DNS check failed. Try again.")}}));
+  r.append(icoBtn("trash","Remove",()=>{st("vdom",list.filter(y=>y.d!==x.d));refresh()}));b.append(r)});
  b.append(sl("Single sign-on"),navRow("idn","Workspace SSO",{badge:"Business",on:()=>push("Workspace SSO",bb=>locked(bb,"Business",d=>{d.append(fld("Identity provider URL","",{ph:"https://login.company.com"}),tog("Require SSO to join","","sso_req",false))}))}))}
 function pKeys(b){
  b.append(sl("API keys"));
@@ -1440,13 +1499,13 @@ async function pAdmin(b){
   b.append(sl("Credits today"),kv("Free calls today",(d.credits?.globalFreeToday??0)+" / "+(d.credits?.globalFreeLimit??400)),kv("Users active today",""+(d.credits?.usersActiveToday??0)));
   b.append(sl("Component library (private)"),kv("Total components",""+(d.library?.total??0)));
   (d.library?.items||[]).slice(0,50).forEach(c=>b.append(kv(c.name+" · "+c.category,c.source+(c.hasCode?" · code":""))));
-  if(!(d.library?.items||[]).length)b.append(note2("Library is empty. Daily collection fills it at midnight IST."));
-  b.append(sl("Payments"),note2("Direct UPI approvals will appear here. Coming soon."));
+  if(!(d.library?.items||[]).length)b.append(note2("Library is empty. Add components from the admin panel."));
+  b.append(sl("Payments"),kv("Cashfree",d.payments?(d.payments.mode+" · "+(d.payments.paid||0)+" paid of "+(d.payments.total||0)+" orders"):"Not loaded"));
   b.append(sl("Configured (status only)"));
   Object.entries(d.configured||{}).forEach(([k,v])=>b.append(kv(k,v?"Configured":"Not configured")));
  }catch(e){b.innerHTML="";b.append(empty("sc","Could not load admin panel. Check your connection and try again."))}
 }
-const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys & OAuth":["API keys & OAuth",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter],"Admin panel":["Admin panel",pAdmin]};
+const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter],"Admin panel":["Admin panel",pAdmin]};
 
 // open the right screen when a settings row is tapped
 $("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const lab=[...b.childNodes].find(n=>n.nodeType===3);const name=lab?lab.textContent.trim():"";const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const first=(acc?AS:WS).find(x=>typeof x!=="string")[0];const s=name===first?map[0]:map[name];if(s)push(s[0],s[1])});
@@ -1480,7 +1539,7 @@ const DEMOS={
 const genHTML=p=>p.generatedHtml||(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
 
 // ---- model ----
-function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:"private",mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
+function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:String((typeof g==="function"?g("vis_def","Private"):"Private")).toLowerCase(),mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
 let PR=g("pr",null);
 if(!PR){const t=Date.now(),dm=["coffee","habit","wedding","pet"];PR=LB.p.map((p,i)=>{const o=mkProj(p[0],p[2],p[1],dm[i]);o.ts=t-(i+1)*86400000;o.hist=[{n:1,msg:"Created "+p[0],t:o.ts}];return o});const w=PR.find(p=>p.demo==="wedding"),pe=PR.find(p=>p.demo==="pet");if(w){w.shared=true;w.mine=false}if(pe){pe.pub=true;pe.slug="pet-store";pe.pubAt=t-3*86400000}st("pr",PR)}
 const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
@@ -1497,7 +1556,7 @@ window.addEventListener("krishn:build-generated",event=>{
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
  project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now()}];
- PR.unshift(project);savePR();paintLB();cw.hidden=true;openProj(project);
+ PR.unshift(project);savePR();paintLB();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
@@ -1552,8 +1611,15 @@ function pShare(b){const p=P();b.append(sl("Who can open this project"),seg(["Pr
 function pPublish(b){const p=P();p.slug=p.slug||slug(p.name);const url=()=>"https://"+p.slug+"."+HOST;
  b.append(banner("Demo publish: this records the state in the shell. Connect hosting to make the URL real."));
  b.append(fld("Subdomain",p.slug,{on:v=>{p.slug=slug(v);savePR();refresh()}}));b.append(kv("Your URL",url()));
- b.append(sl("Who can visit"),seg(["Public","Workspace","Private"],cap(p.pubvis||"public"),v=>{p.pubvis=v.toLowerCase();savePR();refresh()}));
- const pb=btn(p.pub?"Update":"Publish","w",()=>{if(permOf("Publish projects")==="Never allow"){note("Publishing is blocked in Permissions");return}pb.disabled=true;pb.textContent="Publishing…";setTimeout(()=>{p.pub=true;p.pubAt=Date.now();touch(p);aud("Published “"+p.name+"”");note("Published to "+url());paintLB();refresh()},1100)},"pub");b.append(pb);
+ b.append(sl("Who can visit"),seg(["Public","Workspace","Private"],cap(p.pubvis||(g("applvl","Workspace only")==="Workspace only"?"workspace":String(g("applvl","public")).toLowerCase())),v=>{p.pubvis=v.toLowerCase();savePR();refresh()}));
+ const pb=btn(p.pub?"Update":"Publish","w",async()=>{
+  if(g("pv_pub",true)===false){note("Publishing is off in Privacy & security (Members can publish apps)");return}
+  if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Publish projects","publish this project")))return;
+  if(g("ap_ext",true)===false&&/fetch\s*\(|XMLHttpRequest|https?:\/\//.test(genHTML(p))){note("Blocked: this app calls external services, which is off in App permissions");return}
+  if(g("pv_scan",true)!==false&&/sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*["'][^"']{12,}/i.test(genHTML(p))){note("Blocked: possible exposed secret found. Remove it before publishing.");return}
+  const doPub=()=>{pb.disabled=true;pb.textContent="Publishing…";setTimeout(()=>{p.pub=true;p.pubAt=Date.now();touch(p);aud("Published “"+p.name+"”");if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project published",{project:p.name,url:url()});note("Published to "+url());paintLB();refresh()},1100)};
+  if(g("ap_rev",false))ask("Review before publishing","Check the preview once. Publish “"+p.name+"” now?","Publish",false,doPub);else doPub();
+ },"pub");b.append(pb);
  if(p.pub){b.append(sl("Live"),kv("URL",url()),kv("Last published",ago(p.pubAt||Date.now())),btn("Copy URL","g w",()=>copy(url(),"URL copied"),"copy"),btn("Unpublish","d w",()=>ask("Unpublish?","The URL stops working.","Unpublish",true,()=>{p.pub=false;savePR();aud("Unpublished “"+p.name+"”");paintLB();refresh()})))}}
 function pHistory(b){const p=P();if(!p.hist.length){b.append(empty("hist","No versions yet."));return}p.hist.forEach(h=>{const r=row2("Version "+h.n,h.msg+" · "+ago(h.t));r.append(icoBtn("star","Bookmark",()=>{h.star=!h.star;savePR();refresh()}),icoBtn("hist","Restore",()=>ask("Restore version "+h.n+"?","Your current version stays in history.","Restore",false,()=>{p.hist.unshift({n:p.hist.length+1,msg:"Restored version "+h.n,t:Date.now()});touch(p);note("Restored version "+h.n);refresh()})));if(h.star)r.querySelector(".ri2 svg").style.color="#f59e0b";b.append(r)})}
 function pComments(b){const p=P();const l=fld("Add a comment","",{area:1,ph:"Leave feedback for collaborators"});const i=l.querySelector("textarea");i.style.height="90px";b.append(l,btn("Post comment","w",()=>{const v=i.value.trim();if(!v)return;p.comments.unshift({id:rid(),t:v,tm:Date.now()});savePR();refresh()}));if(!p.comments.length)b.append(empty("chat","No comments yet."));p.comments.forEach(c=>{const r=row2(c.t,u.name+" · "+ago(c.tm));r.append(icoBtn("trash","Delete comment",()=>{p.comments=p.comments.filter(x=>x.id!==c.id);savePR();refresh()}));b.append(r)})}
@@ -1583,17 +1649,23 @@ function dupProj(p){const c=mkProj("Copy of "+p.name,p.w,"Edited just now",p.dem
 function delProject(p,cb){ask("Delete “"+p.name+"”?","This can't be undone.","Delete",true,()=>{PR=PR.filter(x=>x!==p);if(cur===p)cur=null;savePR();aud("Deleted “"+p.name+"”");paintLB();cb&&cb()})}
 
 // ===== v2 profile tab: inbox, support, docs, community, appearance, log out =====
-const INBOX=[{id:"w1",t:"Welcome to your workspace",s:"Describe what you want to build and it gets started.",d:"Today"},{id:"w2",t:"Earn free credits",s:"Invite a friend and you both get bonus credits.",d:"Today",go:1}];
-const NEWS=[["Project screen","Open any project from Library to preview it, browse files and code, share and publish."],["Search","Press Ctrl/Cmd+K, or tap the search icon in Library, to jump to a project or page."],["Settings screens","Account and workspace settings are now fully browsable."],["Pins and filters","Pin projects and filter Library by Recents, Created by me, Shared with me or Published."]];
+let INBOX=[{id:"welcome",t:"Welcome to KRISHN STUDIO",s:"Describe what you want to build and it gets started.",d:""}];
+let NEWS=[["Settings that really work","Profile, permissions, hooks and preferences now take effect and sync to your account."],["Cashfree payments","Upgrade to Pro or Business with secure Cashfree checkout; your plan activates automatically."],["Component library","Website builds now use the curated component library for better design."]];
+let _inboxLoaded=false;
+async function loadInboxNews(){if(_inboxLoaded)return;_inboxLoaded=true;
+ try{const r=await window.KRISHN_API.request("/v1/inbox",{method:"GET"});if(r.ok){const j=await r.json();if(Array.isArray(j.data?.items)&&j.data.items.length)INBOX=j.data.items}}catch(e){}
+ try{const r=await window.KRISHN_API.request("/v1/whats-new",{method:"GET"});if(r.ok){const j=await r.json();if(Array.isArray(j.data?.items)&&j.data.items.length)NEWS=j.data.items.map(x=>[x.title,x.body])}}catch(e){}
+ updInbox();
+}
 const readSet=new Set(g("inbox_read",[]));
 function updInbox(){const n=INBOX.filter(i=>!readSet.has(i.id)).length;const r=$('#pfl [data-k="inbox"]');if(!r)return;let em=r.querySelector("em.ct");if(!n){if(em)em.remove();return}if(!em){em=E("em","ct");r.insertBefore(em,r.querySelector(".c"))}em.textContent=n}
-function pInbox(b,f){f.tab=f.tab||"Inbox";b.append(seg(["Inbox","What's new"],f.tab,v=>{f.tab=v;refresh()}));
+function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.length&&stack[stack.length-1].fn===pInbox)refresh()});b.append(seg(["Inbox","What's new"],f.tab,v=>{f.tab=v;refresh()}));
  if(f.tab==="Inbox"){if(!INBOX.length)b.append(empty("inbox","You're all caught up."));INBOX.forEach(i=>{const un=!readSet.has(i.id);const r=navRow(null,i.t,{sub:i.s+" · "+i.d,chev:false,on:()=>{readSet.add(i.id);st("inbox_read",[...readSet]);updInbox();if(i.go)push("Get free credits",pReferral);else refresh()}});if(un)r.insertAdjacentHTML("afterbegin",'<span class="dot"></span>');b.append(r)});if(INBOX.some(i=>!readSet.has(i.id)))b.append(btn("Mark all as read","g w",()=>{INBOX.forEach(i=>readSet.add(i.id));st("inbox_read",[...readSet]);updInbox();refresh()}))}
  else NEWS.forEach(n=>b.append(card(`<b>${esc(n[0])}</b><small>${esc(n[1])}</small>`)))}
 
 function pCommunity(b){b.append(note2("Meet other builders, share projects and get help."));[["Discord","chat","discord"],["X (Twitter)","link","x"],["YouTube","play","youtube"]].forEach(([n,k,l])=>b.append(navRow(k,n,{on:()=>openLink(LINKS[l],n+" link")})));b.append(navRow("star","Showcase",{sub:"See what others have built",on:()=>note("Showcase isn't set up yet")}))}
 
-const FAQ=[["How do credits work?","Your balance and daily reset are shown in Plans & credit usage."],["How do I publish a project?","Open a project from Library, then tap Publish. You can choose who can visit."],["Can I use my own domain?","Yes. Add it under Domains in project or workspace settings, then add the DNS records."],["How do I invite teammates?","Workspace settings → People. Free plans can send 5 invites a day."],["Where is my data stored?","In the region you pick under Preferences → Default project region."],["How do I delete my account?","Account settings → your profile → Danger zone. You can recover it for 30 days."]];
+const FAQ=[["How do credits work?","Your balance and daily reset are shown in Plans & credit usage."],["How do I publish a project?","Open a project from Library, then tap Publish. You can choose who can visit."],["Can I use my own domain?","You can add and DNS-check a domain under Domains. Custom domains for published projects are coming soon."],["How do I invite teammates?","Team workspaces are coming soon. For now, share the KRISHN STUDIO link from Get free credits."],["Where is my data stored?","Settings sync to your account on our server. Projects and chats are stored in this browser; export them from Data controls."],["How do I delete my account?","Account settings → your profile → Danger zone. Deletion is permanent."]];
 function pHelp(b){const l=fld("Search help","",{ph:"Search the help center"});const i=l.querySelector(".fi");const out=E("div","faq");b.append(l,out);const draw=()=>{const q=i.value.toLowerCase();out.innerHTML=FAQ.filter(x=>!q||(x[0]+x[1]).toLowerCase().includes(q)).map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join("")||'<div class="emp">No matching articles.</div>'};i.oninput=draw;draw();b.append(navRow("mail","Contact support",{on:()=>note("Support email isn't set up yet")}))}
 function pAbuse(b){b.append(fld("What are you reporting?","",{ph:"Paste the URL"}),pickRow("Reason","abuse_r",["Spam","Phishing","Harassment","Illegal content","Other"],"Spam"),fld("Details","",{area:1,ph:"Tell us what happened"}),btn("Submit report","w",()=>{aud("Abuse report submitted");note("Report submitted. Thank you.");pop()}))}
 function pStatus(b){
@@ -1705,7 +1777,7 @@ paintLB();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
@@ -1731,7 +1803,7 @@ paintLB();
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent="Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true;if(window.KRISHN_SYNC_SETTINGS)window.KRISHN_SYNC_SETTINGS()}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
