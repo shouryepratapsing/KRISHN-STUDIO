@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.23 -->
+<!-- krishn-build:2026-12-23.24 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -403,6 +403,13 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .cnx-perm-menu{position:absolute;right:0;top:calc(100% + 4px);width:190px;background:#333338;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.55);padding:6px;z-index:20}
 .cnx-perm-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#f5f5f7;font:16px system-ui,-apple-system,Roboto,sans-serif;padding:14px 16px;border-radius:12px;cursor:pointer}
 .cnx-perm-menu button:active{background:#45454c}
+/* owner fix 2026-12-23.24: no grey top band, back always visible */
+#cn{background:#161618}
+#cn .cnh{background:transparent}
+#cn .cnh[hidden]{display:none}
+#cn .gh{display:none!important}
+.cnd-back{position:sticky;top:10px;left:0;margin-bottom:-48px;z-index:30}
+#cnb{position:relative;z-index:30}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -533,7 +540,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.23";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.24";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1268,7 +1275,7 @@ function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].t
  $("#cnl").innerHTML=h;
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
-function setView(v){cnView="all";$("#cnsr").hidden=false;$("#cnc").hidden=true;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
+function setView(v){cnView="all";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=true;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
 async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
 async function loadCatalog(){try{const api=window.KRISHN_API;if(!api)return;const res=window.KRISHN_AUTH?.clerk?.session?await api.request("/v1/connectors",{method:"GET"}):await api.publicGet("/v1/connectors");if(!res.ok)return;const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";paintCN()}catch(e){}}
 function openCN(){lastMv="";setView("all");loadCatalog();loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
@@ -1283,7 +1290,7 @@ function updateConnectorState(name,verified){
  toast(verified?name+" API check passed":name+" API check did not pass");
 }
 
-function cnFull(build){$("#cnsr").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
+function cnFull(build){document.querySelector("#cn .cnh").hidden=true;$("#cnsr").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
 function cnBackToList(){setView("all")}
 function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly);
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
@@ -1336,23 +1343,9 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
    +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>');
   if(modeNote||accOff){const n=window.KRISHN_UI.E("p","cnx-terms");n.textContent=modeNote||"Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.";wrap.append(n);
    const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=cnBackToList;wrap.append(c);wrap.querySelector(".cnd-back").onclick=cnBackToList;return}
-  const inputs={};
-  const needToken=!config.oauthReady&&config.connectable;
-  if(needToken){(config.fields||[]).forEach(f=>{const l=window.KRISHN_UI.fld(f.label,"",{type:f.type==="password"?"password":"text",ph:f.label});inputs[f.key]=l.querySelector(".fi");wrap.append(l)})}
-  const blue=window.KRISHN_UI.E("button","cnx-blue");blue.textContent="Connect";
-  blue.onclick=async()=>{
-   if(config.oauth){if(config.oauthReady||!needToken){oauthGo();return}}
-   if(!config.connectable){window.KRISHN_UI.note(config.setup||"Not ready");return}
-   if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;
-   const credentials={};
-   for(const f of config.fields||[]){const v=inputs[f.key].value.trim();if(!v){window.KRISHN_UI.note(f.label+" is required");return}credentials[f.key]=v}
-   window.KRISHN_UI.note("Verifying…");
-   try{const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"POST",body:JSON.stringify({credentials})});
-     const payload=await res.json().catch(()=>({}));
-     if(!res.ok)throw new Error(payload.error?.message||"Connection failed");
-     cnMine.set(connectorId,{id:connectorId,connected:true,source:"user"});
-     paintCN();window.KRISHN_UI.note(name+" connected");showConnectorConfirm(name);
-   }catch(e){window.KRISHN_UI.note(e.message||"Connection failed")}};
+  const blue=window.KRISHN_UI.E("button","cnx-blue");
+  if(config.oauth&&config.oauthReady){blue.textContent="Connect";blue.onclick=async()=>{if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;oauthGo()}}
+  else{blue.textContent="Coming soon";blue.disabled=true}
   wrap.append(blue);
   const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=cnBackToList;wrap.append(c);wrap.querySelector(".cnd-back").onclick=cnBackToList;
  });
