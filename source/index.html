@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.6 -->
+<!-- krishn-build:2026-12-23.7 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -110,7 +110,11 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
 #cnl{flex:1;overflow:auto;padding-bottom:12px}.cnc{margin:12px 8px 0;color:var(--ink3);font-size:14px}
-.cnr{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:16px}
+.cnr{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:16px;cursor:pointer}.cnr:active{background:rgba(127,127,127,.12)}
+.allow-pill{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:180;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;background:#3a3a3e;color:#f4f4f6;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 14px 34px -10px rgba(0,0,0,.75),0 0 0 1px var(--line);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
+:root[data-theme="light"] .allow-pill{background:#16161a;color:#fff}
+.allow-pill button{height:32px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px;background:rgba(127,127,127,.28);color:inherit}.allow-pill button.yes{background:#f4f4f6;color:#16161a}:root[data-theme="light"] .allow-pill button.yes{background:#fff;color:#16161a}
+.cndet{margin:4px 10px 2px}.cndet b{display:block;font-size:14px;margin-top:12px}.cndet p{margin:4px 0 0;color:var(--ink3);font-size:13.5px;line-height:1.45}.cndet ul{margin:6px 0 0;padding-left:18px;color:var(--ink3);font-size:13.5px;line-height:1.55}
 .cnt{width:46px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 0 0 1px rgba(127,127,127,.25)}
 .cni{flex:1;min-width:0}.cni b{display:block;font-size:16px}.cni small{display:block;color:var(--ink3);font-size:13px;line-height:1.3;margin-top:2px}
 .cnb{flex:none;height:34px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;background:rgba(127,127,127,.2);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.cnb:active{transform:scale(.92)}.cnb.on{background:var(--ink);color:var(--bg)}
@@ -429,7 +433,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.6";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.7";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -949,7 +953,7 @@ function rowH(x){
  else if(cfg?.mode==="azure-job"){status="Runs on KRISHN STUDIO Azure cloud";btnLabel="Azure"}
  else if(cfg?.mode==="local-agent"){status="Needs the local workspace agent";btnLabel="Local"}
  else{status="Not connected";btnLabel="Connect"}
- return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small><small class="cnapi-status">'+status+'</small></span><button class="cnb'+(connected?' on':'')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+x[3]+'</small><small class="cnapi-status">'+status+'</small></span><button class="cnb'+(connected?' on':'')+'" data-n="'+x[0]+'">'+btnLabel+'</button></div>'
 }
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
@@ -983,15 +987,17 @@ function showConnectorConfirm(name){
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
- if(!config){window.KRISHN_UI.note("Connector catalog is loading. Try again in a moment.");return}
+ if(!config){window.KRISHN_UI.sheet(name,s=>{const det=window.KRISHN_UI.E("div","cndet");det.innerHTML="<b>What it's for</b><p>"+window.KRISHN_UI.esc(item?.[3]||"")+"</p>";s.append(det);s.append(window.KRISHN_UI.note2("Loading… try again in a moment."))});return}
  const mine=cnMine.get(connectorId);
- try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");if(_v.acc_conn===false&&!mine){window.KRISHN_UI.note("Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.");return}}catch(e){}
- if(config.mode==="frontend-sdk"){window.KRISHN_UI.note(name+" is built into generated 3D projects. Nothing to connect.");return}
- if(config.mode==="client-action"){window.KRISHN_UI.note(name+" opens on your device when you export a project. Nothing to connect.");return}
- if(config.mode==="azure-job"){window.KRISHN_UI.note(name+" runs on our Azure cloud. Renders run as Azure jobs, nothing to install.");return}
- if(config.mode==="local-agent"){window.KRISHN_UI.note(name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon.");return}
+ let accOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");accOff=_v.acc_conn===false&&!mine}catch(e){}
+ const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is coming soon — the Azure render job is not deployed yet, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon."}[config.mode]||"";
+ const caps=(config.capabilities||[]).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
  window.KRISHN_UI.sheet(name,s=>{
-  s.append(window.KRISHN_UI.E("p","nt",window.KRISHN_UI.esc(config.description||"")));
+  const det=window.KRISHN_UI.E("div","cndet");
+  det.innerHTML="<b>What it's for</b><p>"+window.KRISHN_UI.esc(item?.[3]||"")+"</p>"+(config.description&&config.description!==item?.[3]?"<p>"+window.KRISHN_UI.esc(config.description)+"</p>":"")+(caps.length?"<b>What it can do</b><ul>"+caps.map(c=>"<li>"+window.KRISHN_UI.esc(c)+"</li>").join("")+"</ul>":"");
+  s.append(det);
+  if(modeNote){s.append(window.KRISHN_UI.note2(modeNote));return}
+  if(accOff){s.append(window.KRISHN_UI.note2("Connected apps access is off in Workspace settings → KRISHN STUDIO’s access."));return}
   if(mine){
    s.append(window.KRISHN_UI.note2(mine.source==="server"?"Connected by KRISHN STUDIO for everyone.":"Connected with your account. Your token is stored encrypted and never shown again."));
    s.append(window.KRISHN_UI.btn("Test connection","w",async()=>{
@@ -1050,11 +1056,11 @@ function showConnectorConfirm(name){
 // delegated taps when the list is re-rendered after searching or switching views.
 document.addEventListener("click",e=>{
  const b=e.target.closest("#cnl [data-n]");
- if(!b)return;
+ const row=b?null:e.target.closest("#cnl [data-row]");
+ if(!b&&!row)return;
  e.preventDefault();
  e.stopImmediatePropagation();
- const name=b.dataset.n;
- showConnectorConfirm(name);
+ showConnectorConfirm(b?b.dataset.n:row.dataset.row);
 },true);
 $("#cnl").addEventListener("click",e=>{
  const v=e.target.closest("[data-v]");
@@ -1135,7 +1141,16 @@ window.KRISHN_PERM_GATE=function(name,action){
  let v="Ask each time";try{v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")["perm_"+name]||v}catch(e){}
  if(v==="Always allow")return Promise.resolve(true);
  if(v==="Never allow"){note("Blocked by Permissions: "+name);return Promise.resolve(false)}
- return new Promise(resolve=>{ask("Allow KRISHN STUDIO to "+action+"?","You set “"+name+"” to Ask each time in Permissions.","Allow",false,()=>resolve(true),null,()=>resolve(false))});
+ return new Promise(resolve=>{
+  document.querySelector(".allow-pill")?.remove();
+  const short=String(action||"").replace(/^connect\s+/i,"").trim();
+  const pill=document.createElement("div");pill.className="allow-pill";pill.setAttribute("role","alertdialog");
+  pill.innerHTML="<span>Allow "+(short?short.split(/\s+/).slice(0,2).join(" "):"")+"?</span><button class=\"no\">No</button><button class=\"yes\">Allow</button>";
+  (document.querySelector(".app")||document.body).appendChild(pill);
+  const done=v=>{pill.remove();resolve(v)};
+  pill.querySelector(".yes").onclick=()=>done(true);
+  pill.querySelector(".no").onclick=()=>done(false);
+ });
 };
 // Credit warning before a build that would use the last credits.
 window.KRISHN_CREDIT_WARN=function(mode,dimension){
