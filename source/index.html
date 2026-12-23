@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.4 -->
+<!-- krishn-build:2026-12-23.5 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -384,7 +384,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
    <div class="menu glass" id="menu" hidden>
     <div class="mh"><span class="av" id="av2"></span><div><b id="nm2"></b><small id="hd"></small></div><span class="pill" id="pl"></span></div>
     <div class="cr"><div class="crt">Credits <span id="left"></span></div><div class="trk"><div class="fill" id="fill"></div></div><div class="cap" id="cap"></div></div>
-    <button class="row">Settings</button><button class="row red">Sign out</button>
+    <button class="row" id="menuSettings">Settings</button><button class="row red">Sign out</button>
    </div>
   </div>
   <button class="upg glass" id="upgrade" type="button" aria-label="Upgrade plan">
@@ -429,7 +429,13 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.4";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.5";window.KRISHN_BUILD=KRISHN_BUILD;
+// Local data is keyed by Clerk user id so a different account on this device
+// never sees the previous account's chats/projects/settings/memory.
+// KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
+window.KRISHN_UID=(()=>{try{return localStorage.getItem("krishn-last-user")||""}catch(e){return ""}})();
+window.KRISHN_LS=base=>base+(window.KRISHN_UID?":"+window.KRISHN_UID:"");
+window.KRISHN_CLEAR_LOCAL=all=>{try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k==="v2"||k.startsWith("v2:")||k==="krishn-chats"||k.startsWith("krishn-chats:")))keys.push(k)}keys.forEach(k=>{if(all||k===window.KRISHN_LS("v2")||k===window.KRISHN_LS("krishn-chats"))localStorage.removeItem(k)});if(all){localStorage.removeItem("theme");localStorage.removeItem("krishn-last-user")}}catch(e){}};
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
 try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
@@ -441,6 +447,9 @@ $("#nm").textContent=$("#nm2").textContent=u.name;$("#hd").textContent=u.handle;
 $("#gt").textContent="Let’s build something,";const gm=document.createElement("span");gm.className="mu";gm.textContent=u.name;$("#gt").appendChild(gm);
 function paint(){const left=$("#left"),fill=$("#fill"),cap=$("#cap");if(!Number.isFinite(u.total)||!Number.isFinite(u.used)){if(left)left.textContent="—";if(fill)fill.style.width="0%";if(cap)cap.textContent="Live credit balance is not connected yet";return}const remaining=Math.max(0,u.total-u.used);if(left)left.textContent=remaining.toFixed(1)+" left";if(fill)fill.style.width=(u.total>0?u.used/u.total*100:0)+"%";if(cap)cap.textContent=u.used.toFixed(1)+" of "+u.total+" credits used"}
 paint();
+// Refetch plan/credits from the server (after chat/build/edit/checkout).
+let _crAt=0,_crBusy=null;
+window.KRISHN_REFRESH_CREDITS=force=>{const now=Date.now();if(_crBusy)return _crBusy;if(!force&&now-_crAt<3000)return Promise.resolve(false);if(!window.KRISHN_API?.request||!window.KRISHN_AUTH?.clerk?.session)return Promise.resolve(false);_crAt=now;_crBusy=(async()=>{try{const res=await window.KRISHN_API.request("/v1/me",{method:"GET"});if(!res.ok)return false;const me=await res.json();const d=me.data||{};if(window.KRISHN_AUTH)window.KRISHN_AUTH.apiUser=d;u.plan=d.plan==="business"?"Business":d.plan==="pro"?"Pro":"Free";if(d.credits){u.total=d.credits.limit;u.used=d.credits.used}paint();const pc=$("#pl");if(pc)pc.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule();return true}catch(e){return false}finally{_crBusy=null}})();return _crBusy};
 
 // profile tab
 const ic={ws:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4"/>',user:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',pref:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',sec:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',shd:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>',ins:'<rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="m16.5 6 3.5-1 2 14-3.5 1z"/>',skl:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h4M8 12h8M8 16h5"/>',mem:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',dev:'<rect x="3" y="5" width="13" height="10" rx="2"/><rect x="15" y="10" width="6" height="10" rx="1.5"/><path d="M3 19h8"/>',perm:'<rect x="3" y="4" width="14" height="11" rx="2"/><rect x="13" y="14" width="8" height="7" rx="2"/><path d="M15 14v-1.5a2 2 0 0 1 4 0V14"/>',plan:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',ppl:'<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/>',slk:'<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',acc:'<circle cx="9" cy="6" r="3"/><path d="M4 18v-3a3 3 0 0 1 3-3h2M13 14h7v6h-7z"/>',tpl:'<rect x="4" y="3" width="16" height="6" rx="2"/><path d="M4 14h4M4 19h4M12 14h8M12 19h8"/>',bolt:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',git:'<circle cx="6" cy="18" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M6 15.5V3M17 8.5c0 5-6 4-9.5 7"/>',mcp:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 15h4"/>',dv:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/>',idn:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c.8-1.8 2.4-2.5 4.5-2.5s3.7.7 4.5 2.5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',app:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="14" cy="18" r="2.5"/><path d="M14 4v6M11 7h6"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',aud:'<path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/>',sc:'<path d="M5 9h14V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM5 14h14M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',inbox:'<path d="M3 13l2.5-7A2 2 0 0 1 7.4 4.6h9.2A2 2 0 0 1 18.5 6l2.5 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5a4 4 0 0 0 8 0h5"/>',bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',conn:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M18 8.5v1a3 3 0 0 1-3 3H9"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/>',book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',appearance:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .8 3.5 2.6 3.5 5.7"/>',out:'<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>'};
@@ -477,7 +486,8 @@ function tick(){requestAnimationFrame(tick);if(!c.offsetParent)return;if(c.clien
 
 // profile dropdown
 const pf=$("#pf"),menu=$("#menu");
-pf.onclick=()=>{menu.hidden=!menu.hidden;pf.setAttribute("aria-expanded",!menu.hidden)};
+pf.onclick=()=>{menu.hidden=!menu.hidden;pf.setAttribute("aria-expanded",!menu.hidden);if(!menu.hidden&&window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()};
+const menuSettings=$("#menuSettings");if(menuSettings)menuSettings.onclick=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");openSP("acc")};
 const menuSignOut=menu.querySelector(".row.red");
 if(menuSignOut)menuSignOut.onclick=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");if(window.KRISHN_ASK_LOGOUT)window.KRISHN_ASK_LOGOUT()};
 document.addEventListener("click",e=>{if(!e.target.closest(".pfw")){menu.hidden=true;pf.setAttribute("aria-expanded","false")}});
@@ -514,7 +524,7 @@ function endThinking(){const clear=activeThinkingClear;activeThinkingClear=null;
 function selectedBuildModel(surface="home"){return "auto"}
 function userContext(){
  try{
-  const v=JSON.parse(localStorage.getItem("v2")||"{}");const parts=[];
+  const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");const parts=[];
   if(v.ins_acc)parts.push("User instructions: "+v.ins_acc);
   if(v.acc_know!==false&&v.ins_ws)parts.push("Workspace instructions: "+v.ins_ws);
   const mem=(v.mem||[]).map(m=>m.t).filter(Boolean);
@@ -653,7 +663,7 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
 }
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle)\b/i.test(value)}
-function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem("v2")||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
+function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
  beginThinking("generate");
@@ -691,7 +701,7 @@ async function runBuildPrompt(prompt,options={}){
   else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||"")+" Nothing more will run until credits reset or you upgrade.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
  }
- finally{clearTimeout(timer);clear();restore()}
+ finally{clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
 async function runChatReply(message,model){
  beginThinking("chat");
@@ -700,7 +710,7 @@ async function runChatReply(message,model){
  if(!model){endThinking();add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){endThinking();add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
- let _accChats=true;try{_accChats=JSON.parse(localStorage.getItem("v2")||"{}").acc_chats!==false}catch(e){}const messages=_accChats?chatHistory.slice(0,-1).slice(-8):[];const _unusedMsgs=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
+ let _accChats=true;try{_accChats=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}").acc_chats!==false}catch(e){}const messages=_accChats?chatHistory.slice(0,-1).slice(-8):[];const _unusedMsgs=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
@@ -712,7 +722,7 @@ async function runChatReply(message,model){
   else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||""));const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
  }
- finally{clearTimeout(timer);clear();restore()}
+ finally{clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
 
 // Attachments: image (real, sent to Gemini vision), video (one frame +
@@ -805,7 +815,7 @@ function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.p
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.v==="Animation"){closeDD();if(typeof toast==="function")toast("Animation — Coming soon");return}setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
 const MODELS=[["Build","Builds Website, App, Game, Video, Ads, Model"],["Plan","Chat and planning only — no building"]];
-function uiLang(){try{const v=JSON.parse(localStorage.getItem("v2")||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
+function uiLang(){try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return v.lang==="हिन्दी"?"hi":"en"}catch(e){return "en"}}
 const STR={
  en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
  hi:{clarifyQ:m=>"Kis cheez ki "+m+" banaun? Chun lo, ya apna idea likh do.",pickFirst:"Pehle chun lo ya apna idea likh do",somethingElse:"Kuch aur"}
@@ -822,11 +832,14 @@ const hm=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})
 const chatHistory=[];
 const IC='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>';
-const ACT=`<svg viewBox="0 0 24 24" ${IC}>${THB}</svg><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`;
+const ACT=`<button type="button" data-act="like" aria-label="Good response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="dislike" aria-label="Bad response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="copy" aria-label="Copy response" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>`;
+document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector("p")?.textContent||"";
+ if(b.dataset.act==="copy"){const done=()=>toast("Copied");const fb=()=>{const a=document.createElement("textarea");a.value=msg;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(err){toast("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(msg).then(done,fb)}catch(err){fb()}return}
+ const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity=""});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
 $("#sg").replaceChildren();$("#sg").hidden=true;
 let currentChatId=null,restoringChat=false;
-function loadChats(){try{return JSON.parse(localStorage.getItem("krishn-chats")||"[]")}catch(e){return[]}}
+function loadChats(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){return[]}}
 function saveCurrentChat(){
  if(restoringChat||!currentChatId||!chatHistory.length)return;
  const chats=loadChats();const title=chatHistory.find(m=>m.role==="user")?.content||"Chat";
@@ -834,7 +847,7 @@ function saveCurrentChat(){
  const i=chats.findIndex(c=>c.id===currentChatId);
  if(i>=0)chats.splice(i,1);
  chats.unshift(entry);
- try{localStorage.setItem("krishn-chats",JSON.stringify(chats.slice(0,50)))}catch(e){}
+ try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
  if(typeof paintLB==="function")paintLB();
 }
 window.KRISHN_OPEN_CHAT=function(id){
@@ -880,8 +893,9 @@ Object.assign(ic,{drafts:'<rect x="4" y="4" width="16" height="16" rx="3" stroke
 const sv=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic[k]+'</svg>';
 const cws=$("#cws"),cwk=$("#cwk"),tpb=$("#cwt2");
 function paintSheet(){
- $("#cwsb").innerHTML='<div class="crd"><div class="t">Credits<span>Not connected</span></div><div class="cnote"><b></b>Live credit balance will appear after a server-side credit ledger is connected. No demo balance is shown.</div></div>'
- +'<div class="shr"><button>'+sv("share")+'Share</button><button>'+sv("pub")+'Publish</button></div>'
+ const _left=Number.isFinite(u.total)&&Number.isFinite(u.used)?Math.max(0,u.total-u.used):null;
+ $("#cwsb").innerHTML='<div class="crd"><div class="t">Credits<span>'+(_left==null?"Loading…":_left.toFixed(1)+" left")+'</span></div><div class="cnote"><b></b>'+(_left==null?"Your live balance loads from the server after sign-in.":u.used.toFixed(1)+" of "+u.total+" credits used on the "+u.plan+" plan.")+'</div></div>'
+ +'<div class="shr"><button data-k="share">'+sv("share")+'Share</button><button data-k="publish">'+sv("pub")+'Publish</button></div>'
  +R("drafts","Drafts",1)+"<hr>"+R("files","Files")+R("analytics","Analytics")+R("db","Database")+R("people","Users")+R("storage","Storage")+R("key","Secrets")+R("ai","AI",1)+R("pay","Payments")+R("mail","Emails")+R("web","Domains")+R("conn","Connectors",1)+R("shd","Security",1)+R("usage","Usage")+R("gear","Settings",1)+R("dv","Developer",1)+"<hr>"+R("hist","History")+"<hr>"+R("gift","Get free credits")
 }
 function openSheet(){paintSheet();cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition="";cws.hidden=cwk.hidden=false;cws.scrollTop=0;tpb.setAttribute("aria-expanded","true");$("#ci").blur()}
@@ -901,7 +915,7 @@ function endDrag(){if(!dg)return;dg=false;const v=dy/Math.max(1,Date.now()-t0);
  else{cws.style.transition="transform .3s cubic-bezier(.3,1.3,.5,1)";cws.style.transform="";cwk.style.opacity=""}}
 cws.addEventListener("touchend",endDrag);cws.addEventListener("touchcancel",endDrag);
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
-$("#cwp").onclick=()=>toast("Preview not available");
+$("#cwp").onclick=()=>{if(window.KRISHN_CURRENT_PROJECT&&window.KRISHN_OPEN_PROJECT){window.KRISHN_OPEN_PROJECT();return}toast("Build a project first — its preview will open here")};
 // connectors screen
 const CN=[["3D & Design",[["Blender","B","#ea7600","3D modeling, animation, rendering and ad production.","","blender","blender"],["Godot","G","#478cbf","Interactive 2D/3D scenes, game development and prototyping.","","godotengine","godot"],["Three.js","3","#1c1c1e","Real-time 3D graphics, interactive websites and web experiences.","","threedotjs","threejs"],["Figma","F","#a259ff","Import designs, UI layouts, components and brand styles.","","figma","figma"]]],
 ["Code & Teams",[["GitHub","Gh","#24292f","Version control, repositories, collaboration and deployment workflows.","","github","github"],["GitLab","Gl","#fc6d26","Source code repositories and CI/CD pipelines.","","gitlab","gitlab"],["Visual Studio Code","VS","#007acc","Open, edit and manage projects in your preferred code editor.","","vscode-official","vscode"],["Linear","L","#5e6ad2","Issue management, project planning and sprint tracking.","","linear","linear"],["Confluence","C","#1868db","Project specifications, documentation and team knowledge base.","","confluence","confluence"]]],
@@ -967,7 +981,7 @@ function showConnectorConfirm(name){
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  if(!config){window.KRISHN_UI.note("Connector catalog is loading. Try again in a moment.");return}
  const mine=cnMine.get(connectorId);
- try{const _v=JSON.parse(localStorage.getItem("v2")||"{}");if(_v.acc_conn===false&&!mine){window.KRISHN_UI.note("Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.");return}}catch(e){}
+ try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");if(_v.acc_conn===false&&!mine){window.KRISHN_UI.note("Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.");return}}catch(e){}
  if(config.mode==="frontend-sdk"){window.KRISHN_UI.note(name+" is built into generated 3D projects. Nothing to connect.");return}
  if(config.mode==="client-action"){window.KRISHN_UI.note(name+" opens on your device when you export a project. Nothing to connect.");return}
  if(config.mode==="azure-job"){window.KRISHN_UI.note(name+" runs on our Azure cloud. Renders run as Azure jobs, nothing to install.");return}
@@ -1042,7 +1056,10 @@ $("#cnl").addEventListener("click",e=>{
  const v=e.target.closest("[data-v]");
  if(v)setView(v.dataset.v);
 });
-$("#cwsb").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b&&b.dataset.k==="conn")openCN()});
+$("#cwsb").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+ if(k==="conn"){openCN();return}
+ if(k==="share"||k==="publish"){closeSheet();toast(k==="share"?"Sharing is coming soon — projects are private in this browser for now":"Publishing is coming soon — no public URL yet. Download the code from the project instead");return}
+ if(window.KRISHN_PROJECT_PAGE){closeSheet();window.KRISHN_PROJECT_PAGE(k)}});
 function swipe(el,bk,sc,hide){let sy=0,dy=0,dg=false,t0=0,ins=false;
  el.addEventListener("touchstart",e=>{ins=sc.contains(e.target);dg=!ins||sc.scrollTop<=0;if(dg){sy=e.touches[0].clientY;dy=0;t0=Date.now();el.style.transition="none"}},{passive:true});
  el.addEventListener("touchmove",e=>{if(!dg)return;if(ins&&sc.scrollTop>0){dg=false;el.style.transform="";return}dy=e.touches[0].clientY-sy;if(dy>0){e.preventDefault();el.style.transform="translateY("+dy+"px)";bk.style.opacity=Math.max(0,1-dy/450)}else{el.style.transform="";bk.style.opacity="";dy=0}},{passive:false});
@@ -1077,25 +1094,25 @@ bar.addEventListener("pointermove",e=>{if(!drag)return;const x=Math.max(-8,Math.
 const up=e=>{if(!drag)return;drag=false;lens.classList.remove("lift","dr");go(near(Math.max(0,Math.min(2*S(),loc(e)))))};
 bar.addEventListener("pointerup",up);bar.addEventListener("pointercancel",()=>{drag=false;lens.classList.remove("lift","dr");go(idx)});
 bar.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go((idx+d+3)%3)}});
-addEventListener("resize",()=>go(idx));go(0);
+addEventListener("resize",()=>go(idx));go(0);window.KRISHN_GO=go;window.KRISHN_TAB=()=>idx;
 
 // ===== v2 additions (everything below is new; the code above is the original, unchanged) =====
 (()=>{
 "use strict";
 // ===== v2 core: helpers, page stack, sheets, dialogs =====
 const LINKS={docs:"",help:"",status:"",discord:"",x:"",youtube:"",ios:"",android:"",desktop:""}; // put your real URLs here
-const HOST="yourapp.dev"; // placeholder host used for publish / invite links
+const HOST=""; // publishing/hosting is not connected yet — no public URLs are shown
 const PLANS=["Free","Pro","Business","Enterprise"];
 const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$(".app");
-let X={};try{X=JSON.parse(localStorage.getItem("v2")||"{}")||{}}catch(e){}
+let X={};try{X=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")||{}}catch(e){}
 const g=(k,d)=>(k in X?X[k]:d);
 const SYNC_KEYS=new Set(["full","handle","wsn","wsid","lang","sugg","cbr","snd","notif","ins_acc","ins_ws","skl_acc","skl_ws","mem","templates","vis_def","pv_pub","pv_scan","applvl","ap_ext","ap_rev","acc_code","acc_chats","acc_conn","acc_know","inbox_read","domw","vdom"]);
 const isSyncKey=k=>SYNC_KEYS.has(k)||k.startsWith("perm_")||k.startsWith("hook_");
 let _syncPending={},_syncTimer=null;
 function queueSettingsSync(k,v){if(!isSyncKey(k))return;_syncPending[k]=v;clearTimeout(_syncTimer);_syncTimer=setTimeout(async()=>{const body=_syncPending;_syncPending={};try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:body})})}catch(e){}},800)}
-const st=(k,v)=>{X[k]=v;try{localStorage.setItem("v2",JSON.stringify(X))}catch(e){}queueSettingsSync(k,v)};
+const st=(k,v)=>{X[k]=v;try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}queueSettingsSync(k,v)};
 // Pull account settings from the server (survive new devices); first time, push local ones up.
 window.KRISHN_SYNC_SETTINGS=async function(){
  try{
@@ -1103,7 +1120,7 @@ window.KRISHN_SYNC_SETTINGS=async function(){
   const payload=await res.json();const remote=payload.data?.settings||{};
   if(!Object.keys(remote).length){const local={};Object.keys(X).forEach(k=>{if(isSyncKey(k))local[k]=X[k]});if(Object.keys(local).length)await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:local})});return}
   Object.entries(remote).forEach(([k,v])=>{if(isSyncKey(k))X[k]=v});
-  try{localStorage.setItem("v2",JSON.stringify(X))}catch(e){}
+  try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}
   if(X.full){u.full=X.full;u.name=String(X.full).split(" ")[0]}if(X.handle)u.handle=X.handle;
   if(typeof applyUser==="function")applyUser();
   const sg=$("#sg");if(sg&&X.sugg===false)sg.hidden=true;
@@ -1111,14 +1128,14 @@ window.KRISHN_SYNC_SETTINGS=async function(){
 };
 // Permission gate: Never blocks, Ask each time asks, Always allows.
 window.KRISHN_PERM_GATE=function(name,action){
- let v="Ask each time";try{v=JSON.parse(localStorage.getItem("v2")||"{}")["perm_"+name]||v}catch(e){}
+ let v="Ask each time";try{v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")["perm_"+name]||v}catch(e){}
  if(v==="Always allow")return Promise.resolve(true);
  if(v==="Never allow"){note("Blocked by Permissions: "+name);return Promise.resolve(false)}
  return new Promise(resolve=>{ask("Allow KRISHN STUDIO to "+action+"?","You set “"+name+"” to Ask each time in Permissions.","Allow",false,()=>resolve(true),null,()=>resolve(false))});
 };
 // Credit warning before a build that would use the last credits.
 window.KRISHN_CREDIT_WARN=function(mode,dimension){
- let on=true;try{on=JSON.parse(localStorage.getItem("v2")||"{}").cbr!==false}catch(e){}
+ let on=true;try{on=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}").cbr!==false}catch(e){}
  if(!on)return Promise.resolve(true);
  const cost=({Website:10,App:12,Game:12,Video:8,Ads:8,Model:15}[mode]||10)+(dimension==="3D"&&mode!=="Model"?15:0);
  const cr=window.KRISHN_AUTH?.apiUser?.credits;const remaining=cr?cr.remaining:(Number.isFinite(u.total)&&Number.isFinite(u.used)?u.total-u.used:null);
@@ -1127,7 +1144,7 @@ window.KRISHN_CREDIT_WARN=function(mode,dimension){
 };
 // Generation-complete sound + browser notification (Preferences).
 window.KRISHN_NOTIFY_DONE=function(title){
- let v={};try{v=JSON.parse(localStorage.getItem("v2")||"{}")}catch(e){}
+ let v={};try{v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}
  const snd=v.snd||"Never";
  if(snd==="Always"||(snd==="Only when away"&&document.hidden)){
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ctx=new AC();[880,1174].forEach((f,i)=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.frequency.value=f;o.connect(gn);gn.connect(ctx.destination);gn.gain.setValueAtTime(.12,ctx.currentTime+i*.16);gn.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.35);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.4)})}}catch(e){}
@@ -1219,7 +1236,7 @@ applyUser();
 
 // login screen shown after "Log out"
 function showLogin(){window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
-async function logout(){const clerk=window.KRISHN_AUTH?.clerk;try{if(clerk)await clerk.signOut()}catch(e){console.error("[auth] sign-out failed",e)}window.KRISHN_AUTH=null;window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
+async function logout(){const clerk=window.KRISHN_AUTH?.clerk;try{if(clerk)await clerk.signOut()}catch(e){console.error("[auth] sign-out failed",e)}if(window.KRISHN_CLEAR_LOCAL)window.KRISHN_CLEAR_LOCAL(false);window.KRISHN_AUTH=null;window.location.replace(new URL("login.html",new URL("./",window.location.href)).href)}
 function askLogout(){ask("Log out?","You'll need to log in again to keep building.","Log out",false,logout)}
 
 // --- Profile (tap the user card) ---
@@ -1235,7 +1252,7 @@ function pProfile(b){
  else b.append(note2("Signed in with email. Connected accounts from your login provider will appear here."));
  b.append(sl("Danger zone"));
  b.append(navRow("trash","Delete account",{cls:"red",chev:false,on:()=>ask("Delete account?","This permanently deletes your KRISHN STUDIO account. This cannot be undone.","Delete",true,async()=>{
-   try{await window.KRISHN_AUTH.clerk.user.delete();localStorage.removeItem("krishn-chats");location.replace(new URL("login.html",location.href).href)}
+   try{await window.KRISHN_AUTH.clerk.user.delete();if(window.KRISHN_CLEAR_LOCAL)window.KRISHN_CLEAR_LOCAL(true);location.replace(new URL("login.html",location.href).href)}
    catch(e){note("Could not delete account: "+(e.message||e))}
  })}));
 }
@@ -1336,9 +1353,10 @@ function pPlans(b){
    if(selected===plan.id){
     const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
     const isCurrent=(u.plan||"Free").toLowerCase()===plan.id;
-    const cta=E("button","plan-cta",isCurrent?"Current plan":"Upgrade to "+plan.name);
+    const _rank={free:0,pro:1,business:2},_curRank=_rank[(u.plan||"Free").toLowerCase()]??0;
+     const cta=E("button","plan-cta",isCurrent?"Current plan":plan.id==="free"?"Downgrade to Free":_rank[plan.id]<_curRank?"Switch to "+plan.name:"Upgrade to "+plan.name);
     cta.disabled=isCurrent;
-    cta.onclick=e=>{e.stopPropagation();startCheckout(plan,cycle,users)};
+    cta.onclick=e=>{e.stopPropagation();if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}startCheckout(plan,cycle,users)};
     opt.append(cta);
    }
    wrap.append(opt);
@@ -1352,6 +1370,7 @@ function pPlans(b){
  b.append(note2(cr?(cr.remaining+" / "+cr.limit+" credits left ("+(cr.period==="day"?"today":"this month")+"). Free credits reset every day."):"Loading credits…"));
 }
 function startCheckout(plan,cycle,users){
+  if(!plan.monthly){note("The Free plan needs no checkout. Downgrading isn't available in the app yet — your current plan has not changed.");return}
  const total=cycle==="yearly"?plan.yearly*12:plan.monthly;
  sheet("Checkout",b=>{
   b.append(note2(plan.name+" plan ("+cycle+") — ₹"+total.toLocaleString("en-IN")+(cycle==="yearly"?" for 1 year (₹"+plan.yearly+"/month)":" for 1 month")+". Secure payment by Cashfree (UPI, cards, netbanking)."));
@@ -1375,10 +1394,10 @@ function startCheckout(plan,cycle,users){
     for(let i=0;i<10;i++){
      const sr=await window.KRISHN_API.request("/v1/payments/cashfree/status?orderId="+encodeURIComponent(order.orderId),{method:"GET"});
      const sd=await sr.json().catch(()=>({}));
-     if(sd.data?.status==="paid"){showOrderConfirmation({id:order.orderId,plan:plan.name,method:"Cashfree",when:new Date().toLocaleString("en-IN"),total:order.amount});return}
+     if(sd.data?.status==="paid"){if(window.KRISHN_REFRESH_CREDITS)await window.KRISHN_REFRESH_CREDITS(true);showOrderConfirmation({id:order.orderId,plan:plan.name,method:"Cashfree",when:new Date().toLocaleString("en-IN"),total:order.amount});return}
      await new Promise(r=>setTimeout(r,2000));
     }
-    sheet("Payment pending",x=>{x.append(note2("Payment is still being confirmed by Cashfree. If money was deducted, your plan will activate automatically once confirmation arrives — do not pay again."));x.append(btn("Got it","w",()=>shut()))});
+    if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS(true);sheet("Payment pending",x=>{x.append(note2("Payment is still being confirmed by Cashfree. If money was deducted, your plan will activate automatically once confirmation arrives — do not pay again."));x.append(btn("Got it","w",()=>shut()))});
    }catch(e){pay.disabled=false;pay.textContent="Pay ₹"+total.toLocaleString("en-IN");note(e.message||"Payment failed. No money was charged.")}
   });
   b.append(pay);
@@ -1403,7 +1422,7 @@ function showOrderConfirmation(order){
 }
 window.KRISHN_ORDER_CONFIRMATION=showOrderConfirmation;
 
-const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans)};
+const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans);if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS().then(ok=>{if(ok&&stack.length&&stack[stack.length-1].title==="Plans & credit usage")refresh()})};
 window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;window.KRISHN_UI={sheet,shut,ask,btn,fld,note2,note,E,esc};
 $("#upgrade").addEventListener("click",openPlans);
 
@@ -1436,7 +1455,7 @@ function pWsGeneral(b){const id=g("wsid",null)||(()=>{const v="ws_"+rid()+rid();
  b.append(card(`<span class="av big" style="margin:0 auto 10px;border-radius:14px;background:#48484a">${esc(u.name[0].toUpperCase())}</span><b>${esc(g("wsn",u.name+"’s KRISHN STUDIO"))}</b><small>${u.plan} plan</small>`));b.lastChild.classList.add("cen");
  b.append(fld("Workspace name",g("wsn",u.name+"’s KRISHN STUDIO"),{on:v=>{v=v.trim();if(!v)return;st("wsn",v);WS[0][0]=v;note("Workspace renamed");refresh()}}),fld("Workspace ID",id,{ro:1}));
  b.append(kv("Members",""+(1+g("members",[]).length)),kv("Plan",u.plan));
- b.append(sl("Danger zone"),navRow("out","Leave workspace",{cls:"red",chev:false,on:()=>note("Owners can't leave. Transfer ownership first.")}),navRow("trash","Delete workspace",{cls:"red",chev:false,on:()=>ask("Delete workspace?","All projects, chats and settings in this browser will be removed.","Delete",true,()=>{localStorage.removeItem("v2");localStorage.removeItem("krishn-chats");aud("Workspace deleted");note("Workspace deleted");setTimeout(()=>location.reload(),600)})}))}
+ b.append(sl("Danger zone"),navRow("out","Leave workspace",{cls:"red",chev:false,on:()=>note("Owners can't leave. Transfer ownership first.")}),navRow("trash","Delete workspace",{cls:"red",chev:false,on:()=>ask("Delete workspace?","All projects, chats and settings in this browser will be removed.","Delete",true,()=>{if(window.KRISHN_CLEAR_LOCAL)window.KRISHN_CLEAR_LOCAL(false);note("Workspace deleted");setTimeout(()=>location.reload(),600)})}))}
 
 function pPeople(b){
  b.append(sl("Members"));
@@ -1460,7 +1479,8 @@ function pTemplates(b){
 }
 function pHooks(b){
  b.append(note2("Send a POST request to your webhook URL when these events happen."));
- ["Project created","Project published"].forEach(n=>{
+ b.append(note2("“Project published” will start firing when publishing launches — it does not fire yet."));
+  ["Project created","Project published"].forEach(n=>{
    const key="hook_"+n;
    b.append(tog(n,"",key,false));
    const l=fld("Webhook URL for "+n,g(key+"_url",""),{ph:"https://example.com/hook",on:v=>st(key+"_url",v.trim())});b.append(l);
@@ -1472,7 +1492,7 @@ function pHooks(b){
  }));
 }
 window.KRISHN_FIRE_HOOK=function(event,payload){
- try{const v=JSON.parse(localStorage.getItem("v2")||"{}");
+ try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");
   if(v["hook_"+event]&&v["hook_"+event+"_url"])fetch(v["hook_"+event+"_url"],{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({event,...payload,at:new Date().toISOString()})}).catch(()=>{});
  }catch(e){}
 };
@@ -1497,7 +1517,7 @@ function pDev(b){
  b.append(btn("Check API health","w",async()=>{try{const r=await fetch(api+"/health");note(r.ok?"API is online":"API returned "+r.status)}catch(e){note("API is unreachable") }}));
  b.append(note2("Rate limits: Free 30 credits/day. Chat 1, Video/Ads 8, Website 10, App/Game 12, Edit 5, 3D +15. Model is Pro only."));
 }
-function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye",sub:"Applied to every new project"}));b.append(tog("Members can publish apps","Off blocks publishing from this workspace","pv_pub",true),tog("Scan for sensitive data","Publishing is blocked if a possible secret is found","pv_scan",true));b.append(note2("Project transfers between members are coming soon. Your content is not used to train AI models."))}
+function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye",sub:"Applied to every new project"}));b.append(tog("Members can publish apps","Publishing is coming soon; this preference will apply then","pv_pub",true),tog("Scan for sensitive data","Basic local check for possible secrets in project code","pv_scan",true));b.append(note2("Project transfers between members are coming soon. Your content is not used to train AI models."))}
 function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);let changed=false;list.forEach(x=>{if(!x.token){x.token="krishn-verify="+rid()+rid();changed=true}});if(changed)st("vdom",list);
  const l=fld("Domain","",{ph:"company.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}if(list.some(x=>x.d===v)){note("Already added");return}list.push({d:v,token:"krishn-verify="+rid()+rid(),verified:false});st("vdom",list);aud("Domain added for verification: "+v);refresh()}));
  if(!list.length)b.append(empty("web","No domains yet. Add one, then add the TXT record shown to verify you own it."));
@@ -1534,15 +1554,15 @@ function pKeys(b){
  },{ph:"e.g. CI pipeline",req:1}),"key"));
  load();
 }
-function pAppPerm(b){b.append(pickRow("Default app level","applvl",["Public","Workspace only","Private"],"Workspace only",{icon:"app",sub:"Who can open published apps by default"}));b.append(tog("Allow apps to call external services","","ap_ext",true),tog("Require review before publishing","","ap_rev",false))}
+function pAppPerm(b){b.append(pickRow("Default app level","applvl",["Public","Workspace only","Private"],"Workspace only",{icon:"app",sub:"Publishing is coming soon; this will be the default then"}));b.append(tog("Allow apps to call external services","Preference saved locally; applies when publishing launches","ap_ext",true),tog("Require review before publishing","Preference saved locally; applies when publishing launches","ap_rev",false))}
 function pDataCtl(b){
  b.append(note2("Your chats, projects and settings are stored in this browser. Credits and plan are stored on the server."));
  b.append(btn("Export my data","w",()=>{
-   const data={exportedAt:new Date().toISOString(),settings:JSON.parse(localStorage.getItem("v2")||"{}"),chats:JSON.parse(localStorage.getItem("krishn-chats")||"[]")};
+   const data={exportedAt:new Date().toISOString(),settings:JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}"),chats:JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")};
    download("krishn-studio-data.json",JSON.stringify(data,null,2),"application/json");aud("Exported data");
  },"dl"));
  b.append(btn("Delete my local data","d w",()=>ask("Delete local data?","Chats, projects and settings in this browser will be removed. Your account and credits stay.","Delete",true,()=>{
-   localStorage.removeItem("v2");localStorage.removeItem("krishn-chats");aud("Deleted local data");note("Local data deleted");setTimeout(()=>location.reload(),600);
+   if(window.KRISHN_CLEAR_LOCAL)window.KRISHN_CLEAR_LOCAL(false);note("Local data deleted");setTimeout(()=>location.reload(),600);
  }),"trash"));
 }
 function pAudit(b){
@@ -1553,8 +1573,8 @@ function pSecCenter(b){
  const projects=g("pr",[]);
  let findings=0;
  projects.forEach(pr=>{const text=JSON.stringify(pr);if(/sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*["'][^"']{12,}/i.test(text))findings++});
- b.append(kv("Projects scanned",""+projects.length),kv("Possible exposed secrets",""+findings));
- b.append(note2(findings?"Review the flagged projects and remove any real keys.":"No exposed secrets found in your saved projects."));
+ b.append(kv("Projects checked (local)",""+projects.length),kv("Possible exposed secrets",""+findings));
+ b.append(note2((findings?"Review the flagged projects and remove any real keys. ":"No obvious exposed secrets found in your saved projects. ")+"This is a basic pattern check on this device, not a full security scan."));
 }
 async function pAdmin(b){
  b.append(note2("Loading admin panel…"));
@@ -1585,18 +1605,7 @@ const slug=s=>(s||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 // ---- demo apps that live inside each project / template ----
-const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n<script>
-history.replaceState({krishn:0},'');
-document.addEventListener('click',e=>{const el=e.target.closest('button,a,[data-act]');if(el)history.pushState({krishn:1},'')},true);
-window.addEventListener('popstate',()=>{
-  const vis=id=>{const el=document.getElementById(id);return el&&!el.hidden};
-  if(vis('shs')){document.getElementById('shk')?.click();return}
-  if(vis('cn')){document.getElementById('cn').hidden=true;document.getElementById('cnk')&&(document.getElementById('cnk').hidden=true);return}
-  if(vis('cw')){document.getElementById('cw').hidden=true;return}
-  if(document.body.dataset.tab&&document.body.dataset.tab!=='0'){document.querySelectorAll('.tab')[0]?.click()}
-});
-<\/script>
-</body>\n</html>`;
+const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${t}</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif}h1,h2,h3,p{margin:0}${css}\n</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
 const DEMOS={
  coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
  habit:n=>doc(n,`body{background:#0f1115;color:#f4f4f6;padding:22px 18px}h1{font-size:28px}#s{color:#9aa0ac;margin:6px 0 18px}ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#181b22;margin-bottom:10px;cursor:pointer}li span{width:26px;height:26px;border-radius:50%;border:2px solid #3b4252;display:grid;place-items:center;font-size:14px}li.on span{background:#22c55e;border-color:#22c55e;color:#04130d}li em{margin-left:auto;font-style:normal;color:#f59e0b}.w{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:20px}.w i{flex:1;border-radius:8px;background:#6366f1}`,`<h1>Today</h1><p id="s"></p><ul id="l"></ul>\n<div class="w"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:30%"></i></div>\n<script>\nvar H=[['Drink water',3],['Read 20 pages',5],['Walk 30 min',2],['Meditate',7]],done={};\nfunction d(){var h='',c=0;H.forEach(function(x,i){var on=done[i];if(on)c++;h+='<li class="'+(on?'on':'')+'" onclick="t('+i+')"><span>'+(on?'✓':'')+'</span>'+x[0]+'<em>'+(x[1]+(on?1:0))+' 🔥</em></li>'});document.getElementById('l').innerHTML=h;document.getElementById('s').textContent=c+' of '+H.length+' done'}\nwindow.t=function(i){done[i]=!done[i];d()};d();\n<\/script>`),
@@ -1610,8 +1619,11 @@ const genHTML=p=>p.generatedHtml||(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
 
 // ---- model ----
 function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:String((typeof g==="function"?g("vis_def","Private"):"Private")).toLowerCase(),mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
-let PR=g("pr",null);
-if(!PR){const t=Date.now(),dm=["coffee","habit","wedding","pet"];PR=LB.p.map((p,i)=>{const o=mkProj(p[0],p[2],p[1],dm[i]);o.ts=t-(i+1)*86400000;o.hist=[{n:1,msg:"Created "+p[0],t:o.ts}];return o});const w=PR.find(p=>p.demo==="wedding"),pe=PR.find(p=>p.demo==="pet");if(w){w.shared=true;w.mine=false}if(pe){pe.pub=true;pe.slug="pet-store";pe.pubAt=t-3*86400000}st("pr",PR)}
+let PR=g("pr",[]);
+if(!Array.isArray(PR))PR=[];
+// Older builds seeded 4 demo projects (one "Published", one "Shared") into
+// every account. Remove that exact untouched set; real projects stay.
+if(PR.length===4&&PR.every(p=>!p.generatedHtml&&["coffee","habit","wedding","pet"].includes(p.demo)&&["Coffee shop site","Habit tracker","Wedding invite","Pet store"].includes(p.name))){PR=[];st("pr",PR)}
 const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
@@ -1625,7 +1637,7 @@ window.addEventListener("krishn:build-generated",event=>{
  project.buildMode=detail.mode||"Website";
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
- project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now()}];
+ project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:result.html.length<=250000?result.html:undefined}];
  PR.unshift(project);savePR();paintLB();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
@@ -1651,65 +1663,75 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
-  project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now()});
+  project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});
   touch(project);refresh();
  }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
- finally{clear();restore()}
+ finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 });
 
 
 // ---- the project screen (KRISHN STUDIO's editor: Preview / Files / Code / More) ----
 function openProj(p){cur=p;push(()=>p.name,pProject)}
 function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";f.dev=f.dev||"Phone";
- const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn(p.pub?"Published":"Publish","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
+ const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
  const html=genHTML(p);
- if(f.tab==="Preview"){b.append(seg(["Phone","Desktop"],f.dev,v=>{f.dev=v;refresh()}));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width=f.dev==="Phone"?"min(100%,390px)":"calc(100% - 16px)";fr.srcdoc=html;b.append(fr);b.append(note2("Demo app inside “"+p.name+"”. Tap around in it."))}
+ if(f.tab==="Preview"){b.append(seg(["Phone","Desktop"],f.dev,v=>{f.dev=v;refresh()}));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width=f.dev==="Phone"?"min(100%,390px)":"calc(100% - 16px)";fr.srcdoc=html;b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
  else if(f.tab==="Files"){b.append(navRow("files","index.html",{sub:Math.round(html.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));p.files.forEach(x=>b.append(row2(x.name,x.size)));b.append(btn("Upload file","g w",()=>$("#fup").click(),"up"))}
  else if(f.tab==="Code"){b.append(E("pre","cod",esc(html)),btn("Copy code","w",()=>copy(html,"Code copied"),"copy"),btn("Download index.html","g w",()=>download("index.html",html,"text/html"),"dl"),note2("Read-only. Editing code needs a paid plan."))}
  else{[["drafts","Drafts",pDrafts],["analytics","Analytics",pAnalytics],["db","Database",pDatabase],["people","Users",pUsers],["storage","Storage",pStorage],["ai","AI",pAI],["mcp","Agent integrations",pAgent],["pay","Payments",pPayments],["mail","Emails",pEmails],["shd","Security",pSecurityProj],["usage","Usage",pUsage],["gear","Settings",pProjSettings]].forEach(([k,n,fn])=>b.append(navRow(k,n,{on:()=>push(n,fn)})))}}
 const fup=E("input");fup.type="file";fup.multiple=true;fup.id="fup";fup.hidden=true;document.body.appendChild(fup);
 const fsz=n=>n<1024?n+" B":n<1048576?Math.round(n/102.4)/10+" KB":Math.round(n/104857.6)/10+" MB";
-fup.onchange=()=>{const p=P();[...fup.files].forEach(f=>p.files.push({name:f.name,size:fsz(f.size)}));savePR();fup.value="";refresh();note("File added")};
+fup.onchange=()=>{const p=P();if(!p){note("Build a project first");return}[...fup.files].forEach(f=>p.files.push({name:f.name,size:fsz(f.size)}));savePR();fup.value="";refresh();note("File added")};
 
 // ---- project screens ----
-function pShare(b){const p=P();b.append(sl("Who can open this project"),seg(["Private","Workspace","Public"],cap(p.vis),v=>{p.vis=v.toLowerCase();savePR();aud("Visibility → "+v);refresh()}));
- const link=location.href.split("#")[0]+"#p="+p.id;b.append(fld("Preview link",link,{ro:1}),btn("Copy link","w",()=>copy(link,"Link copied"),"link"));
+function pShare(b){const p=P();if(!p){b.append(empty("share","Build a project first."));return}
+ b.append(banner("<b>Sharing is coming soon.</b> This project is private in this browser — nobody else can open it yet, and there is no share link."));
+ b.append(sl("Visibility label (local only)"),seg(["Private","Workspace","Public"],cap(p.vis),v=>{p.vis=v.toLowerCase();savePR();aud("Visibility label → "+v);refresh()}));
+ b.append(note2("The label above is saved on this device only. It does not share the project or change who can open it."));
  b.append(sl("Collaborators"),row2(u.full+" (you)",u.email,E("span","bd","Owner")));
- p.collabs.forEach(c=>{const r=row2(c.e,"");r.append(E("span","bd",c.r));r.append(icoBtn("x","Remove",()=>{p.collabs=p.collabs.filter(x=>x.e!==c.e);savePR();refresh()}));b.append(r)});
- const l=fld("Invite by email","",{type:"email",ph:"teammate@company.com"});const i=l.querySelector(".fi");b.append(l,pickRow("Role","share_role",["Editor","Viewer"],"Editor"),btn("Invite","w",()=>{const v=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(v)){note("Enter a valid email");return}if(p.collabs.some(c=>c.e===v)){note("Already invited");return}p.collabs.push({e:v,r:g("share_role","Editor")});savePR();aud("Shared “"+p.name+"” with "+v);note("Invite sent");refresh()}))}
-function pPublish(b){const p=P();p.slug=p.slug||slug(p.name);const url=()=>"https://"+p.slug+"."+HOST;
- b.append(banner("Demo publish: this records the state in the shell. Connect hosting to make the URL real."));
- b.append(fld("Subdomain",p.slug,{on:v=>{p.slug=slug(v);savePR();refresh()}}));b.append(kv("Your URL",url()));
- b.append(sl("Who can visit"),seg(["Public","Workspace","Private"],cap(p.pubvis||(g("applvl","Workspace only")==="Workspace only"?"workspace":String(g("applvl","public")).toLowerCase())),v=>{p.pubvis=v.toLowerCase();savePR();refresh()}));
- const pb=btn(p.pub?"Update":"Publish","w",async()=>{
-  if(g("pv_pub",true)===false){note("Publishing is off in Privacy & security (Members can publish apps)");return}
-  if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Publish projects","publish this project")))return;
-  if(g("ap_ext",true)===false&&/fetch\s*\(|XMLHttpRequest|https?:\/\//.test(genHTML(p))){note("Blocked: this app calls external services, which is off in App permissions");return}
-  if(g("pv_scan",true)!==false&&/sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*["'][^"']{12,}/i.test(genHTML(p))){note("Blocked: possible exposed secret found. Remove it before publishing.");return}
-  const doPub=()=>{pb.disabled=true;pb.textContent="Publishing…";setTimeout(()=>{p.pub=true;p.pubAt=Date.now();touch(p);aud("Published “"+p.name+"”");if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project published",{project:p.name,url:url()});note("Published to "+url());paintLB();refresh()},1100)};
-  if(g("ap_rev",false))ask("Review before publishing","Check the preview once. Publish “"+p.name+"” now?","Publish",false,doPub);else doPub();
- },"pub");b.append(pb);
- if(p.pub){b.append(sl("Live"),kv("URL",url()),kv("Last published",ago(p.pubAt||Date.now())),btn("Copy URL","g w",()=>copy(url(),"URL copied"),"copy"),btn("Unpublish","d w",()=>ask("Unpublish?","The URL stops working.","Unpublish",true,()=>{p.pub=false;savePR();aud("Unpublished “"+p.name+"”");paintLB();refresh()})))}}
-function pHistory(b){const p=P();if(!p.hist.length){b.append(empty("hist","No versions yet."));return}p.hist.forEach(h=>{const r=row2("Version "+h.n,h.msg+" · "+ago(h.t));r.append(icoBtn("star","Bookmark",()=>{h.star=!h.star;savePR();refresh()}),icoBtn("hist","Restore",()=>ask("Restore version "+h.n+"?","Your current version stays in history.","Restore",false,()=>{p.hist.unshift({n:p.hist.length+1,msg:"Restored version "+h.n,t:Date.now()});touch(p);note("Restored version "+h.n);refresh()})));if(h.star)r.querySelector(".ri2 svg").style.color="#f59e0b";b.append(r)})}
-function pComments(b){const p=P();const l=fld("Add a comment","",{area:1,ph:"Leave feedback for collaborators"});const i=l.querySelector("textarea");i.style.height="90px";b.append(l,btn("Post comment","w",()=>{const v=i.value.trim();if(!v)return;p.comments.unshift({id:rid(),t:v,tm:Date.now()});savePR();refresh()}));if(!p.comments.length)b.append(empty("chat","No comments yet."));p.comments.forEach(c=>{const r=row2(c.t,u.name+" · "+ago(c.tm));r.append(icoBtn("trash","Delete comment",()=>{p.comments=p.comments.filter(x=>x.id!==c.id);savePR();refresh()}));b.append(r)})}
-function pDrafts(b){const p=P();b.append(btn("New draft","w",()=>ask("New draft","Name your draft.","Create",false,n=>{p.drafts.push({id:rid(),n});savePR();refresh()},{ph:"e.g. New hero section",req:1}),"plus"));
- p.drafts.forEach(d=>{const r=row2(d.n,d.cur?"Current":"Draft");if(!d.cur){r.append(icoBtn("check","Accept draft",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();aud("Draft accepted: "+d.n);note("Draft accepted into Main");refresh()}),icoBtn("x","Reject draft",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();refresh()}))}b.append(r)})}
-function pAnalytics(b,f){const p=P();f.tab=f.tab||"Visits";b.append(seg(["Visits","Sources","SEO"],f.tab,v=>{f.tab=v;refresh()}));if(!p.pub){b.append(empty("analytics","Publish your project to start collecting analytics."),btn("Publish","w",()=>push("Publish",pPublish)));return}b.append(kv("Visitors","0"),kv("Page views","0"),note2(f.tab==="SEO"?"Add a title and description in Settings to improve search results.":"No traffic yet. Share your URL to get started."))}
-function pDatabase(b){const p=P();if(!p.db){b.append(card("<b>Add a database</b><small>Store users, content and files with the built-in backend.</small>"),btn("Enable database","w",()=>{p.db=true;savePR();aud("Database enabled for “"+p.name+"”");note("Database enabled");refresh()},"db"));return}
- b.append(sl("Tables"),empty("db","No tables yet."),sl("Manage"));
- [["SQL editor",()=>push("SQL editor",pSql)],["Scheduled jobs",()=>push("Scheduled jobs",pEmpty("clock","No scheduled jobs."))],["Edge functions",()=>push("Edge functions",pEmpty("bolt","No edge functions."))],["Backups",()=>push("Backups",pEmpty("hist","No backups yet."))],["Access policies",()=>push("Access policies",pEmpty("shd","No policies. Tables are private by default."))],["Settings",()=>push("Database settings",bb=>{bb.append(kv("Region",g("region","US East")),btn("Remove database","d w",()=>ask("Remove database?","All tables and data are deleted.","Remove",true,()=>{p.db=false;savePR();pop()})))})]].forEach(([n,fn])=>b.append(navRow(null,n,{on:fn})))}
-function pSql(b){const l=fld("Query","select * from profiles limit 10;",{area:1});const out=E("div","cod","Results appear here.");b.append(l,btn("Run","w",()=>{out.textContent="No tables exist yet, so there is nothing to query ."},"play"),out)}
-function pUsers(b){const p=P();b.append(kv("App users","0"),sl("Sign-in methods"));["Email","Google","Apple","Microsoft","Phone"].forEach(m=>b.append(tog(m,"","au_"+p.id+m,m==="Email")));b.append(empty("people","No users have signed up yet."))}
-function pStorage(b){const p=P();b.append(btn("New bucket","w",()=>ask("New bucket","Bucket name","Create",false,n=>{p.buckets.push({id:rid(),n:slug(n),pub:false});savePR();refresh()},{ph:"avatars",req:1}),"plus"));if(!p.buckets.length)b.append(empty("storage","No buckets yet."));p.buckets.forEach(k=>b.append(navRow("storage",k.n,{val:k.pub?"Public":"Private",on:()=>pick(k.n,["Public","Private","Delete bucket"],k.pub?"Public":"Private",v=>{if(v==="Delete bucket")p.buckets=p.buckets.filter(x=>x.id!==k.id);else k.pub=v==="Public";savePR();refresh()})})))}
-function pSecrets(b){const p=P();b.append(note2("Secret values are kept in memory only on this device and are never saved to disk."));b.append(btn("Add secret","w",()=>push("Add secret",bb=>{const n=fld("Name","",{ph:"STRIPE_KEY"}),v=fld("Value","",{type:"password"});bb.append(n,v,btn("Save","w",()=>{const nm=n.querySelector(".fi").value.trim().toUpperCase().replace(/\W+/g,"_");if(!nm){note("Enter a name");return}if(!p.secrets.includes(nm))p.secrets.push(nm);p.secv[nm]=v.querySelector(".fi").value;savePR();aud("Secret added: "+nm);pop();refresh()}))}),"plus"));
+ if(p.collabs&&p.collabs.length)b.append(note2(p.collabs.length+" email(s) were saved locally by an older version. No invite was ever sent to them."));
+ b.append(btn("Invite teammates — coming soon","g w",()=>note("Invites are coming soon. No email has been sent."),"people"));
+ b.append(btn("Download index.html to share the code","w",()=>download("index.html",genHTML(p),"text/html"),"dl"))}
+function pPublish(b){const p=P();if(!p){b.append(empty("pub","Build a project first."));return}
+ b.append(banner("<b>Publishing is coming soon.</b> Hosting is not connected yet, so this project has no public URL and nothing is live."));
+ b.append(note2("When publishing launches you will get a real link here. Until then, download the project and host it anywhere, or keep editing it in KRISHN STUDIO."));
+ b.append(btn("Download index.html","w",()=>download("index.html",genHTML(p),"text/html"),"dl"));
+ b.append(btn("Copy code","g w",()=>copy(genHTML(p),"Code copied"),"copy"));
+ if(p.pub)b.append(note2("An older version marked this project as published locally. That was only a label on this device — it was never live on the internet."))}
+function pHistory(b){const p=P();if(!p||!p.hist.length){b.append(empty("hist","No versions yet. Build or edit this project and versions will appear here."));return}
+ b.append(note2("Versions with a saved snapshot can be restored. Restoring keeps your current version in history."));
+ p.hist.forEach(h=>{const r=row2("Version "+h.n,h.msg+" · "+ago(h.t)+(h.html?"":" · no snapshot saved"));
+  r.append(icoBtn("star","Bookmark",()=>{h.star=!h.star;savePR();refresh()}),
+   icoBtn("hist","Restore",()=>{if(!h.html){note("No snapshot was saved for version "+h.n+", so it cannot be restored.");return}
+    ask("Restore version "+h.n+"?","Your current version stays in history.","Restore",false,()=>{
+     const curHtml=genHTML(p);
+     p.hist.unshift({n:p.hist.length+1,msg:"Restored version "+h.n,t:Date.now(),html:h.html});
+     if(curHtml&&curHtml!==h.html)p.hist.splice(1,0,{n:p.hist.length,msg:"Before restore",t:Date.now(),html:curHtml.length<=250000?curHtml:undefined});
+     p.generatedHtml=h.html;p.files=[{name:"index.html",size:Math.max(1,Math.round(h.html.length/102.4)/10)+" KB"}];
+     touch(p);note("Restored version "+h.n);refresh()})}));
+  if(h.star)r.querySelector(".ri2 svg").style.color="#f59e0b";b.append(r)})}
+function pComments(b){const p=P();b.append(note2("Comments are private notes on this device for now — collaborators cannot see them yet (sharing is coming soon)."));const l=fld("Add a comment","",{area:1,ph:"Leave feedback for collaborators"});const i=l.querySelector("textarea");i.style.height="90px";b.append(l,btn("Post comment","w",()=>{const v=i.value.trim();if(!v)return;p.comments.unshift({id:rid(),t:v,tm:Date.now()});savePR();refresh()}));if(!p.comments.length)b.append(empty("chat","No comments yet."));p.comments.forEach(c=>{const r=row2(c.t,u.name+" · "+ago(c.tm));r.append(icoBtn("trash","Delete comment",()=>{p.comments=p.comments.filter(x=>x.id!==c.id);savePR();refresh()}));b.append(r)})}
+function pDrafts(b){const p=P();b.append(note2("Draft branches are coming soon. Draft names below are local labels only — accepting one does not merge any code."));b.append(btn("New draft","w",()=>ask("New draft","Name your draft.","Create",false,n=>{p.drafts.push({id:rid(),n});savePR();refresh()},{ph:"e.g. New hero section",req:1}),"plus"));
+ p.drafts.forEach(d=>{const r=row2(d.n,d.cur?"Current":"Draft");if(!d.cur){r.append(icoBtn("check","Remove draft label",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();note("Draft label removed — no code was merged");refresh()}),icoBtn("x","Reject draft",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();refresh()}))}b.append(r)})}
+function pAnalytics(b){b.append(empty("analytics","Analytics is coming soon. It will start when publishing launches — there are no visitor numbers yet."))}
+function pDatabase(b){const p=P();b.append(card("<b>Database — coming soon</b><small>A built-in backend for users, content and files is not connected yet. Nothing is stored on a server for this project today.</small>"));
+ if(p&&p.db)b.append(btn("Remove old local database label","g w",()=>{p.db=false;savePR();note("Local label removed");refresh()}))}
+function pUsers(b){b.append(empty("people","App users is coming soon. Sign-in for your published app is not connected yet, so nobody can sign up to this project today."))}
+function pStorage(b){const p=P();b.append(card("<b>Storage — coming soon</b><small>File buckets are not connected yet. No files are uploaded or stored for this project today.</small>"));
+ if(p&&p.buckets&&p.buckets.length)b.append(note2("Bucket names saved locally by an older version: "+p.buckets.map(k=>k.n).join(", ")+". They hold no files."))}
+function pSecrets(b){const p=P();b.append(note2("Secret values are kept in memory only on this device and are never saved to disk. They are not sent anywhere — project backends are coming soon."));b.append(btn("Add secret","w",()=>push("Add secret",bb=>{const n=fld("Name","",{ph:"STRIPE_KEY"}),v=fld("Value","",{type:"password"});bb.append(n,v,btn("Save","w",()=>{const nm=n.querySelector(".fi").value.trim().toUpperCase().replace(/\W+/g,"_");if(!nm){note("Enter a name");return}if(!p.secrets.includes(nm))p.secrets.push(nm);p.secv[nm]=v.querySelector(".fi").value;savePR();aud("Secret added: "+nm);pop();refresh()}))}),"plus"));
  if(!p.secrets.length)b.append(empty("key","No secrets yet."));p.secrets.forEach(nm=>{const r=row2(nm,"••••••••");r.append(icoBtn("trash","Delete secret",()=>ask("Delete "+nm+"?","","Delete",true,()=>{p.secrets=p.secrets.filter(x=>x!==nm);delete p.secv[nm];savePR();refresh()})));b.append(r)})}
-function pAI(b){const p=P();b.append(tog("Enable AI features","Let your app call AI models","ai_"+p.id,false),pickRow("Default model","ai_model",MODELS.map(m=>m[0]),MODELS[0][0],{icon:"ai"}),sl("Usage"),kv("Requests","0"),kv("Spend","$0.00"))}
-function pAgent(b){const p=P();p.slug=p.slug||slug(p.name);b.append(note2("Publish this app as an MCP server so AI assistants can use it."),tog("Publish as MCP server","","agent_"+p.id,false,v=>aud("Agent integration "+(v?"on":"off")+" for “"+p.name+"”")),fld("Server URL","https://"+p.slug+"."+HOST+"/mcp",{ro:1}),btn("Copy URL","w",()=>copy("https://"+p.slug+"."+HOST+"/mcp","URL copied"),"copy"))}
-function pPayments(b){b.append(note2("Accept payments in your app. Test mode only until you go live."));["Stripe","Paddle"].forEach(n=>{const k="pay_"+P().id+n,on=g(k,false);b.append(navRow("pay",n,{val:on?"Connected":"Connect",on:()=>{if(on)ask("Disconnect "+n+"?","","Disconnect",true,()=>{st(k,false);refresh()});else ask("Connect "+n+"?","Demo: connects instantly in test mode.","Connect",false,()=>{st(k,true);aud("Connected "+n);refresh()})}}))})}
-function pEmails(b){if(u.plan==="Free"){locked(b,"paid",d=>{d.append(fld("Sender address","",{ph:"hello@yourapp.com"}),btn("Verify domain","w"))});return}const p=P();b.append(note2("Send transactional email from your app's own address."),fld("Sender address",p.mail||"",{ph:"hello@yourapp.com",on:v=>{p.mail=v;savePR()}}),btn("Verify domain","w",()=>note("Add the DNS records to verify")))}
-let secRun=false;
-function pSecurityProj(b){b.append(btn(secRun?"Scanning…":"Run security scan","w",()=>{if(secRun)return;secRun=true;refresh();setTimeout(()=>{secRun=false;P().scan=Date.now();savePR();refresh();note("Scan finished")},1200)},"shd"));const p=P();if(p.scan)b.append(kv("Last scan",ago(p.scan)),kv("Findings","0"),note2("No issues found (scan)."));else b.append(empty("shd","No scans yet."));b.append(tog("Sensitive data scanning","Look for leaked keys and personal data","pv_scan",true))}
+function pAI(b){const p=P();b.append(card("<b>AI in your app — coming soon</b><small>Letting your published app call AI models is not connected yet.</small>"),tog("Enable AI features","Preference saved locally; applies when this launches","ai_"+(p?p.id:"none"),false))}
+function pAgent(b){b.append(empty("mcp","Agent integrations are coming soon. This app cannot be published as an MCP server yet, so there is no server URL."))}
+function pPayments(b){b.append(note2("Payments in your app are coming soon. Stripe and Paddle are not connected — your app cannot take payments yet."));
+ ["Stripe","Paddle"].forEach(n=>b.append(navRow("pay",n,{val:"Coming soon",chev:false,on:()=>note(n+" is not connected yet. Nothing was linked.")})))}
+function pEmails(b){b.append(empty("mail","Emails are coming soon. Sending transactional email from your app is not connected yet."))}
+function pSecurityProj(b){const p=P();b.append(note2("Basic local check: scans this project's code on your device for obvious exposed-secret patterns. It is not a full security scan."));
+ b.append(btn("Run local secret check","w",()=>{if(!p)return;const html=genHTML(p);const hits=(html.match(/sk-[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*["'][^"']{12,}/gi)||[]).length;p.scan=Date.now();p.scanHits=hits;savePR();refresh();note(hits?hits+" possible exposed secret(s) found":"No obvious exposed secrets found")},"shd"));
+ if(p&&p.scan)b.append(kv("Last check",ago(p.scan)),kv("Possible exposed secrets",""+(p.scanHits||0)),note2(p.scanHits?"Remove real keys from the project code and rotate them.":"No obvious exposed secrets found by this basic check."));
+ else b.append(empty("shd","No checks yet."));
+ b.append(tog("Sensitive data scanning","Basic local check for possible secrets in project code","pv_scan",true))}
 function pUsage(b,f){f.tab=f.tab||"All";b.append(seg(["All","Build","Run"],f.tab,v=>{f.tab=v;refresh()}));const rows=usage.filter(x=>(f.tab==="All"||x.kind===f.tab)&&(!x.proj||x.proj===P().name));if(!rows.length){b.append(empty("usage","No credit usage for this project yet."));return}b.append(kv("Total",Math.round(rows.reduce((a,x)=>a+x.c,0)*10)/10+" credits"));rows.slice(0,30).forEach(x=>b.append(E("div","kv",`<span>${esc(x.kind)} · ${ago(x.t)}</span><b>${x.c}</b>`)))}
 function pProjSettings(b){const p=P();b.append(navRow("gear","General",{on:()=>push("General",pGeneral)}),navRow("ins","Instructions",{on:()=>push("Instructions",pInstr("ins_"+p.id,"for this project"))}),navRow("web","Domains",{on:()=>push("Domains",pDomains("dom_"+p.id))}),navRow("git","Git",{on:()=>push("Git",pGit("git_"+p.id))}),navRow("dv","Developer",{on:()=>push("Developer",pDeveloper)}));if(p.db)b.append(navRow("key","Secrets",{on:()=>push("Secrets",pSecrets)}),navRow("aud","Logs",{on:()=>push("Logs",pEmpty("aud","No logs yet."))}))}
 function pGeneral(b){const p=P();b.append(fld("Project name",p.name,{on:v=>{v=v.trim();if(!v)return;p.name=v;savePR();paintLB();note("Renamed")}}),pickRow("Visibility","gv_"+p.id,["Private","Workspace","Public"],cap(p.vis),{cb:v=>{p.vis=v.toLowerCase();savePR()}}),btn("Remix project","g w",()=>{remix(p);note("Remixed into Projects")},"copy"),btn("Delete project","d w",()=>delProject(p,()=>closePages()),"trash"))}
@@ -1735,9 +1757,22 @@ function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.len
 
 function pCommunity(b){b.append(note2("Meet other builders, share projects and get help."));[["Discord","chat","discord"],["X (Twitter)","link","x"],["YouTube","play","youtube"]].forEach(([n,k,l])=>b.append(navRow(k,n,{on:()=>openLink(LINKS[l],n+" link")})));b.append(navRow("star","Showcase",{sub:"See what others have built",on:()=>note("Showcase isn't set up yet")}))}
 
-const FAQ=[["How do credits work?","Your balance and daily reset are shown in Plans & credit usage."],["How do I publish a project?","Open a project from Library, then tap Publish. You can choose who can visit."],["Can I use my own domain?","You can add and DNS-check a domain under Domains. Custom domains for published projects are coming soon."],["How do I invite teammates?","Team workspaces are coming soon. For now, share the KRISHN STUDIO link from Get free credits."],["Where is my data stored?","Settings sync to your account on our server. Projects and chats are stored in this browser; export them from Data controls."],["How do I delete my account?","Account settings → your profile → Danger zone. Deletion is permanent."]];
+const FAQ=[["How do credits work?","Your balance and daily reset are shown in Plans & credit usage. Free gives 30 credits every day; chat costs 1, builds cost more (see Plans)."],["How do I publish a project?","Publishing to a public URL is coming soon — it is not live yet, so no project has a public link today. You can download your project's index.html from the project Code tab and host it anywhere."],["Can I use my own domain?","You can add and DNS-check a domain under Domains. Custom domains for published projects are coming soon."],["How do I invite teammates?","Team workspaces and project sharing are coming soon. For now, share the KRISHN STUDIO link from Get free credits — it does not give anyone access to your projects."],["Where is my data stored?","Settings sync to your account on our server. Projects and chats are stored in this browser under your account; export them from Data controls. Logging out clears them from this device."],["How do I delete my account?","Account settings → your profile → Danger zone. Deletion is permanent and clears this device's local data."]];
+const DOCS=[["Getting started","Describe what you want on Home — a website, app, game, paper-cut video or ad — and KRISHN STUDIO builds it. Pick the type (Website/App/Game/Video/Ads/Model) and 2D or 3D before sending. Vague requests get a short clarifying question first."],["Build vs Plan mode","Build mode creates the project. Plan mode only chats and plans — nothing is built and no build credits are spent."],["Credits","Free: 30 credits every day, reset daily. Chat 1 · Video/Ads 8 · Website 10 · App/Game 12 · Edit 5 · 3D adds 15. Model creation is Pro only. Failed builds are refunded. Your live balance is in the profile menu and Plans & credit usage."],["Editing a project","Open a project from Library, then ask in chat for a change (for example “make the header dark”). Edits create a new version in History; versions with a saved snapshot can be restored."],["Projects & chats storage","Projects and chats live in this browser, keyed to your account. They do not sync to other devices yet. Export a copy from Workspace settings → Data controls. Logging out clears them from this device."],["Publishing & sharing","Publishing to a public URL and sharing projects with teammates are coming soon — neither is live yet. Until then, download index.html from the Code tab to host your project yourself."],["Connectors","Open Connectors from Profile to connect apps. A connector shows Connected only after the provider approves access or the server verifies it."],["Payments","Pro and Business are paid through Cashfree (UPI, cards, netbanking). Your plan activates automatically after Cashfree confirms payment. Downgrading to Free inside the app is coming soon."]];
+const LEGAL={
+ "Terms & privacy":["Terms & privacy — summary","Full Terms and Privacy Policy pages are being prepared and will be published here. Until then, this summary describes how KRISHN STUDIO works today: you sign in with Clerk; settings sync to your account on our server; projects and chats are stored in your browser under your account and are cleared from the device when you log out; payments are processed by Cashfree and we never see your card or UPI details; your content is not used to train AI models. AI output can be wrong — check generated code before using it commercially."],
+ "Security":["Security — summary","Login is handled by Clerk. API keys you create can read your account and credits — keep them secret and revoke any you no longer use (Workspace settings → API keys). The in-app secret check is a basic local pattern scan, not a full security audit. Never paste real passwords or payment keys into a project or chat."],
+ "Platform rules":["Platform rules — summary","Build things you have the right to build. Do not use KRISHN STUDIO for spam, phishing, harassment, or illegal content, and do not try to extract other users' data or bypass credit and plan limits. Accounts that abuse the service may be suspended. Report abuse from Support → Report abuse."]
+};
+function supportSheet(){sheet("Support",b=>{b.append(
+ navRow("help","Help center",{sub:"Answers to common questions",on:()=>{shut();push("Help center",pHelp)}}),
+ navRow("book","Documentation",{sub:"How KRISHN STUDIO works",on:()=>{shut();push("Documentation",pDocs)}}),
+ navRow("mail","Contact support",{sub:"Support email is not set up yet",on:()=>note("Support email isn't set up yet — the Help center covers most questions")}),
+ navRow("flag","Report abuse",{on:()=>{shut();push("Report abuse",pAbuse)}}),
+ navRow("sec","Status",{sub:"Live check of the KRISHN STUDIO API",on:()=>{shut();push("Status",pStatus)}}),
+ navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}))})}
 function pHelp(b){const l=fld("Search help","",{ph:"Search the help center"});const i=l.querySelector(".fi");const out=E("div","faq");b.append(l,out);const draw=()=>{const q=i.value.toLowerCase();out.innerHTML=FAQ.filter(x=>!q||(x[0]+x[1]).toLowerCase().includes(q)).map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join("")||'<div class="emp">No matching articles.</div>'};i.oninput=draw;draw();b.append(navRow("mail","Contact support",{on:()=>note("Support email isn't set up yet")}))}
-function pAbuse(b){b.append(fld("What are you reporting?","",{ph:"Paste the URL"}),pickRow("Reason","abuse_r",["Spam","Phishing","Harassment","Illegal content","Other"],"Spam"),fld("Details","",{area:1,ph:"Tell us what happened"}),btn("Submit report","w",()=>{aud("Abuse report submitted");note("Report submitted. Thank you.");pop()}))}
+function pAbuse(b){b.append(fld("What are you reporting?","",{ph:"Paste the URL"}),pickRow("Reason","abuse_r",["Spam","Phishing","Harassment","Illegal content","Other"],"Spam"),fld("Details","",{area:1,ph:"Tell us what happened"}),btn("Submit report","w",()=>{aud("Abuse report noted locally");note("Report saved on this device. Online reporting is coming soon — it has not been sent yet.");pop()}))}
 function pStatus(b){
  const api=window.KRISHN_AUTH?.apiBaseUrl||"https://krishn-studio-api.shouryepratapsingh.workers.dev";
  const rows={};["App","API","AI generation","Credits"].forEach(n=>{const r=E("div","stt");r.innerHTML="<i></i>"+n+"<span>Checking…</span>";rows[n]=r;b.append(r)});
@@ -1746,7 +1781,7 @@ function pStatus(b){
  fetch(api+"/health").then(r=>{set("API",r.ok,r.ok?"Operational":"Degraded");set("AI generation",r.ok,r.ok?"Operational":"Degraded");set("Credits",r.ok,r.ok?"Operational":"Degraded")}).catch(()=>{set("API",false,"Unreachable");set("AI generation",false,"Unreachable");set("Credits",false,"Unreachable")});
 }
 function pDocs(b){b.append(E("div","faq",DOCS.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join("")))}
-function pLegal(n){return b=>{b.append(E("div","doc",`<h3>${esc(LEGAL[n][0])}</h3>${esc(LEGAL[n][1])}`))}}
+function pLegal(n){return b=>{const d=LEGAL[n]||[n,"This page is being prepared."];b.append(E("div","doc",`<h3>${esc(d[0])}</h3><p>${esc(d[1])}</p>`))}}
 const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["App","A habit tracker with streaks and a weekly chart"],["App","A booking app for a barber shop with time slots"],["App","A personal finance dashboard with budgets and charts"],["Ads","A 15 second paper-cut ad for a chai shop"],["Game","A one-button reaction game with a high score"],["Website","A pricing page with three tiers and a monthly/yearly toggle"]];
 function pPrompts(b){b.append(note2("Tap a prompt to drop it into the prompt box."));PROMPTS.forEach(([t,p])=>b.append(navRow(null,p,{sub:t,on:()=>{closePages();shut();go(0);setG(GT,t);ta.value=p;ta.focus()}})))}
 function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
@@ -1774,7 +1809,7 @@ $("#pfl").addEventListener("click",e=>{const b=e.target.closest('[data-k="appear
 updInbox();
 
 // ===== v2 library: search, filters, pins, ⋯ menus, project + template demos =====
-const FLT=["All","Recents","Created by me","Shared with me","Published"];
+const FLT=["All","Recents","Created by me","Shared with me"];
 let flt=g("flt","All");
 const TPD=["landing","dash","portfolio"];
 const tplRemoved=()=>g("tplrm",[]);
@@ -1785,14 +1820,14 @@ const TP=()=>LB.s.map((s,i)=>({id:"t"+i,name:s[0],sub:s[1],w:s[2],demo:TPD[i]||"
 // filter chips under the Projects / Saved tabs
 const fl=E("div","flt");fl.id="flt";FLT.forEach(n=>{const c=E("button","chip",esc(n));c.dataset.f=n;c.onclick=()=>{flt=n;st("flt",n);paintLB()};fl.append(c)});$(".lt").after(fl);
 
-const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}${o.pub?'<span class="pubb">Published</span>':""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`;
+const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`;
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
- if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem("krishn-chats")||"[]")}catch(e){}
+ if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
   lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
   lc.textContent=chats.length?chats.length+" saved chat"+(chats.length===1?"":"s"):"No chats yet. Start a conversation from Home and it will be saved here."}
- else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);else if(flt==="Published")list=list.filter(p=>p.pub);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+ else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
   lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
- else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=t.length+" saved template"+(t.length===1?"":"s")+" · bookmark any template to save more"}};
+ else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project"}};
 
 // open / long-press / right-click / ⋯
 const lgEl=$("#lg");let lpT=0,lpF=false;
@@ -1814,7 +1849,7 @@ function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(
    navRow("gear","Settings",{chev:false,on:()=>{shut();cur=p;push("Settings",pProjSettings)}}),
    hr(),navRow("trash","Delete",{cls:"red",chev:false,on:()=>{shut();delProject(p)}}))});return}
  const t=TP().find(x=>x.id===c.dataset.tpl);if(!t)return;sheet(t.name,b=>{b.append(
-   navRow("eye","Preview",{chev:false,on:()=>{shut();push("Preview",bb=>{bb.append(note2("Template preview"));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.style.width="min(100%,390px)";fr.srcdoc=(DEMOS[t.demo]||DEMOS.site)(esc(t.name));bb.append(fr)})}}),
+   navRow("eye","Preview",{chev:false,on:()=>{shut();push("Preview",bb=>{bb.append(note2("Starter template demo — not a published project"));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.style.width="min(100%,390px)";fr.srcdoc=(DEMOS[t.demo]||DEMOS.site)(esc(t.name));bb.append(fr)})}}),
    navRow("copy","Remix",{chev:false,on:()=>{shut();const o=mkProj(t.name,t.w,"Edited just now",t.demo);PR.unshift(o);savePR();lt="p";paintLB();note("Remixed into Projects")}}),
    navRow("star","Remove from Saved",{cls:"red",chev:false,on:()=>{shut();st("tplrm",[...tplRemoved(),t.name]);paintLB()}}))})}
 
@@ -1828,6 +1863,16 @@ addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerC
  if(e.key!=="Escape")return;if(!dl.hidden){closeDlg();e.stopImmediatePropagation();return}if(!shs.hidden){shut();e.stopImmediatePropagation();return}if(!pg.hidden){pop();e.stopImmediatePropagation()}},true);
 
 paintLB();
+// Chat title sheet rows open the matching project screen.
+window.KRISHN_OPEN_PROJECT=()=>{if(cur)push(()=>cur.name,pProject)};
+window.KRISHN_PROJECT_PAGE=function(k){
+ const map={drafts:["Drafts",pDrafts],files:null,analytics:["Analytics",pAnalytics],db:["Database",pDatabase],people:["Users",pUsers],storage:["Storage",pStorage],ai:["AI",pAI],pay:["Payments",pPayments],mail:["Emails",pEmails],web:["Domains",null],shd:["Security",pSecurityProj],usage:["Usage",pUsage],gear:["Settings",pProjSettings],dv:["Developer",pDeveloper],hist:["History",pHistory],gift:["Get free credits",pReferral]};
+ if(k==="conn"){openCN();return}
+ if(k==="gift"){push("Get free credits",pReferral);return}
+ if(!cur){note("Build a project first — then this opens for that project");return}
+ if(k==="files"){push(()=>cur.name,(b,f)=>{f.tab="Files";pProject(b,f)});return}
+ if(k==="web"){push("Domains",pDomains("dom_"+cur.id));return}
+ const m=map[k];if(m&&m[1])push(m[0],m[1]);else note("Coming soon")};
 
 })();
 </script>
@@ -1868,6 +1913,19 @@ paintLB();
    if(!window.Clerk)throw new Error("Clerk SDK did not initialize.");await window.Clerk.load();return window.Clerk
   };
   const clerk=await getClerk();if(!clerk.isSignedIn||!clerk.session){goLogin();return}
+  const _uid=clerk.user?.id||"";
+  if(_uid&&_uid!==window.KRISHN_UID){
+   try{
+    if(!window.KRISHN_UID){
+     // First run after the per-user storage update: claim legacy unkeyed
+     // data for this account, then remove the unkeyed copies.
+     ["v2","krishn-chats"].forEach(base=>{const legacy=localStorage.getItem(base);if(legacy!=null&&localStorage.getItem(base+":"+_uid)==null)localStorage.setItem(base+":"+_uid,legacy);localStorage.removeItem(base)});
+    }
+    localStorage.setItem("krishn-last-user",_uid);
+   }catch(e){}
+   location.reload();return;
+  }
+  if(_uid){try{localStorage.removeItem("v2");localStorage.removeItem("krishn-chats")}catch(e){}}
   const sessionToken=await clerk.session.getToken();if(!sessionToken){await clerk.signOut();goLogin();return}
   const user=clerk.user||{},full=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||"KRISHN STUDIO user",email=user.primaryEmailAddress?.emailAddress||user.emailAddresses?.[0]?.emailAddress||"",name=user.firstName||user.username||full.split(" ")[0]||"User";
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
@@ -1881,15 +1939,34 @@ paintLB();
 </script>
 
 <script>
-history.replaceState({krishn:0},'');
-document.addEventListener('click',e=>{const el=e.target.closest('button,a,[data-act]');if(el)history.pushState({krishn:1},'')},true);
-window.addEventListener('popstate',()=>{
-  const vis=id=>{const el=document.getElementById(id);return el&&!el.hidden};
-  if(vis('shs')){document.getElementById('shk')?.click();return}
-  if(vis('cn')){document.getElementById('cn').hidden=true;document.getElementById('cnk')&&(document.getElementById('cnk').hidden=true);return}
-  if(vis('cw')){document.getElementById('cw').hidden=true;return}
-  if(document.body.dataset.tab&&document.body.dataset.tab!=='0'){document.querySelectorAll('.tab')[0]?.click()}
-});
+// Mobile back button: close only the top-most open layer, in z-order.
+// A single sentinel history entry is armed on load and re-armed after each
+// back that closed a layer (or on the next tap), so back never exits the
+// app while a sheet/page/chat is open, and never spams history per click.
+(function(){
+ const vis=el=>!!el&&!el.hidden;
+ const arm=()=>{try{if(!history.state||history.state.krishn!==1)history.pushState({krishn:1},"")}catch(e){}};
+ arm();
+ document.addEventListener("click",arm,true);
+ window.addEventListener("popstate",()=>{
+  const dlg=document.querySelector(".dlg"),dlk=document.querySelector(".dlk");
+  const shs=document.querySelector(".shs"),shk=document.querySelector(".shk:not(.dlk)");
+  const cn=document.getElementById("cn"),pg=document.querySelector(".pgx"),sp=document.getElementById("sp");
+  const cws=document.getElementById("cws"),cw=document.getElementById("cw"),menu=document.getElementById("menu");
+  let closed=true;
+  if(vis(dlg)&&vis(dlk))dlk.click();
+  else if(vis(shs)&&vis(shk))shk.click();
+  else if(vis(cn)){const x=document.getElementById("cnx");if(x)x.click();else cn.hidden=true}
+  else if(vis(pg)){const x=document.getElementById("pgx");if(x)x.click();else pg.hidden=true}
+  else if(vis(sp)){const x=document.getElementById("spx");if(x)x.click();else sp.hidden=true}
+  else if(vis(cws)){const k=document.getElementById("cwk");if(k)k.click();else cws.hidden=true}
+  else if(vis(menu)){menu.hidden=true;const pf=document.getElementById("pf");if(pf)pf.setAttribute("aria-expanded","false")}
+  else if(vis(cw)){const x=document.getElementById("cwx");if(x)x.click();else cw.hidden=true}
+  else if(window.KRISHN_TAB&&window.KRISHN_TAB()!==0&&window.KRISHN_GO)window.KRISHN_GO(0);
+  else closed=false;
+  if(closed)arm();
+ });
+})();
 </script>
 </body>
 </html>
