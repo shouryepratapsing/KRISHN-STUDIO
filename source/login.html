@@ -52,7 +52,7 @@ input::placeholder{color:var(--ink3)}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
 .fine{margin:auto 8px 0;padding-top:28px;color:var(--ink3);font-size:12.5px;line-height:1.5}
 .fine a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;background:#16161a;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:70;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#16161a;color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 :root[data-theme="dark"] .toast{background:#3a3a3e}
 @media (min-width:700px){.app{max-width:560px}main{padding-top:18vh}.gr{font-size:44px}}
@@ -129,9 +129,13 @@ let email = '';
 let emailFlow = 'signin';
 let toastTimer;
 
+function shortMsg(m){m=String(m==null?"":m).trim();if(!m)return m;const w=m.replace(/[.…]+$/,"").split(/\s+/);if(/^opening\b/i.test(m))return "Opening";if(w.length<=2)return m.replace(/…$/,"");
+const R=[[/^opening\b/i,"Opening"],[/one-click|oauth|register an|not set up|isn'?t set|not connected yet|isn'?t connected/i,"Not ready"],[/coming soon/i,"Coming soon"],[/already running/i,"Already running"],[/credits? (finished|exhausted|khatam)|out of credits|no credits/i,"Credits finished"],[/payment failed/i,"Payment failed"],[/confirming|confirmation/i,"Confirming payment"],[/valid (10-digit|mobile|phone)/i,"Invalid number"],[/valid domain/i,"Invalid domain"],[/dns check failed/i,"DNS failed"],[/no dns record/i,"No record"],[/checking txt/i,"Checking…"],[/txt record not found/i,"Not found"],[/max \d+ (files|images)|limit/i,"Limit reached"],[/too (large|big)|se chhota|se chhoti|50 mb|200 kb/i,"Too large"],[/process nahi|not supported|unsupported/i,"Not supported"],[/build a project/i,"Build first"],[/signed in/i,"Signed in"],[/sign in/i,"Sign in"],[/blocked by permissions/i,"Blocked"],[/is required/i,"Required"],[/connection is working|api is online|check passed/i,"Working"],[/check did not pass|test failed|health check failed/i,"Test failed"],[/unreachable/i,"API unreachable"],[/couldn'?t copy/i,"Copy failed"],[/could not|couldn'?t|failed|nahi khuli/i,"Failed"],[/\bsaved\b/i,"Saved"],[/\bcopied\b/i,"Copied"],[/\bdeleted\b/i,"Deleted"],[/\bcreated\b/i,"Created"],[/\bsent\b/i,"Sent"],[/\bconnected\b/i,"Connected"],[/loading/i,"Loading"],[/isn'?t available|not available|isn'?t connected|not connected/i,"Not ready"]];
+for(const[r,v]of R)if(r.test(m))return v;
+return w.slice(0,2).join(" ").replace(/[—–:;,]+$/,"")}
 function toast(message) {
   const node = $('#toast');
-  node.textContent = message;
+  node.textContent = shortMsg(message);
   node.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => node.classList.remove('show'), 2600);
