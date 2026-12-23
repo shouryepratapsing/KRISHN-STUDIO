@@ -505,6 +505,57 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
  #cn .cnd{max-width:560px;width:100%;margin:0 auto}
 }
 
+
+/* 32 connector screen — full-height surface and a proper bottom action dock */
+#cn{padding:env(safe-area-inset-top,0px) 14px 0!important;height:100%;min-height:0;box-sizing:border-box;background:#161618}
+:root[data-theme="light"] #cn{background:#161618}
+#cnl{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;padding:0 0 env(safe-area-inset-bottom,0px);background:#161618;border-bottom:1px solid #48484e;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#cnl>.cnd{flex:1;min-height:100%;width:100%;box-sizing:border-box}
+#cn .cnlab{display:flex;align-items:center;justify-content:space-between;margin:18px 6px 8px;color:#c2c2c8;font-size:13px;font-weight:700;letter-spacing:.01em}
+#cn .cnlab small{font-size:12px;font-weight:600;color:#8d8d96}
+#cn .cngroup{background:#242428;border:1px solid #3a3a40;border-radius:18px;padding:2px 14px;margin:0 0 14px;overflow:hidden}
+#cn .cnr{min-height:70px;gap:13px;padding:10px 2px;border-bottom:1px solid #414147}
+#cn .cnr:last-child{border-bottom:0}
+#cn .cnr .cnt{width:42px;height:42px;border-radius:12px;flex:none}
+#cn .cnr .cnt.brand-logo{padding:6px;background:#fff}
+#cn .cnr .cnt img{width:30px;height:30px;object-fit:contain}
+#cn .cni b{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+#cn .cni small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.3;margin-top:3px;color:#a8a8b2}
+#cn .cnlink{font-size:14px;font-weight:650;padding:8px 0 8px 8px}
+#cn .cnlink:focus-visible,#cn .cnd button:focus-visible{outline:2px solid #76a5ff;outline-offset:3px}
+#cn .cnc{display:block;margin:8px 6px 4px;color:#9696a0;font-size:12px}
+#cn .cnc[hidden]{display:none}
+#cn .cnd{padding:8px 2px 0}
+#cn .cnd .cnx{padding-top:16px}
+#cn .cnd .cnx .cnt{width:58px;height:58px;border-radius:16px;margin:0 auto 12px;box-shadow:none}
+#cn .cnd .cnx .cnt.brand-logo{padding:7px}
+#cn .cnd .cnx .cnt img{width:42px;height:42px}
+#cn .cnd .cnx h3{font-size:24px;line-height:1.2;letter-spacing:-.035em}
+#cn .cnd .cnx .tag{max-width:480px;margin:7px auto 18px;font-size:14px;line-height:1.45;color:#b0b0b8}
+#cn .cnd .cnx-kicker{margin:0 4px 12px;text-align:center;color:#8f9aaa;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#cn .cnd .cnx-info{margin:0 2px 10px;padding:14px 14px 8px;border:1px solid #38383e;border-radius:18px;background:#202024}
+#cn .cnd .cnx-info-heading{margin:0 0 8px;color:#f4f4f6;font-size:15px;font-weight:700}
+#cn .cnd .cnx-feature{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);color:#d6d6dc;font-size:13px;line-height:1.4}
+#cn .cnd .cnx-feature-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:#8fb6ff}
+#cn .cnd .cnx-sec{gap:11px;margin:10px 2px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:rgba(255,255,255,.025)}
+#cn .cnd .cnx-sec svg{width:19px;height:19px;margin-top:1px;opacity:.8}
+#cn .cnd .cnx-sec b{font-size:13.5px;line-height:1.3;font-weight:650}
+#cn .cnd .cnx-sec p{font-size:12.5px;line-height:1.42;margin-top:3px;color:#aeb0ba}
+#cn .cnd .cnx-info-symbol{display:grid;place-items:center;flex:none;color:#9aa8ba}
+#cn .cnd .cnx-status{display:flex;align-items:flex-start;gap:10px;margin:12px 3px 0;padding:11px 2px;color:#b7b7c0}
+#cn .cnd .cnx-status-dot{width:8px;height:8px;flex:none;margin:5px 0 0;border-radius:50%;background:#d2a45c;box-shadow:0 0 0 4px rgba(210,164,92,.12)}
+#cn .cnd .cnx-status b{display:block;font-size:12.5px;font-weight:650;color:#dedee3}
+#cn .cnd .cnx-status p{margin:3px 0 0;font-size:11.5px;line-height:1.4;color:#9e9ea8}
+#cn .cnd .cnx-terms{font-size:11px;line-height:1.45;margin:6px 0 0;padding:12px 2px 12px;color:#9696a0;border-top:1px solid #48484e}
+#cn .cnd .cnx-actions{
+ position:sticky;bottom:0;z-index:8;display:flex;flex-direction:column;gap:2px;
+ margin-top:auto;padding:12px 0 calc(5px + env(safe-area-inset-bottom,0px));
+ border-top:1px solid #48484e;background:#161618;
+}
+#cn .cnd .cnx-blue{position:relative;bottom:auto;z-index:1;flex:none;width:100%;min-height:56px;height:auto;border-radius:16px;margin:0;padding:15px 18px;font:650 16px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#3478f6;color:#fff;box-shadow:none}
+#cn .cnd .cnx-blue:disabled{opacity:.55}
+#cn .cnd .cnx-cancel{position:relative;bottom:auto;z-index:1;flex:none;width:100%;margin:0;padding:10px 16px;color:#d7d8df;font-size:14px;font-weight:600}
+@media(min-width:600px){#cn .cnd{max-width:560px;width:100%;margin:0 auto}}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
