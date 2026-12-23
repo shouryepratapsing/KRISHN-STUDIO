@@ -1372,7 +1372,7 @@ const CN_DETAIL={
 };
 
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
-function cnCount(){$("#cnc").textContent="32 connectors · "+cnOn.size+" connected"}
+function cnCount(){const connected=new Set([...cnOn,...Array.from(cnMine.keys())]).size;$("#cnc").textContent="32 connectors · "+connected+" connected"}
 function connectorLogo(x){
  const slug=x[5]||"";
  return '<span class="cnt brand-logo" aria-hidden="true"><img class="cn-logo" src="https://cdn.simpleicons.org/'+slug+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="background:'+x[2]+'" hidden>'+x[1]+'</span></span>';
