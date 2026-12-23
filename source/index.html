@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.21 -->
+<!-- krishn-build:2026-12-23.22 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -376,6 +376,33 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .cnx-row+.cnx-row{border-top:1px solid #3b3b3f}
 .cnx-link{color:#2f86f6;font-size:16px;font-weight:400;padding:10px 2px;min-height:60px;display:flex;align-items:center;text-align:left;width:100%;background:none;border:0;font-family:inherit}
 .cnx-disc{display:block;width:100%;min-height:52px;text-align:left;background:#2a2a2d;border:0;border-radius:18px;padding:2px 16px;margin:0 0 12px;color:#ff5570;font-size:16px;font-family:inherit}
+
+/* detail/info full screen 2026-12-23.22 */
+#cn{background:#161618}
+#cn .cngroup{background:#2c2c30}
+#cn .cnr{border-bottom:1px solid #48484e}
+#cn .cnlab{color:#a8a8b0}
+.cnd{position:relative;padding:8px 2px 40px;color:#f5f5f7;font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+.cnd-back{position:absolute;top:2px;left:0;width:48px;height:48px;border-radius:50%;background:#2c2c30;color:#f5f5f7;border:0;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer;z-index:5}
+.cnd .cnx{padding-top:18px}
+.cnd .cnx .cnt{width:72px;height:72px;border-radius:18px}
+.cnd .cnx h3{font-size:24px}
+.cnd .cnx .tag{color:#a8a8b0;font-size:15px;margin-bottom:28px}
+.cnd .cnx-lab{color:#a8a8b0;font-size:14px;margin:22px 4px 8px}
+.cnd .cnx-card{background:#2c2c30;border-radius:20px;padding:2px 18px}
+.cnd .cnx-row{min-height:64px;border-bottom:1px solid #48484e}
+.cnd .cnx-row:last-child{border-bottom:0}
+.cnd .cnx-row+.cnx-row{border-top:0}
+.cnd .cnx-ava{width:44px;height:44px;border-radius:50%;background:#161618;display:grid;place-items:center;font-weight:700;flex:none}
+.cnd .cnx-link{min-height:60px}
+.cnd .cnx-disc{background:#2c2c30;border-radius:20px;min-height:60px;padding:2px 18px}
+.cnd .cnx-sec p{color:#a8a8b0}
+.cnd .cnx-terms{border-top:1px solid #48484e;color:#a8a8b0}
+.cnx-perm{position:relative;flex:none}
+.cnx-perm-btn{background:none;border:0;color:#d8d8de;font:16px system-ui,-apple-system,Roboto,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;padding:10px 2px}
+.cnx-perm-menu{position:absolute;right:0;top:calc(100% + 4px);width:190px;background:#333338;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.55);padding:6px;z-index:20}
+.cnx-perm-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#f5f5f7;font:16px system-ui,-apple-system,Roboto,sans-serif;padding:14px 16px;border-radius:12px;cursor:pointer}
+.cnx-perm-menu button:active{background:#45454c}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -506,7 +533,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-23.21";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-23.22";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1255,13 +1282,16 @@ function updateConnectorState(name,verified){
  clearTimeout(rt);paintCN();
  toast(verified?name+" API check passed":name+" API check did not pass");
 }
+
+function cnFull(build){$("#cnsr").hidden=true;$("#cnt2").textContent="";$("#cnb").hidden=true;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
+function cnBackToList(){setView("all")}
 function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly);
  const item=CN.flatMap(group=>group[1]).find(entry=>entry[0]===name);
  const connectorId=item?.[6]||item?.[5];
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  const esc=window.KRISHN_UI.esc;
  const head='<div class="cnx">'+connectorLogo(item)+'<h3>'+esc(name)+'</h3><p class="tag">'+esc(item?.[3]||"")+'</p></div>';
- if(!config){const soon=window.KRISHN_API_CATALOG_STATUS==="loaded";window.KRISHN_UI.sheet("",s=>{const d=window.KRISHN_UI.E("div");d.innerHTML=head+'<p class="cnx-terms">'+(soon?esc(name)+" connector is coming soon — it is not ready to connect yet. Nothing is connected.":"Loading… try again in a moment.")+'</p>'+(soon?'<button class="cnx-blue" disabled>Coming soon</button><button class="cnx-cancel">Cancel</button>':"");const c=d.querySelector(".cnx-cancel");if(c)c.onclick=()=>window.KRISHN_UI.shut();s.append(d)});return}
+ if(!config){const soon=window.KRISHN_API_CATALOG_STATUS==="loaded";cnFull(wrap=>{const d=wrap;d.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head+'<p class="cnx-terms">'+(soon?esc(name)+" connector is coming soon — it is not ready to connect yet. Nothing is connected.":"Loading… try again in a moment.")+'</p>'+(soon?'<button class="cnx-blue" disabled>Coming soon</button><button class="cnx-cancel">Cancel</button>':"");const c=d.querySelector(".cnx-cancel");if(c)c.onclick=cnBackToList;d.querySelector(".cnd-back").onclick=cnBackToList});return}
  const mine=cnMine.get(connectorId);
  let accOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");accOff=_v.acc_conn===false&&!mine}catch(e){}
  const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is coming soon — the Azure render job is not deployed yet, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is coming soon."}[config.mode]||"";
@@ -1274,39 +1304,38 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
      if(!res.ok)throw new Error(payload.error?.message||"One-click connect is not set up yet");
      location.href=payload.data.url;
    }catch(e){window.KRISHN_UI.note(e.message)}};
- window.KRISHN_UI.sheet("",s=>{
-  const wrap=window.KRISHN_UI.E("div");wrap.style.position="relative";s.append(wrap);
+ cnFull(wrap=>{
   if(mine){
    const acct=mine.account||(mine.source==="server"?"KRISHN STUDIO":"Your account");
    const pvRead=permGet("read")||"Allow",pvWrite=permGet("write")||"Ask",pvBg=permGet("background")||"Ask";
-   const opts=v=>["Allow","Ask","Never"].map(o=>'<option'+(v===o?" selected":"")+'>'+o+"</option>").join("");
+   const permBtn=(k,v)=>'<span class="cnx-perm"><button class="cnx-perm-btn" data-p="'+k+'" data-v="'+v+'">'+(v==="Never"?"Deny":v)+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 9 5-5 5 5M7 15l5 5 5-5"/></svg></button></span>';
    const readCaps=caps.filter(c=>/read/i.test(c)),writeCaps=caps.filter(c=>!/read/i.test(c));
-   wrap.innerHTML='<button class="cnx-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head
+   wrap.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head
     +'<div class="cnx-lab">Accounts</div><div class="cnx-card"><div class="cnx-row"><span class="cnx-ava">'+esc(acct.slice(0,1).toUpperCase())+'</span><span class="grow">'+esc(acct)+'</span></div>'
     +(mine.source==="user"?'<button class="cnx-link" data-a="add">Add new account</button>':'<div class="cnx-row"><span class="grow" style="color:var(--ink3);font-size:14px">Connected by KRISHN STUDIO for everyone</span></div>')+'</div>'
     +(mine.source==="user"?'<button class="cnx-disc" data-a="disc">Disconnect</button>':"")
-    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(readCaps.length?readCaps.join(", "):"Read content")+'</span><select class="cnx-sel" data-p="read">'+opts(pvRead)+'</select></div></div>'
-    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(writeCaps.length?writeCaps.join(", "):"Change content")+'</span><select class="cnx-sel" data-p="write">'+opts(pvWrite)+'</select></div></div>'
-    +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span><select class="cnx-sel" data-p="background">'+opts(pvBg)+'</select></div></div>'
+    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Read GitHub repository content":(readCaps.length?readCaps.join(", "):"Read content"))+'</span>'+permBtn("read",pvRead)+'</div></div>'
+    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Change GitHub repository content":(writeCaps.length?writeCaps.join(", "):"Change content"))+'</span>'+permBtn("write",pvWrite)+'</div></div>'
+    +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span>'+permBtn("background",pvBg)+'</div></div>'
     +'<button class="cnx-link" data-a="test" style="text-align:center;margin-top:10px">Test connection</button>';
-   wrap.querySelector(".cnx-back").onclick=()=>window.KRISHN_UI.shut();
-   wrap.querySelectorAll("[data-p]").forEach(sel=>sel.onchange=()=>{permSet(sel.dataset.p,sel.value);window.KRISHN_UI.note("Saved")});
+   wrap.querySelector(".cnd-back").onclick=cnBackToList;
+   wrap.querySelectorAll(".cnx-perm-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();wrap.querySelectorAll(".cnx-perm-menu").forEach(m=>m.remove());const menu=document.createElement("div");menu.className="cnx-perm-menu";["Allow","Ask","Never"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="Never"?"Deny":o;b.onclick=ev=>{ev.stopPropagation();permSet(btn.dataset.p,o);btn.dataset.v=o;btn.firstChild.textContent=(o==="Never"?"Deny":o)+" ";menu.remove();window.KRISHN_UI.note("Saved")};menu.append(b)});btn.parentElement.append(menu);setTimeout(()=>document.addEventListener("click",function h(){menu.remove();document.removeEventListener("click",h)}),0)});
    const add=wrap.querySelector('[data-a="add"]');if(add)add.onclick=()=>{if(config.oauth&&config.oauthReady)oauthGo();else window.KRISHN_UI.note("Disconnect first")};
    wrap.querySelector('[data-a="test"]').onclick=async()=>{try{const r=await window.KRISHN_API.testConnector(connectorId);window.KRISHN_UI.note(r.ok?name+" connection is working.":name+" test failed: "+(r.message||r.status))}catch(e){window.KRISHN_UI.note(e.message||"Test failed")}};
    const disc=wrap.querySelector('[data-a="disc"]');if(disc)disc.onclick=()=>window.KRISHN_UI.ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
      try{const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"DELETE"});if(!res.ok)throw new Error("Could not disconnect");
-       cnMine.delete(connectorId);cnOn.delete(name);window.KRISHN_UI.shut();paintCN();window.KRISHN_UI.note(name+" disconnected");
+       cnMine.delete(connectorId);cnOn.delete(name);cnBackToList();window.KRISHN_UI.note(name+" disconnected");
      }catch(e){window.KRISHN_UI.note(e.message||"Could not disconnect")}});
    return;
   }
   const ic=(p)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
-  wrap.innerHTML=head+(tokenOnly?'':''
+  wrap.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head+(tokenOnly?'':''
    +'<div class="cnx-sec">'+ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>')+'<div><b>Level up with '+esc(name)+'</b><p>KRISHN STUDIO will access things like '+(caps.length?esc(caps.join(", ").toLowerCase()):"your "+esc(name)+" data")+' when you build with it.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+'<div><b>You choose what KRISHN STUDIO can do</b><p>By default, KRISHN STUDIO will ask before taking actions it thinks need review. Disconnect at any time here.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>')+'<div><b>Keep an eye on things</b><p>KRISHN STUDIO may take unexpected actions. Monitor it carefully. Your token is stored encrypted and never shown again.</p></div></div>'
    +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>');
   if(modeNote||accOff){const n=window.KRISHN_UI.E("p","cnx-terms");n.textContent=modeNote||"Connected apps access is off in Workspace settings → KRISHN STUDIO’s access.";wrap.append(n);
-   const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=()=>window.KRISHN_UI.shut();wrap.append(c);return}
+   const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=cnBackToList;wrap.append(c);wrap.querySelector(".cnd-back").onclick=cnBackToList;return}
   const inputs={};
   const needToken=!config.oauthReady&&config.connectable;
   if(needToken){(config.fields||[]).forEach(f=>{const l=window.KRISHN_UI.fld(f.label,"",{type:f.type==="password"?"password":"text",ph:f.label});inputs[f.key]=l.querySelector(".fi");wrap.append(l)})}
@@ -1325,7 +1354,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
      paintCN();window.KRISHN_UI.note(name+" connected");showConnectorConfirm(name);
    }catch(e){window.KRISHN_UI.note(e.message||"Connection failed")}};
   wrap.append(blue);
-  const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=()=>window.KRISHN_UI.shut();wrap.append(c);
+  const c=window.KRISHN_UI.E("button","cnx-cancel");c.textContent="Cancel";c.onclick=cnBackToList;wrap.append(c);wrap.querySelector(".cnd-back").onclick=cnBackToList;
  });
 }
 // Capture the tap before the connector list can handle it. This avoids missed
