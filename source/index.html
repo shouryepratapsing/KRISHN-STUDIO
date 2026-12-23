@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-24.02 -->
+<!-- krishn-build:2026-12-24.03 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -634,7 +634,15 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 #cn .cnr .cnt,#cn .cnr .cnt.brand-logo,#cn.detail .cnd .cnx .cnt{width:44px;height:44px;min-width:44px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;padding:0}
 #cn .cnr .cnt img,#cn.detail .cnd .cnx .cnt img{width:24px;height:24px;object-fit:contain}
 #cn .cnr .cnt svg.cn-gh,#cn.detail .cnd .cnx .cnt svg.cn-gh{width:24px;height:24px;fill:#f4f4f7}
-#cn .cnt[data-brand="notion"] img,#cn .cnt[data-brand="unsplash"] img,#cn .cnt[data-brand="resend"] img,#cn .cnt[data-brand="elevenlabs"] img{filter:brightness(0) invert(1)}
+/* all 32 connector logos: small in 44px tinted tile, visible on dark */
+#cn .cnr .cnt.brand-logo,#cn.detail .cnd .cnx .cnt.brand-logo{flex:none;overflow:hidden}
+#cn .cnr .cnt.brand-logo img.cn-logo,#cn.detail .cnd .cnx .cnt.brand-logo img.cn-logo{width:24px;height:24px;max-width:24px;max-height:24px;object-fit:contain;object-position:center;display:block}
+#cn .cnt[data-brand="netlify"] img,#cn .cnt[data-brand="unsplash"] img,#cn .cnt[data-brand="elevenlabs"] img,#cn .cnt[data-brand="razorpay"] img{filter:brightness(0) invert(1)}
+#cn .cnt[data-brand="cloudinary"] img,#cn .cnt[data-brand="hostinger"] img,#cn .cnt[data-brand="linear"] img{filter:brightness(1.7) saturate(1.1)}
+#cn .cnt[data-brand="stripe"] img,#cn .cnt[data-brand="cloudflare"] img,#cn .cnt[data-brand="posthog"] img,#cn .cnt[data-brand="gmail"] img{width:28px;max-width:28px}
+#cn .cnt[data-brand="framer"] img,#cn .cnt[data-brand="mongodb"] img{height:26px;max-height:26px;width:auto}
+#cn .cnt[data-brand="spline"] img,#cn .cnt[data-brand="msg91"] img{border-radius:6px}
+#cn .cnt.brand-logo .cn-fallback{color:#f2f2f5;font-size:15px;font-weight:750}
 #cn .cnlink{height:28px;min-height:28px;font-size:12.5px}
 #cn.detail .cnd{position:static;padding:14px 14px 92px}
 #cn.detail .cnd .cnx.hero{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0 14px}
@@ -778,7 +786,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-24.02";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-24.03";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1525,6 +1533,7 @@ const CONNECTOR_LOGOS={
  supabase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/supabase/default.svg",
  firebase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/firebase/default.svg",
  "mongodb-atlas":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mongodb/default.svg",
+ mongodb:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mongodb/default.svg",
  neon:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/neon/default.svg",
  cloudinary:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudinary/default.svg",
  canva:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/canva/default.svg",
@@ -1546,9 +1555,11 @@ const CONNECTOR_LOGOS={
  amazons3:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg",
  unsplashAlt:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/unsplash/default.svg",
  "google-analytics":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/google-analytics/default.svg",
+ googleanalytics:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/google-analytics/default.svg",
  posthog:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/posthog/default.svg",
  elevenlabs:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/elevenlabs/default.svg",
  "hugging-face":"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hugging-face/default.svg",
+ huggingface:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hugging-face/default.svg",
  perplexity:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/perplexity/default.svg"
 };
 function connectorLogo(x){
