@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.29 -->
+<!-- krishn-build:2026-12-23.30 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -411,7 +411,59 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .cnd-back{position:sticky;top:10px;left:0;margin-bottom:-48px;z-index:30}
 #cnb{position:relative;z-index:30}
 
-/* Connector detail polish — compact brand mark, readable type, anchored actions */
+
+/* 32 connector screen — full-height surface and a proper bottom action dock */
+#cn{padding:env(safe-area-inset-top,0px) 14px 0!important;height:100%;min-height:0;box-sizing:border-box;background:#161618}
+:root[data-theme="light"] #cn{background:#161618}
+#cnl{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;padding:0 0 env(safe-area-inset-bottom,0px);background:#161618;border-bottom:1px solid #48484e;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#cnl>.cnd{flex:1;min-height:100%;width:100%;box-sizing:border-box}
+#cn .cnlab{display:flex;align-items:center;justify-content:space-between;margin:18px 6px 8px;color:#c2c2c8;font-size:13px;font-weight:700;letter-spacing:.01em}
+#cn .cnlab small{font-size:12px;font-weight:600;color:#8d8d96}
+#cn .cngroup{background:#242428;border:1px solid #3a3a40;border-radius:18px;padding:2px 14px;margin:0 0 14px;overflow:hidden}
+#cn .cnr{min-height:70px;gap:13px;padding:10px 2px;border-bottom:1px solid #414147}
+#cn .cnr:last-child{border-bottom:0}
+#cn .cnr .cnt{width:42px;height:42px;border-radius:12px;flex:none}
+#cn .cnr .cnt.brand-logo{padding:6px;background:#fff}
+#cn .cnr .cnt img{width:30px;height:30px;object-fit:contain}
+#cn .cni b{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+#cn .cni small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.3;margin-top:3px;color:#a8a8b2}
+#cn .cnlink{font-size:14px;font-weight:650;padding:8px 0 8px 8px}
+#cn .cnlink:focus-visible,#cn .cnd button:focus-visible{outline:2px solid #76a5ff;outline-offset:3px}
+#cn .cnc{display:block;margin:8px 6px 4px;color:#9696a0;font-size:12px}
+#cn .cnc[hidden]{display:none}
+#cn .cnd{padding:8px 2px 0}
+#cn .cnd .cnx{padding-top:16px}
+#cn .cnd .cnx .cnt{width:58px;height:58px;border-radius:16px;margin:0 auto 12px;box-shadow:none}
+#cn .cnd .cnx .cnt.brand-logo{padding:7px}
+#cn .cnd .cnx .cnt img{width:42px;height:42px}
+#cn .cnd .cnx h3{font-size:24px;line-height:1.2;letter-spacing:-.035em}
+#cn .cnd .cnx .tag{max-width:480px;margin:7px auto 18px;font-size:14px;line-height:1.45;color:#b0b0b8}
+#cn .cnd .cnx-kicker{margin:0 4px 12px;text-align:center;color:#8f9aaa;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#cn .cnd .cnx-info{margin:0 2px 10px;padding:14px 14px 8px;border:1px solid #38383e;border-radius:18px;background:#202024}
+#cn .cnd .cnx-info-heading{margin:0 0 8px;color:#f4f4f6;font-size:15px;font-weight:700}
+#cn .cnd .cnx-feature{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);color:#d6d6dc;font-size:13px;line-height:1.4}
+#cn .cnd .cnx-feature-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:#8fb6ff}
+#cn .cnd .cnx-sec{gap:11px;margin:10px 2px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:rgba(255,255,255,.025)}
+#cn .cnd .cnx-sec svg{width:19px;height:19px;margin-top:1px;opacity:.8}
+#cn .cnd .cnx-sec b{font-size:13.5px;line-height:1.3;font-weight:650}
+#cn .cnd .cnx-sec p{font-size:12.5px;line-height:1.42;margin-top:3px;color:#aeb0ba}
+#cn .cnd .cnx-info-symbol{display:grid;place-items:center;flex:none;color:#9aa8ba}
+#cn .cnd .cnx-status{display:flex;align-items:flex-start;gap:10px;margin:12px 3px 0;padding:11px 2px;color:#b7b7c0}
+#cn .cnd .cnx-status-dot{width:8px;height:8px;flex:none;margin:5px 0 0;border-radius:50%;background:#d2a45c;box-shadow:0 0 0 4px rgba(210,164,92,.12)}
+#cn .cnd .cnx-status b{display:block;font-size:12.5px;font-weight:650;color:#dedee3}
+#cn .cnd .cnx-status p{margin:3px 0 0;font-size:11.5px;line-height:1.4;color:#9e9ea8}
+#cn .cnd .cnx-terms{font-size:11px;line-height:1.45;margin:6px 0 0;padding:12px 2px 12px;color:#9696a0;border-top:1px solid #48484e}
+#cn .cnd .cnx-actions{
+ position:sticky;bottom:0;z-index:8;display:flex;flex-direction:column;gap:2px;
+ margin-top:auto;padding:12px 0 calc(5px + env(safe-area-inset-bottom,0px));
+ border-top:1px solid #48484e;background:#161618;
+}
+#cn .cnd .cnx-blue{position:relative;bottom:auto;z-index:1;flex:none;width:100%;min-height:56px;height:auto;border-radius:16px;margin:0;padding:15px 18px;font:650 16px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#3478f6;color:#fff;box-shadow:none}
+#cn .cnd .cnx-blue:disabled{opacity:.55}
+#cn .cnd .cnx-cancel{position:relative;bottom:auto;z-index:1;flex:none;width:100%;margin:0;padding:10px 16px;color:#d7d8df;font-size:14px;font-weight:600}
+@media(min-width:600px){#cn .cnd{max-width:560px;width:100%;margin:0 auto}}
+
+
 #cn .cnd{
  display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
  padding:8px 2px calc(12px + env(safe-area-inset-bottom,0px));
@@ -1276,13 +1328,49 @@ return w.slice(0,2).join(" ").replace(/[—–:;,]+$/,"")}
 window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 $("#cwp").onclick=()=>{if(window.KRISHN_CURRENT_PROJECT&&window.KRISHN_OPEN_PROJECT){window.KRISHN_OPEN_PROJECT();return}toast("Build a project first — its preview will open here")};
 // connectors screen
-const CN=[["Code & hosting",[["GitHub","G","#24292f","Manage repositories, issues and pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Connect your Netlify account to view sites and deployment history.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Domains, DNS and edge hosting for your sites.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Buy and manage domains.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Hosting and domains for your websites.","","hostinger","hostinger","Code & hosting"]]],
-["Database & backend",[["Supabase","S","#3ecf8e","Verify your Supabase project and Auth endpoint.","","supabase","supabase","Database & backend"],["Firebase","F","#dd2c00","Database, login and hosting by Google.","","firebase","firebase","Database & backend"],["MongoDB Atlas","M","#47a248","Manage Atlas organizations and projects. Cluster data access needs a separate database connection.","","mongodb","mongodb-atlas","Database & backend"],["Neon","N","#00c47c","Serverless PostgreSQL database.","","neon","neon","Database & backend"],["Cloudinary","C","#3448c5","Store and deliver images and videos.","","cloudinary","cloudinary","Database & backend"],["Cloudflare R2","R","#f38020","Object storage for files and media.","","cloudflare","cloudflare-r2","Database & backend"],["AWS S3","S","#ff9900","Object storage for files and backups.","","amazons3","aws-s3","Database & backend"]]],
-["Design",[["Canva","C","#00c4cc","Create and edit designs.","","canva","canva","Design"],["Framer","F","#0055ff","Design and publish websites.","","framer","framer","Design"],["Spline","S","#5b5bd6","Create interactive 3D scenes.","","spline","spline","Design"],["Unsplash","U","#111111","Free photos for your projects.","","unsplash","unsplash","Design"]]],
-["Work & chat",[["Notion","N","#111111","Search and update pages and docs.","","notion","notion","Work & chat"],["Slack","S","#611f69","Read channels and send messages.","","slack","slack","Work & chat"],["Linear","L","#5e6ad2","Track issues and projects.","","linear","linear","Work & chat"],["Gmail","G","#ea4335","Search, read and draft email.","","gmail","gmail","Work & chat"]]],
-["Payments & shop",[["Razorpay","R","#3395ff","Accept UPI, card and netbanking payments.","","razorpay","razorpay","Payments & shop"],["Stripe","S","#635bff","Accept card payments worldwide.","","stripe","stripe","Payments & shop"],["Shopify","S","#96bf48","Manage your online store and orders.","","shopify","shopify","Payments & shop"],["WooCommerce","W","#96588a","Manage your WordPress store.","","woocommerce","woocommerce","Payments & shop"]]],
-["Messages & email",[["Resend","R","#111111","Send email from your app.","","resend","resend","Messages & email"],["Twilio","T","#f22f46","Send SMS and WhatsApp messages.","","twilio","twilio","Messages & email"],["MSG91","M","#e65100","Send OTP and SMS in India.","","msg91","msg91","Messages & email"]]],
-["Analytics & AI",[["Google Analytics","G","#e37400","See visitors and traffic for your site.","","googleanalytics","google-analytics","Analytics & AI"],["PostHog","P","#f54e00","Product analytics and feature flags.","","posthog","posthog","Analytics & AI"],["ElevenLabs","E","#111111","AI voices and text to speech.","","elevenlabs","elevenlabs","Analytics & AI"],["Hugging Face","H","#d9a400","AI models and datasets.","","huggingface","hugging-face","Analytics & AI"],["Perplexity","P","#20808d","AI search with sources.","","perplexity","perplexity","Analytics & AI"]]]];
+const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspect code, review issues and track pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Publish sites, review deploy previews, manage domains and inspect build status.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Manage DNS, domains, edge services and website security settings.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Manage domains, renewals, DNS records and domain settings.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Manage websites, hosting services, domains and server settings.","","hostinger","hostinger","Code & hosting"]]],
+["Database & backend",[["Supabase","S","#3ecf8e","Work with Postgres data, authentication, file storage and realtime app features.","","supabase","supabase","Database & backend"],["Firebase","F","#dd2c00","Build with app authentication, Firestore data, file storage and hosting.","","firebase","firebase","Database & backend"],["MongoDB Atlas","M","#47a248","Organize Atlas projects and clusters, and review database deployment settings.","","mongodb","mongodb-atlas","Database & backend"],["Neon","N","#00c47c","Create Postgres databases and branches, and manage connection details.","","neon","neon","Database & backend"],["Cloudinary","C","#3448c5","Upload, transform, optimize and deliver images and videos.","","cloudinary","cloudinary","Database & backend"],["Cloudflare R2","R","#f38020","Store project files and media in S3-compatible object storage buckets.","","cloudflare","cloudflare-r2","Database & backend"],["AWS S3","S","#ff9900","Store files and backups, organize buckets and manage object access.","","amazons3","aws-s3","Database & backend"]]],
+["Design",[["Canva","C","#00c4cc","Create designs, fill brand templates, sync assets and export visuals.","","canva","canva","Design"],["Framer","F","#0055ff","Design responsive websites, manage site content and publish updates.","","framer","framer","Design"],["Spline","S","#5b5bd6","Create interactive 3D scenes and prepare them for web experiences.","","spline","spline","Design"],["Unsplash","U","#111111","Search curated photography and add suitable images to websites, ads and projects.","","unsplash","unsplash","Design"]]],
+["Work & chat",[["Notion","N","#111111","Search pages, organize databases and update project documentation.","","notion","notion","Work & chat"],["Slack","S","#611f69","Search team conversations, review channel updates and prepare messages.","","slack","slack","Work & chat"],["Linear","L","#5e6ad2","Create and track issues, organize projects and manage team cycles.","","linear","linear","Work & chat"],["Gmail","G","#ea4335","Find email threads, prepare reply drafts and organize inbox workflows.","","gmail","gmail","Work & chat"]]],
+["Payments & shop",[["Razorpay","R","#3395ff","Review payments, create payment links and track refunds and settlements.","","razorpay","razorpay","Payments & shop"],["Stripe","S","#635bff","Manage customers, products, subscriptions, invoices and payments.","","stripe","stripe","Payments & shop"],["Shopify","S","#96bf48","Manage products, inventory, customers and store orders.","","shopify","shopify","Payments & shop"],["WooCommerce","W","#96588a","Manage store products, categories, orders, coupons and stock.","","woocommerce","woocommerce","Payments & shop"]]],
+["Messages & email",[["Resend","R","#111111","Send transactional email, manage sender domains and review delivery events.","","resend","resend","Messages & email"],["Twilio","T","#f22f46","Send SMS and WhatsApp messages and review delivery status.","","twilio","twilio","Messages & email"],["MSG91","M","#e65100","Send OTP and transactional SMS, run WhatsApp flows and review delivery reports.","","msg91","msg91","Messages & email"]]],
+["Analytics & AI",[["Google Analytics","G","#e37400","Review website traffic, audience, acquisition and conversion reports.","","googleanalytics","google-analytics","Analytics & AI"],["PostHog","P","#f54e00","Analyze product usage, funnels, session insights and feature flags.","","posthog","posthog","Analytics & AI"],["ElevenLabs","E","#111111","Generate speech and voiceovers, manage voices and create audio workflows.","","elevenlabs","elevenlabs","Analytics & AI"],["Hugging Face","H","#d9a400","Discover AI models and datasets, explore Spaces and supported inference options.","","huggingface","hugging-face","Analytics & AI"],["Perplexity","P","#20808d","Run web-grounded research searches and collect cited answers and source links.","","perplexity","perplexity","Analytics & AI"]]]];
+const cnOn=new Set();
+const CN_DETAIL={
+ "GitHub":["Browse repositories and source files","Review issues and pull requests","Track project activity and releases"],
+ "Supabase":["Plan Postgres data and queries","Design authentication and user access","Organize file storage and realtime app data"],
+ "Firebase":["Plan Firestore collections and app data","Design sign-in and authentication flows","Organize app files and hosting"],
+ "Netlify":["Publish websites and preview builds","Review deployments and build status","Manage site domains and settings"],
+ "Cloudflare":["Manage domains and DNS records","Plan edge and security settings","Review website delivery and traffic"],
+ "Namecheap":["Manage domain names and renewals","Edit DNS records for project domains","Review SSL and domain settings"],
+ "MongoDB Atlas":["Organize Atlas projects and clusters","Plan collections, indexes and backups","Review database deployment settings"],
+ "Neon":["Create Postgres databases and branches","Manage project connection details","Review database environments"],
+ "Canva":["Create and update visual designs","Fill brand templates with project content","Export finished designs and assets"],
+ "Framer":["Design responsive websites","Organize site and CMS content","Prepare website publishing"],
+ "Spline":["Create interactive 3D scenes","Prepare 3D embeds for websites","Export and share 3D assets"],
+ "Notion":["Search pages and project notes","Organize databases and documentation","Create and update workspace content"],
+ "Slack":["Search project conversations","Review channel updates","Prepare team messages"],
+ "Linear":["Create and update issues","Organize projects and cycles","Track tasks and release progress"],
+ "Gmail":["Find relevant email threads","Prepare reply drafts","Organize inbox workflows"],
+ "Razorpay":["Review payments and transactions","Create payment links","Track refunds and settlements"],
+ "Stripe":["Manage products and customers","Review subscriptions and invoices","Track payments and refunds"],
+ "Hostinger":["Manage websites and hosting services","Review domain settings","Inspect hosting plans and services"],
+ "Resend":["Send transactional email","Manage sender domains and templates","Review delivery events"],
+ "Twilio":["Send SMS and WhatsApp messages","Organize messaging services","Review delivery status"],
+ "MSG91":["Send OTP and transactional SMS","Plan WhatsApp communication flows","Review delivery reports"],
+ "Cloudinary":["Upload and organize media assets","Transform and optimize images and videos","Deliver media through a CDN"],
+ "Cloudflare R2":["Store project files and media","Organize buckets and objects","Plan S3-compatible storage workflows"],
+ "AWS S3":["Store project files and backups","Organize buckets and objects","Plan object access and lifecycle rules"],
+ "Unsplash":["Search curated photography","Find images for websites and ads","Choose photos for project assets"],
+ "Google Analytics":["Review website traffic and audience","Understand acquisition and engagement","Measure events and conversions"],
+ "PostHog":["Analyze product usage and funnels","Review session insights and trends","Plan feature-flag workflows"],
+ "Shopify":["Manage products and inventory","Review orders and customers","Track store operations"],
+ "WooCommerce":["Manage store products and categories","Review orders and coupons","Track stock and sales"],
+ "ElevenLabs":["Generate speech and voiceovers","Manage voices and audio assets","Plan conversational audio experiences"],
+ "Hugging Face":["Discover AI models and datasets","Explore Spaces and model cards","Review supported inference workflows"],
+ "Perplexity":["Run web-grounded research searches","Collect cited answers and source links","Explore follow-up research topics"]
+};
+
 const cnOn=new Set();
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){$("#cnc").textContent="32 connectors · "+cnOn.size+" connected"}
@@ -1292,39 +1380,35 @@ function connectorLogo(x){
 }
 const cnMine=new Map();
 function rowH(x){
- const apiId=x[6]||x[5],cfg=window.KRISHN_API_CONNECTORS?.[apiId];
- const mine=cnMine.get(apiId);
+ const apiId=x[6]||x[5],mine=cnMine.get(apiId);
  const connected=!!mine||cnOn.has(x[0]);
- let status,btnLabel="Connect";
- if(mine?.source==="server"){status="Connected by KRISHN STUDIO";btnLabel="Connected"}
- else if(mine){status="Connected with your account";btnLabel="Connected"}
- else if(!cfg&&window.KRISHN_API_CATALOG_STATUS!=="loaded"){status="Checking availability";btnLabel="…"}
- else if(cfg?.connectable){status="Ready to connect"}
- else if(cfg?.oauth&&cfg?.oauthReady){status="Secure provider sign-in"}
- else if(cfg?.mode==="frontend-sdk"){status="Built into generated projects"}
- else if(cfg?.mode==="client-action"){status="Runs on your device"}
- else if(cfg?.mode==="local-agent"){status="Needs local workspace agent"}
- else if(cfg?.mode==="azure-job"){status="Cloud render service not deployed"}
- else if(cfg){status="Provider setup required"}
- else{status="Integration setup not enabled yet"}
+ const btnLabel=(!window.KRISHN_API_CONNECTORS?.[apiId]&&window.KRISHN_API_CATALOG_STATUS!=="loaded")?"…":"Connect";
+ const sub=connected?(mine?.source==="server"?"Connected by KRISHN STUDIO":"Connected with your account"):x[3];
  const right=connected?'<span class="cnchev" aria-hidden="true">›</span>':'<button class="cnlink" type="button" data-n="'+x[0]+'" aria-label="Connect '+x[0]+'">'+btnLabel+'</button>';
- return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+status+'</small></span>'+right+'</div>'
+ return '<div class="cnr'+(x[0]===lastMv?' mv':'')+'" data-row="'+x[0]+'" role="button" aria-label="'+x[0]+' details">'+connectorLogo(x)+'<span class="cni"><b>'+x[0]+'</b><small>'+sub+'</small></span>'+right+'</div>'
 }
 let cnView="home",rt;
 const IC_ON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
 const IC_BR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
-function paintCN(){const q=$("#cnq").value.trim().toLowerCase(),ok=x=>!q||x[0].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)||(x[7]||"").toLowerCase().includes(q);
- const all=CN.flatMap(c=>c[1]).filter(ok);
- const on=all.filter(x=>cnMine.has(x[6]||x[5])||cnOn.has(x[0]));
- const av=all.filter(x=>!cnMine.has(x[6]||x[5])&&!cnOn.has(x[0]));
+function paintCN(){
+ const q=$("#cnq").value.trim().toLowerCase();
+ const matches=x=>!q||x[0].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)||(x[7]||"").toLowerCase().includes(q);
+ const isConnected=x=>cnMine.has(x[6]||x[5])||cnOn.has(x[0]);
+ const all=CN.flatMap(group=>group[1]).filter(matches);
+ const connected=all.filter(isConnected);
  let h="";
- if(on.length)h+='<div class="cnlab">Connected</div><div class="cngroup">'+on.map(rowH).join("")+"</div>";
- if(av.length)h+='<div class="cnlab">Available</div><div class="cngroup">'+av.map(rowH).join("")+"</div>";
- if(!h)h='<div class="cne">No results</div>';
+ if(connected.length)h+='<div class="cnlab"><span>Connected</span><small>'+connected.length+'</small></div><div class="cngroup">'+connected.map(rowH).join("")+'</div>';
+ CN.forEach(([category,items])=>{
+  const available=items.filter(x=>matches(x)&&!isConnected(x));
+  if(!available.length)return;
+  h+='<div class="cnlab"><span>'+category+'</span><small>'+available.length+'</small></div><div class="cngroup">'+available.map(rowH).join("")+'</div>';
+ });
+ if(!h)h='<div class="cne">No matching connectors</div>';
  $("#cnl").innerHTML=h;
+ cnCount();
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
-function setView(v){cnView="all";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=true;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
+function setView(v){cnView="all";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=false;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";paintCN();$("#cnl").scrollTop=0}
 async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
 async function loadCatalog(){try{const api=window.KRISHN_API;if(!api)return;const res=window.KRISHN_AUTH?.clerk?.session?await api.request("/v1/connectors",{method:"GET"}):await api.publicGet("/v1/connectors");if(!res.ok)return;const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";paintCN()}catch(e){}}
 function openCN(){lastMv="";setView("all");loadCatalog();loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
@@ -1347,21 +1431,47 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
  const config=window.KRISHN_API_CONNECTORS?.[connectorId];
  const esc=window.KRISHN_UI.esc;
  const head='<div class="cnx">'+connectorLogo(item)+'<h3>'+esc(name)+'</h3><p class="tag">'+esc(item?.[3]||"")+'</p></div>';
- if(!config){
+ const mine=cnMine.get(connectorId);
+ const connectorModeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config?.mode]||"";
+ const startOAuthConnect=async()=>{toast("Opening "+name+"...");
+   try{const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/oauth/start",{method:"POST"});
+     const payload=await res.json().catch(()=>({}));
+     if(!res.ok)throw new Error(payload.error?.message||"One-click connect is not set up yet");
+     location.href=payload.data.url;
+   }catch(e){window.KRISHN_UI.note(e.message)}};
+ let connectorAccessOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");connectorAccessOff=_v.acc_conn===false&&!mine}catch(e){}
+ if(!mine){
   const loading=window.KRISHN_API_CATALOG_STATUS!=="loaded";
+  const ready=!!(config?.oauth&&config.oauthReady);
+  const tasks=CN_DETAIL[name]||["Use this service in your projects","Review relevant account information","Prepare connected workflows"];
+  const category=item?.[7]||"Connector";
   cnFull(wrap=>{
-   const d=wrap;
-   d.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head
-    +'<div class="cnx-state"><b>'+(loading?'Checking connection options':'Connection setup not enabled')+'</b><p>'+(loading?'The connector catalogue is still loading. Retry shortly.':esc(name)+' is listed in KRISHN STUDIO, but its secure API connection flow is not enabled yet. It will not be marked connected until provider authorization and verification are available.')+'</p></div>'
-    +'<div class="cnx-actions"><button class="cnx-blue" type="button">'+(loading?'Retry':'Connect')+'</button><button class="cnx-cancel" type="button">Cancel</button></div>';
-   const primary=d.querySelector('.cnx-blue');
-   primary.onclick=()=>{if(loading){loadCatalog();return}window.KRISHN_UI.note(name+' connection is not enabled yet. Nothing was connected.')};
-   d.querySelector('.cnx-cancel').onclick=cnBackToList;
-   d.querySelector('.cnd-back').onclick=cnBackToList;
+   const icon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+   const check='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+   const taskRows=tasks.map(task=>'<div class="cnx-feature"><span class="cnx-feature-icon">'+check+'</span><span>'+esc(task)+'</span></div>').join("");
+   const status=connectorAccessOff?"Connected-app access is switched off":loading?"Checking connector availability":ready?"Ready for provider sign-in":connectorModeNote||"Connection setup is not enabled yet";
+   const note=connectorAccessOff?"Turn on Connected apps access in Workspace settings before starting a connection.":loading?"Connector information is still loading. Try again in a moment.":ready?"You will review the provider's sign-in and permissions before continuing.":connectorModeNote||"This connector is part of the 32-provider catalogue. Its secure connection flow is not enabled yet, so it will not be shown as connected.";
+   wrap.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'
+    +head
+    +'<div class="cnx-kicker">'+esc(category)+'</div>'
+    +'<section class="cnx-info"><div class="cnx-info-heading">Use with KRISHN STUDIO</div>'+taskRows+'</section>'
+    +'<section class="cnx-sec"><span class="cnx-info-symbol">'+icon+'</span><div><b>You choose what to connect</b><p>Review the access requested by the provider before continuing. Only approve permissions you need.</p></div></section>'
+    +'<section class="cnx-sec"><span class="cnx-info-symbol">'+icon+'</span><div><b>Keep connection status clear</b><p>KRISHN STUDIO will show this connector as connected only after its provider confirms access.</p></div></section>'
+    +'<div class="cnx-status"><span class="cnx-status-dot"></span><div><b>'+esc(status)+'</b><p>'+esc(note)+'</p></div></div>'
+    +'<p class="cnx-terms">You can review connector access before authorizing it. A connector is never marked connected just because this screen was opened.</p>'
+    +'<div class="cnx-actions"><button class="cnx-blue" type="button">Connect</button><button class="cnx-cancel" type="button">Cancel</button></div>';
+   const action=wrap.querySelector(".cnx-blue");
+   action.onclick=async()=>{
+    if(loading){await loadCatalog();return}
+    if(connectorAccessOff){window.KRISHN_UI.note("Turn on Connected apps access in Workspace settings first.");return}
+    if(ready){if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Use connectors","connect "+name)))return;await startOAuthConnect();return}
+    window.KRISHN_UI.note(connectorModeNote||name+" connection is not ready yet. Nothing was connected.");
+   };
+   wrap.querySelector(".cnx-cancel").onclick=cnBackToList;
+   wrap.querySelector(".cnd-back").onclick=cnBackToList;
   });
   return;
  }
- const mine=cnMine.get(connectorId);
  let accOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");accOff=_v.acc_conn===false&&!mine}catch(e){}
  const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config.mode]||"";
  const caps=(config.capabilities||[]).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
