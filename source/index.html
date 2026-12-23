@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Creative Workspace</title>
-<!-- krishn-build:2026-12-23.34 -->
+<!-- krishn-build:2026-12-24.01 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1494,19 +1494,46 @@ const CN_DETAIL={
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
 function cnCount(){const connected=new Set([...cnOn,...Array.from(cnMine.keys())]).size;$("#cnc").textContent="32 connectors · "+connected+" connected"}
 const CONNECTOR_LOGOS={
- canva:"https://static.canva.com/web/images/8439b51bb7a19f6e65ce1064bc37c197.svg",
- spline:"https://spline.design/_next/static/immutable/media/spline-logo-128.30a2cr50ow49g.webp",
- slack:"https://upload.wikimedia.org/wikipedia/commons/d/d5/Slack_icon_2019.svg",
- twilio:"https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
- msg91:"https://stuff.thingsofbrand.com/msg91.com/images/imge_msg91.svg",
- amazons3:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg"
+ github:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/github/default.svg",
+ netlify:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/netlify/default.svg",
+ cloudflare:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
+ namecheap:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/namecheap/default.svg",
+ hostinger:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hostinger/default.svg",
+ supabase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/supabase/default.svg",
+ firebase:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/firebase/default.svg",
+ mongodb:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mongodb/default.svg",
+ neon:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/neon/default.svg",
+ cloudinary:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudinary/default.svg",
+ canva:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/canva/default.svg",
+ framer:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/framer/default.svg",
+ spline:"https://www.google.com/s2/favicons?domain=spline.design&sz=128",
+ unsplash:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/unsplash/default.svg",
+ notion:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/notion/default.svg",
+ slack:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/slack/default.svg",
+ linear:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/linear/default.svg",
+ gmail:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/gmail/default.svg",
+ razorpay:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/razorpay/default.svg",
+ stripe:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/stripe/default.svg",
+ shopify:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/shopify/default.svg",
+ woocommerce:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/woocommerce/default.svg",
+ resend:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/resend/default.svg",
+ twilio:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/twilio/default.svg",
+ msg91:"https://www.google.com/s2/favicons?domain=msg91.com&sz=128",
+ cloudflareR2:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/cloudflare/default.svg",
+ amazons3:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg",
+ unsplashAlt:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/unsplash/default.svg",
+ googleanalytics:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/google-analytics/default.svg",
+ posthog:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/posthog/default.svg",
+ elevenlabs:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/elevenlabs/default.svg",
+ huggingface:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/hugging-face/default.svg",
+ perplexity:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/perplexity/default.svg"
 };
 function connectorLogo(x){
  const slug=x[5]||"";
  const aliases={"mongodb-atlas":"mongodb","cloudflare-r2":"cloudflare","aws-s3":"amazons3","google-analytics":"googleanalytics","hugging-face":"huggingface"};
  const iconSlug=aliases[slug]||slug;
  const brandColor=({namecheap:"#de3723",hostinger:"#673de6",github:"#24292f",netlify:"#00ad9f",cloudflare:"#f38020",supabase:"#3ecf8e",firebase:"#ff9100",mongodb:"#47a248",neon:"#00c47c",canva:"#00c4cc",framer:"#0055ff",spline:"#5b5bd6",slack:"#611f69",linear:"#5e6ad2",gmail:"#ea4335",razorpay:"#3395ff",stripe:"#635bff",shopify:"#96bf48",resend:"#111111",twilio:"#f22f46",msg91:"#e65100",cloudinary:"#3448c5",unsplash:"#111111",elevenlabs:"#111111",huggingface:"#d9a400",perplexity:"#20808d",notion:"#111111",woocommerce:"#96588a",googleanalytics:"#e37400",amazons3:"#ff9900"})[slug]||"#d5d5dc";
- const src=CONNECTOR_LOGOS[slug]||("https://cdn.simpleicons.org/"+iconSlug+"/"+brandColor.slice(1));
+ const src=CONNECTOR_LOGOS[slug]||("https://www.google.com/s2/favicons?domain="+encodeURIComponent((x[0]||"").toLowerCase().replace(/\\s+/g,""))+"&sz=128");
  return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
@@ -2260,6 +2287,20 @@ const doc=(t,css,body)=>`<!doctype html>\n<html lang="en">\n<head>\n<meta charse
 #cn .cnd .cnx .cnt.brand-logo .cn-logo{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;mix-blend-mode:normal!important}
 #cn .cnt.brand-logo .cn-fallback{color:#222!important}
 #cn .cnt.brand-logo[data-brand="github"] .cn-logo{filter:none!important}
+
+/* Connector logo tiles: original full marks, consistent white canvas */
+#cn .cnt.brand-logo,#cn .cnr .cnt.brand-logo,#cn .cnx .cnt.brand-logo{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ background:#fff!important;border:1px solid rgba(0,0,0,.08)!important;
+ border-radius:12px!important;overflow:hidden!important;padding:6px!important;
+ box-shadow:none!important;flex:none!important;
+}
+#cn .cnr .cnt.brand-logo{width:44px!important;height:44px!important;min-width:44px!important}
+#cn .cnx .cnt.brand-logo{width:64px!important;height:64px!important;padding:8px!important;margin:0 auto 12px!important}
+#cn .cnt.brand-logo .cn-logo{display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+ object-position:center!important;filter:none!important;mix-blend-mode:normal!important}
+#cn .cnt.brand-logo .cn-fallback{color:#222!important;font-size:10px!important;line-height:1.1!important;text-align:center!important}
 </style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
 const DEMOS={
  coffee:n=>doc(n,`body{background:#fffaf3;color:#2b1d14}header{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700}.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#7c4a2d,#c08457);color:#fff}.hero h1{font-size:32px}.hero p{opacity:.92;margin-top:8px}.btn{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:#fff;color:#7c4a2d;font-weight:700;text-decoration:none}.m{padding:26px 20px}.m h2{margin-bottom:8px}.it{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eadfd2}.hrs{margin:0 20px 28px;padding:16px;border-radius:16px;background:#f3e7d8}`,`<header><span>☕ Brew &amp; Bloom</span><span>Menu</span></header>\n<section class="hero"><h1>Fresh coffee, slow mornings</h1><p>Small-batch roasts made daily in the heart of the city.</p><a class="btn" href="#m">See the menu</a></section>\n<section class="m" id="m"><h2>Menu</h2><div class="it"><span>Espresso</span><b>₹120</b></div><div class="it"><span>Flat white</span><b>₹160</b></div><div class="it"><span>Cold brew</span><b>₹180</b></div><div class="it"><span>Almond croissant</span><b>₹140</b></div></section>\n<div class="hrs"><b>Open daily</b><br>7:00 AM – 9:00 PM</div>`),
