@@ -26,6 +26,13 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
+          mkdir -p _site/assets
+          cp -R source/assets/. _site/assets/
+          test "$(find _site/assets/connector-logos -maxdepth 1 -name '*.svg' | wc -l)" -eq 31
+          test -s _site/assets/connector-logos/github.svg
+          test -s _site/assets/connector-logos/msg91.svg
+          test -s _site/assets/connector-logos/spline.svg
+          test -s _site/assets/connector-logos/aws-s3.svg
           cp source/index.html _site/index.html
           cp source/login.html _site/login.html
           cp source/sso-callback.html _site/sso-callback.html
