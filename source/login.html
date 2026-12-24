@@ -14,7 +14,7 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100%;background:var(--bg) fixed;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;transition:background-color .35s}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+button:focus-visible{outline:2px solid var(--ink3);outline-offset:2px}input:focus-visible{outline:none}
 .app{position:relative;max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:0 14px 28px;display:flex;flex-direction:column}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 1px var(--edge),inset 0 -1px 1px rgba(255,255,255,.1),0 0 0 1px var(--line),var(--shadow)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
@@ -160,42 +160,51 @@ async function clerkCall(fn) {
 }
 
 async function sendSignInEmailCode(signIn) {
-  if (typeof signIn.emailCode?.sendCode === 'function') {
-    await clerkCall(() => signIn.emailCode.sendCode());
+  // Classic resource first: on the browser bundle client.signIn also carries
+  // a future-style emailCode namespace, and calling it without the email
+  // leaves the server attempt without an identifier, so verify fails with
+  // "`identifier` is required when `strategy` is `email_code`".
+  if (typeof signIn.prepareFirstFactor === 'function') {
+    const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
+    if (!factor) {
+      throw new Error('Email code sign-in is not enabled for this account. Use Google, GitHub or Hugging Face.');
+    }
+    await clerkCall(() => signIn.prepareFirstFactor({
+      strategy: 'email_code',
+      emailAddressId: factor.emailAddressId,
+      identifier: email,
+    }));
     return;
   }
-  const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
-  if (!factor) {
-    throw new Error('Email code sign-in is not enabled for this account. Use Google, GitHub or Hugging Face.');
-  }
-  await clerkCall(() => signIn.prepareFirstFactor({
-    strategy: 'email_code',
-    emailAddressId: factor.emailAddressId,
-  }));
+  await clerkCall(() => signIn.emailCode.sendCode({ emailAddress: email }));
 }
 
 async function verifySignInEmailCode(signIn, code) {
-  if (typeof signIn.emailCode?.verifyCode === 'function') {
-    await clerkCall(() => signIn.emailCode.verifyCode({ code }));
+  if (typeof signIn.attemptFirstFactor === 'function') {
+    await clerkCall(() => signIn.attemptFirstFactor({
+      strategy: 'email_code',
+      code,
+      identifier: email,
+    }));
     return;
   }
-  await clerkCall(() => signIn.attemptFirstFactor({ strategy: 'email_code', code }));
+  await clerkCall(() => signIn.emailCode.verifyCode({ code }));
 }
 
 async function sendSignUpEmailCode(signUp) {
-  if (typeof signUp.verifications?.sendEmailCode === 'function') {
-    await clerkCall(() => signUp.verifications.sendEmailCode());
+  if (typeof signUp.prepareEmailAddressVerification === 'function') {
+    await clerkCall(() => signUp.prepareEmailAddressVerification({ strategy: 'email_code' }));
     return;
   }
-  await clerkCall(() => signUp.prepareEmailAddressVerification({ strategy: 'email_code' }));
+  await clerkCall(() => signUp.verifications.sendEmailCode());
 }
 
 async function verifySignUpEmailCode(signUp, code) {
-  if (typeof signUp.verifications?.verifyEmailCode === 'function') {
-    await clerkCall(() => signUp.verifications.verifyEmailCode({ code }));
+  if (typeof signUp.attemptEmailAddressVerification === 'function') {
+    await clerkCall(() => signUp.attemptEmailAddressVerification({ code }));
     return;
   }
-  await clerkCall(() => signUp.attemptEmailAddressVerification({ code }));
+  await clerkCall(() => signUp.verifications.verifyEmailCode({ code }));
 }
 
 async function loadClerk() {
