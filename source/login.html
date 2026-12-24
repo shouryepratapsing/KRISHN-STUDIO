@@ -149,6 +149,55 @@ function apiError(error) {
   return error?.errors?.[0]?.longMessage || error?.errors?.[0]?.message || error?.message || 'Authentication failed. Please try again.';
 }
 
+// ClerkJS browser bundle exposes the classic resource API on client.signIn
+// (create/prepareFirstFactor/attemptFirstFactor, throws on error), while the
+// future API (emailCode.sendCode/finalize, returns { error }) may appear on
+// newer bundles. Support both so email login works either way.
+async function clerkCall(fn) {
+  const result = await fn();
+  if (result?.error) throw result.error;
+  return result;
+}
+
+async function sendSignInEmailCode(signIn) {
+  if (typeof signIn.emailCode?.sendCode === 'function') {
+    await clerkCall(() => signIn.emailCode.sendCode());
+    return;
+  }
+  const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
+  if (!factor) {
+    throw new Error('Email code sign-in is not enabled for this account. Use Google, GitHub or Hugging Face.');
+  }
+  await clerkCall(() => signIn.prepareFirstFactor({
+    strategy: 'email_code',
+    emailAddressId: factor.emailAddressId,
+  }));
+}
+
+async function verifySignInEmailCode(signIn, code) {
+  if (typeof signIn.emailCode?.verifyCode === 'function') {
+    await clerkCall(() => signIn.emailCode.verifyCode({ code }));
+    return;
+  }
+  await clerkCall(() => signIn.attemptFirstFactor({ strategy: 'email_code', code }));
+}
+
+async function sendSignUpEmailCode(signUp) {
+  if (typeof signUp.verifications?.sendEmailCode === 'function') {
+    await clerkCall(() => signUp.verifications.sendEmailCode());
+    return;
+  }
+  await clerkCall(() => signUp.prepareEmailAddressVerification({ strategy: 'email_code' }));
+}
+
+async function verifySignUpEmailCode(signUp, code) {
+  if (typeof signUp.verifications?.verifyEmailCode === 'function') {
+    await clerkCall(() => signUp.verifications.verifyEmailCode({ code }));
+    return;
+  }
+  await clerkCall(() => signUp.attemptEmailAddressVerification({ code }));
+}
+
 async function loadClerk() {
   if (clerk) return clerk;
   if (!publishableKey || publishableKey.includes('REPLACE_WITH')) {
@@ -182,7 +231,13 @@ function finishUrl() {
 }
 
 async function finishSignIn() {
-  const { error } = await clerk.client.signIn.finalize({
+  const signIn = clerk.client.signIn;
+  if (typeof signIn.finalize !== 'function') {
+    await clerk.setActive({ session: signIn.createdSessionId });
+    window.location.replace(homeUrl);
+    return;
+  }
+  const { error } = await signIn.finalize({
     navigate: ({ session, decorateUrl }) => {
       if (session?.currentTask) {
         toast('Complete the required account step to continue.');
@@ -196,7 +251,13 @@ async function finishSignIn() {
 }
 
 async function finishSignUp() {
-  const { error } = await clerk.client.signUp.finalize({
+  const signUp = clerk.client.signUp;
+  if (typeof signUp.finalize !== 'function') {
+    await clerk.setActive({ session: signUp.createdSessionId });
+    window.location.replace(homeUrl);
+    return;
+  }
+  const { error } = await signUp.finalize({
     navigate: ({ session, decorateUrl }) => {
       if (session?.currentTask) {
         toast('Complete the required account step to continue.');
@@ -266,13 +327,11 @@ $('#ef').onsubmit = async (event) => {
     const instance = await loadClerk();
     emailFlow = 'signin';
     const signIn = instance.client.signIn;
-    const { error: createError } = await signIn.create({
+    await clerkCall(() => signIn.create({
       identifier: email,
       signUpIfMissing: true,
-    });
-    if (createError) throw createError;
-    const { error: sendError } = await signIn.emailCode.sendCode();
-    if (sendError) throw sendError;
+    }));
+    await sendSignInEmailCode(signIn);
     $('#s1').hidden = true;
     $('#s2').hidden = false;
     $('#sent').textContent = `We sent a 6-digit code to ${email}.`;
@@ -293,8 +352,7 @@ $('#cf').onsubmit = async (event) => {
   try {
     const instance = await loadClerk();
     if (emailFlow === 'signup') {
-      const { error } = await instance.client.signUp.verifications.verifyEmailCode({ code });
-      if (error) throw error;
+      await verifySignUpEmailCode(instance.client.signUp, code);
       if (instance.client.signUp.status !== 'complete') {
         throw new Error('Your account needs additional required details in Clerk settings.');
       }
@@ -303,10 +361,14 @@ $('#cf').onsubmit = async (event) => {
     }
 
     const signIn = instance.client.signIn;
-    const { error } = await signIn.emailCode.verifyCode({ code });
-    if (error?.errors?.[0]?.code === 'sign_up_if_missing_transfer') {
-      const { error: transferError } = await instance.client.signUp.create({ transfer: true });
-      if (transferError) throw transferError;
+    let verifyError = null;
+    try {
+      await verifySignInEmailCode(signIn, code);
+    } catch (error) {
+      verifyError = error;
+    }
+    if (verifyError?.errors?.[0]?.code === 'sign_up_if_missing_transfer') {
+      await clerkCall(() => instance.client.signUp.create({ transfer: true }));
       const signUp = instance.client.signUp;
       if (signUp.status === 'complete') {
         await finishSignUp();
@@ -314,15 +376,14 @@ $('#cf').onsubmit = async (event) => {
       }
       if (signUp.unverifiedFields?.includes('email_address')) {
         emailFlow = 'signup';
-        const { error: sendError } = await signUp.verifications.sendEmailCode();
-        if (sendError) throw sendError;
+        await sendSignUpEmailCode(signUp);
         $('#sent').textContent = `Confirm your email address: ${email}. We sent a verification code.`;
         $('#cd').value = '';
         return;
       }
       throw new Error('Your account needs additional required details in Clerk settings.');
     }
-    if (error) throw error;
+    if (verifyError) throw verifyError;
     if (signIn.status === 'complete') {
       await finishSignIn();
       return;
@@ -342,7 +403,7 @@ $('#back').onclick = async () => {
   $('#cd').value = '';
   $('#e2').textContent = '';
   emailFlow = 'signin';
-  try { await clerk?.client.signIn.reset(); } catch (_) {}
+  try { await clerk?.client.signIn.reset?.(); } catch (_) {}
   $('#em').focus();
 };
 </script>
