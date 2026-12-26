@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.11 -->
+<!-- krishn-build:2026-12-26.12 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -882,7 +882,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.11";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.12";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -909,7 +909,7 @@ const UI_TR={
 "Appearance":"दिखावट","Community":"समुदाय","Preferences":"प्राथमिकताएँ","Security":"सुरक्षा",
 "Personalization":"निजीकरण","Instructions":"निर्देश","Skills":"कौशल","Memory":"यादें",
 "Access & devices":"पहुँच और डिवाइस","Browsers":"ब्राउज़र","Channels & apps":"चैनल और ऐप",
-"Permissions":"अनुमतियाँ","Plans & credit usage":"प्लान और क्रेडिट उपयोग","People":"लोग",
+"Permissions":"अनुमतियाँ","Plans":"प्लान और क्रेडिट उपयोग","People":"लोग",
 "KRISHN STUDIO’s access":"KRISHN STUDIO की पहुँच","Customization":"अनुकूलन","Templates":"टेम्पलेट",
 "Events & Hooks":"इवेंट और हुक","Connector settings":"कनेक्टर सेटिंग","Build & deploy":"बनाओ और डिप्लॉय",
 "MCP server":"MCP सर्वर","Domains":"डोमेन","Developer":"डेवलपर","Admin":"एडमिन",
@@ -1054,7 +1054,7 @@ paintProfile();
 
 // settings screens
 const AS=[[u.full,"user"],["Preferences","pref"],["Security","sec"],"Personalization",["Instructions","ins"],["Skills","skl"],["Memory","mem"],"Access & devices",["Browsers","web"],["Channels & apps","dev"],["Permissions","perm"]];
-const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans & credit usage","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl"],["Events & Hooks","bolt"],["Connector settings","conn"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv"],"Admin",["Privacy & security","shd"],["Identity","idn"],["API keys","key"],["App permissions","app"],["Data controls","db"],["Audit","aud"],["Security center","sc"]];
+const WS=[[u.name+"’s KRISHN STUDIO","S"],["Plans","plan"],["People","ppl"],["Slack","slk"],["KRISHN STUDIO’s access","acc"],"Customization",["Instructions","ins"],["Skills","skl"],["Templates","tpl"],["Events & Hooks","bolt"],["Connector settings","conn"],"Build & deploy",["Git","git"],["MCP server","mcp"],["Domains","web"],["Developer","dv"],"Admin",["Privacy & security","shd"],["Identity","idn"],["API keys","key"],["App permissions","app"],["Data controls","db"],["Audit","aud"],["Security center","sc"]];
 const BO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>';
 const sp=$("#sp");
 function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",sec="";
@@ -1269,6 +1269,10 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  const options=followup?followup.options:(CLARIFY_OPTIONS[mode]||CLARIFY_OPTIONS.Website);
  const wrap=el("div","ca");const card=el("div","clarify-card");
  card.append(el("div","clarify-q",followup?tr(followup.q):T().clarifyQ(mode)));
+ const estEl=el("div","clarify-est");estEl.style.cssText="font-size:13px;opacity:.65;margin:-6px 0 12px";
+ const estFor=t=>{const rule=mode==="Video"?[5,12]:[4,15];let c=rule[0]+Math.min(4,Math.floor(String(t||"").length/600));const sec=(String(t||"").match(/\b(page|section|home|about|contact|menu|gallery|pricing|login|signup|cart|checkout|booking|dashboard|blog|faq|form|payment|map|reviews?|products?)\b/gi)||[]).length;c+=Math.min(4,Math.floor(sec/2));return Math.min(rule[1],c)};
+ const paintEst=()=>{estEl.textContent="About "+estFor(prompt)+" credits for this "+mode.toLowerCase()+" — small builds cost less, final credits follow the size built."};
+ paintEst();card.append(estEl);
  let selected=null;
  const input=el("input","clarify-input");input.placeholder=tr("Write your own…");
  options.forEach(([name,desc])=>{
@@ -1991,7 +1995,7 @@ function seg(opts,cur,on){const d=E("div","seg");opts.forEach(o=>{const b=E("but
 function empty(k,t,act){const d=E("div","emp",sv(k||"folder")+esc(tr(t)));if(act)d.append(act);return d}
 function kv(k,v){return E("div","kv",`<span>${esc(tr(k))}</span><b>${esc(tr(v))}</b>`)}
 function pick(title,opts,cur,cb){sheet(title,b=>{opts.forEach(o=>{const lbl=Array.isArray(o)?o[0]:o,sub=Array.isArray(o)?o[1]:"";const r=E("button","row pr two"+(lbl===cur?" on":""),`<span class="rt"><b>${esc(tr(lbl))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span>${sv("check").replace("<svg",'<svg class="rk"')}`);r.onclick=()=>{shut();cb(lbl)};b.append(r)})})}
-function locked(body,plan,fill){const need=E("div");need.append(banner("<b>"+esc(plan)+" plan feature.</b> Upgrade to use this in your workspace.",1),btn("See plans","w",()=>push("Plans & credit usage",pPlans)));const d=E("div","dim");fill(d);body.append(need,d)}
+function locked(body,plan,fill){const need=E("div");need.append(banner("<b>"+esc(plan)+" plan feature.</b> Upgrade to use this in your workspace.",1),btn("See plans","w",()=>push("Plans",pPlans)));const d=E("div","dim");fill(d);body.append(need,d)}
 function row2(label,sub,right){const r=E("div","row pr two");r.innerHTML=`<span class="rt"><b>${esc(tr(label))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span>`;if(right)r.append(right);return r}
 function icoBtn(k,label,on){const b=E("button","ri2");b.innerHTML=sv(k);b.setAttribute("aria-label",label);b.onclick=e=>{e.stopPropagation();on()};return b}
 // ---- persisted audit / usage logs ----
@@ -2099,11 +2103,11 @@ const ACCSCR={0:["Profile",pProfile],Preferences:["Preferences",pPrefs],Security
 // ===== v2 workspace screens =====
 const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn):null))};
 
-// --- Plans & credit usage (also opened from the credits card) ---
+// --- Plans (also opened from the credits card) ---
 const PRICE_PLANS=[
- {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day","Website builds with credits","Video ads, 15-20 sec","Chat and Plan modes","Greetings are free","Failed builds are refunded"]},
- {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Website and Video with more credits","Bigger builds, more edits","Game and Model coming soon"]},
- {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Everything in Pro","Highest credit limit","Game and Model coming soon"]}
+ {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day","Chat free, 50 messages a day","Small website from 4 credits","Bigger builds use more, up to 15","Failed builds are refunded"]},
+ {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Chat free, 500 messages a day","Website and Video, credits by size","Game and Model coming soon"]},
+ {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Chat free, 2,000 messages a day","Everything in Pro","Game and Model coming soon"]}
 ];
 function pPlans(b){
  let yearly=true,selected=(u.plan||"Free").toLowerCase();
@@ -2121,9 +2125,7 @@ function pPlans(b){
      const label=isCur?"Current plan":plan.id==="free"?"Downgrade to Free":rank[plan.id]<rank[cur]?"Switch to "+plan.name:"Upgrade to "+plan.name;
      return '<section class="kcard'+(plan.id==="business"?" best":"")+'" data-plan="'+plan.id+'"><div class="ktag">'+(plan.id==="business"?"Most credits":"")+'</div><h2>'+plan.name+'</h2><p class="ksub">'+plan.desc+'</p><div class="kprice">'+price+'</div><p class="knote">'+noteTxt+'</p><button class="kcta" data-up="'+plan.id+'"'+(isCur?" disabled":"")+'>'+label+'</button><ul>'+plan.features.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul></section>";
     }).join("")+"</div>"
-   +'<h3>How credits are spent</h3><div class="kcosts">'+[["Chat",1],["Video",8],["Website",10],["Edit",5],["3D website, on top of website cost","+15"]].map(c=>"<div><b>"+c[1]+"</b><span>"+c[0]+"</span></div>").join("")+"</div>"
-   +'<p class="kfoot">Game and Model are coming soon. Greetings are free. Failed builds are refunded.</p>'
-   +'<h3>Credit usage</h3><div class="kuse">'+(cr?("<strong>"+cr.remaining+" of "+cr.limit+"</strong> credits left "+(cr.period==="day"?"today":"this month")+'<div class="kbar"><i style="width:'+(cr.limit?Math.max(0,Math.min(100,cr.remaining/cr.limit*100)):0)+'%"></i></div><p class="kfoot">'+(cur==="free"?"Free credits reset every day.":"Credits reset every month.")+"</p>"):"Loading credits\u2026")+"</div>";
+   +'<p class="kfoot">Chat is free and never uses credits. Builds use credits by size — small builds cost less. Failed builds are refunded.</p>';
   wrap.querySelector(".kseg").onclick=e=>{const btn=e.target.closest("button");if(!btn)return;const y=btn.dataset.y==="1";if(y===yearly)return;yearly=y;
    const seg=wrap.querySelector(".kseg");seg.classList.toggle("y",yearly);
    seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.y==="1")===yearly)));
@@ -2239,7 +2241,7 @@ function showOrderConfirmation(order){
 }
 window.KRISHN_ORDER_CONFIRMATION=showOrderConfirmation;
 
-const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans & credit usage",pPlans);if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS().then(ok=>{if(ok&&stack.length&&stack[stack.length-1].title==="Plans & credit usage")refresh()})};
+const openPlans=()=>{menu.hidden=true;pf.setAttribute("aria-expanded","false");push("Plans",pPlans);if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS().then(ok=>{if(ok&&stack.length&&stack[stack.length-1].title==="Plans")refresh()})};
 window.KRISHN_ASK_PREMIUM=askPremium;window.KRISHN_PUSH=push;window.KRISHN_PLANS_PAGE=pPlans;window.KRISHN_ASK_LOGOUT=askLogout;window.KRISHN_UI={sheet,shut,ask,btn,fld,note2,note,E,esc};
 $("#upgrade").addEventListener("click",openPlans);
 
@@ -2332,7 +2334,7 @@ function pDev(b){
  b.append(navRow("dv","API reference (OpenAPI)",{on:()=>openLink(api+"/v1/openapi.json","OpenAPI specification")}));
  b.append(navRow("dv","Models",{sub:"Gemini + NVIDIA Nemotron (Auto)",on:()=>openLink(api+"/v1/models","Models endpoint")}));
  b.append(btn("Check API health","w",async()=>{try{const r=await fetch(api+"/health");note(r.ok?"API is online":"API returned "+r.status)}catch(e){note("API is unreachable") }}));
- b.append(note2("Rate limits: Free 30 credits/day. Chat 1, Video/Ads 8, Website 10, App/Game 12, Edit 5, 3D +15. Model is Pro only."));
+ b.append(note2("Chat is free with a daily limit (Free 50, Pro 500, Business 2,000 messages). Builds use credits by size: small website from 4, up to 15. Failed builds are refunded."));
 }
 function pPrivacy(b){b.append(pickRow("Default project visibility","vis_def",["Private","Workspace","Public"],"Private",{icon:"eye",sub:"Applied to every new project"}));b.append(tog("Members can publish apps","Publishing is coming soon; this preference will apply then","pv_pub",true),tog("Scan for sensitive data","Basic local check for possible secrets in project code","pv_scan",true));b.append(note2("Project transfers between members are coming soon. Your content is not used to train AI models."))}
 function pIdentity(b){b.append(sl("Verified domains"));const list=g("vdom",[]);let changed=false;list.forEach(x=>{if(!x.token){x.token="krishn-verify="+rid()+rid();changed=true}});if(changed)st("vdom",list);
@@ -2393,7 +2395,7 @@ function pSecCenter(b){
  b.append(kv("Projects checked (local)",""+projects.length),kv("Possible exposed secrets",""+findings));
  b.append(note2((findings?"Review the flagged projects and remove any real keys. ":"No obvious exposed secrets found in your saved projects. ")+"This is a basic pattern check on this device, not a full security scan."));
 }
-const WSSCR={0:["Workspace",pWsGeneral],"Plans & credit usage":["Plans & credit usage",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
+const WSSCR={0:["Workspace",pWsGeneral],"Plans":["Plans",pPlans],People:["People",pPeople],Slack:["Slack",pSlack],"KRISHN STUDIO’s access":["KRISHN STUDIO’s access",pAccessScr],Instructions:["Instructions",pInstr("ins_ws","for everyone in this workspace")],Skills:["Skills",pSkills("skl_ws","for everyone in this workspace",true)],Templates:["Templates",pTemplates],"Events & Hooks":["Events & Hooks",pHooks],"Connector settings":["Connector settings",pConnSet],Git:["Git",pGit("gitw")],"MCP server":["MCP server",pMcp],Domains:["Domains",pDomains("domw")],Developer:["Developer",pDev],"Privacy & security":["Privacy & security",pPrivacy],Identity:["Identity",pIdentity],"API keys":["API keys",pKeys],"App permissions":["App permissions",pAppPerm],"Data controls":["Data controls",pDataCtl],Audit:["Audit",pAudit],"Security center":["Security center",pSecCenter]};
 
 // open the right screen when a settings row is tapped
 $("#spl").addEventListener("click",e=>{const b=e.target.closest(".row.pr");if(!b)return;const acc=sp.dataset.k==="acc";const map=acc?ACCSCR:WSSCR;const list=acc?AS:WS;const item=list[Number(b.dataset.i)];if(!item||typeof item==="string")return;const first=list.find(x=>typeof x!=="string")[0];const s=item[0]===first?map[0]:map[item[0]];if(s)push(s[0],s[1])});
@@ -2624,8 +2626,8 @@ function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.len
 
 function pCommunity(b){b.append(note2("Meet other builders, share projects and get help."));[["Discord","chat","discord"],["X (Twitter)","link","x"],["YouTube","play","youtube"]].forEach(([n,k,l])=>b.append(navRow(k,n,{on:()=>openLink(LINKS[l],n+" link")})));b.append(navRow("star","Showcase",{sub:"See what others have built",on:()=>note("Showcase isn't set up yet")}))}
 
-const FAQ=[["How do credits work?","Your balance and daily reset are shown in Plans & credit usage. Free gives 30 credits every day; chat costs 1, builds cost more (see Plans)."],["How do I publish a project?","Publishing to a public URL is coming soon — it is not live yet, so no project has a public link today. You can download your project's index.html from the project Code tab and host it anywhere."],["Can I use my own domain?","You can add and DNS-check a domain under Domains. Custom domains for published projects are coming soon."],["How do I invite teammates?","Team workspaces and project sharing are coming soon. For now, share the KRISHN STUDIO link from Get free credits — it does not give anyone access to your projects."],["Where is my data stored?","Settings sync to your account on our server. Projects and chats are stored in this browser under your account; export them from Data controls. Logging out clears them from this device."],["How do I delete my account?","Account settings → your profile → Danger zone. Deletion is permanent and clears this device's local data."]];
-const DOCS=[["Getting started","Describe what you want on Home — a website, app, game, paper-cut video or ad — and KRISHN STUDIO builds it. Pick the type (Website/App/Game/Video/Ads/Model) and 2D or 3D before sending. Vague requests get a short clarifying question first."],["Build vs Plan mode","Build mode creates the project. Plan mode only chats and plans — nothing is built and no build credits are spent."],["Credits","Free: 30 credits every day, reset daily. Chat 1 · Video/Ads 8 · Website 10 · App/Game 12 · Edit 5 · 3D adds 15. Model creation is Pro only. Failed builds are refunded. Your live balance is in the profile menu and Plans & credit usage."],["Editing a project","Open a project from Library, then ask in chat for a change (for example “make the header dark”). Edits create a new version in History; versions with a saved snapshot can be restored."],["Projects & chats storage","Projects and chats live in this browser, keyed to your account. They do not sync to other devices yet. Export a copy from Workspace settings → Data controls. Logging out clears them from this device."],["Publishing & sharing","Publishing to a public URL and sharing projects with teammates are coming soon — neither is live yet. Until then, download index.html from the Code tab to host your project yourself."],["Connectors","Open Connectors from Profile to connect apps. A connector shows Connected only after the provider approves access or the server verifies it."],["Payments","Pro and Business are paid through Cashfree (UPI, cards, netbanking). Your plan activates automatically after Cashfree confirms payment. Downgrading to Free inside the app is coming soon."]];
+const FAQ=[["How do credits work?","Chat is free with a daily message limit and never uses credits. Free gives 30 build credits every day; builds use credits by size, small builds cost less."],["How do I publish a project?","Publishing to a public URL is coming soon — it is not live yet, so no project has a public link today. You can download your project's index.html from the project Code tab and host it anywhere."],["Can I use my own domain?","You can add and DNS-check a domain under Domains. Custom domains for published projects are coming soon."],["How do I invite teammates?","Team workspaces and project sharing are coming soon. For now, share the KRISHN STUDIO link from Get free credits — it does not give anyone access to your projects."],["Where is my data stored?","Settings sync to your account on our server. Projects and chats are stored in this browser under your account; export them from Data controls. Logging out clears them from this device."],["How do I delete my account?","Account settings → your profile → Danger zone. Deletion is permanent and clears this device's local data."]];
+const DOCS=[["Getting started","Describe what you want on Home — a website, app, game, paper-cut video or ad — and KRISHN STUDIO builds it. Pick the type (Website/App/Game/Video/Ads/Model) and 2D or 3D before sending. Vague requests get a short clarifying question first."],["Build vs Plan mode","Build mode creates the project. Plan mode only chats and plans — nothing is built and no build credits are spent."],["Credits","Free: 30 credits every day, reset daily. Chat is free with a daily message limit and never uses credits. Builds use credits by size — a small website starts at 4 credits, bigger builds use more up to a cap shown before building. Failed builds are refunded."],["Editing a project","Open a project from Library, then ask in chat for a change (for example “make the header dark”). Edits create a new version in History; versions with a saved snapshot can be restored."],["Projects & chats storage","Projects and chats live in this browser, keyed to your account. They do not sync to other devices yet. Export a copy from Workspace settings → Data controls. Logging out clears them from this device."],["Publishing & sharing","Publishing to a public URL and sharing projects with teammates are coming soon — neither is live yet. Until then, download index.html from the Code tab to host your project yourself."],["Connectors","Open Connectors from Profile to connect apps. A connector shows Connected only after the provider approves access or the server verifies it."],["Payments","Pro and Business are paid through Cashfree (UPI, cards, netbanking). Your plan activates automatically after Cashfree confirms payment. Downgrading to Free inside the app is coming soon."]];
 const LEGAL={
  "Terms & privacy":["Terms & privacy — summary","Full Terms and Privacy Policy pages are being prepared and will be published here. Until then, this summary describes how KRISHN STUDIO works today: you sign in with Clerk; settings sync to your account on our server; projects and chats are stored in your browser under your account and are cleared from the device when you log out; payments are processed by Cashfree and we never see your card or UPI details; your content is not used to train AI models. AI output can be wrong — check generated code before using it commercially."],
  "Security":["Security — summary","Login is handled by Clerk. API keys you create can read your account and credits — keep them secret and revoke any you no longer use (Workspace settings → API keys). The in-app secret check is a basic local pattern scan, not a full security audit. Never paste real passwords or payment keys into a project or chat."],
@@ -2722,7 +2724,7 @@ function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(
 
 // search / command palette (Library search button, Ctrl/Cmd+K)
 function palette(){sheet("Search",b=>{const w=E("label","cmk",sv("search")+'<input placeholder="Search projects and pages…" autocomplete="off">');const out=E("div");b.append(w,out);const i=w.querySelector("input");
- const pages=[["Pages","Account settings",()=>openSP("acc"),"gear"],["Pages","Workspace settings",()=>openSP("ws"),"ws"],["Pages","Plans & credit usage",()=>push("Plans & credit usage",pPlans),"plan"],["Pages","Inbox",()=>push("Inbox",pInbox),"inbox"],["Pages","Get free credits",()=>push("Get free credits",pReferral),"gift"],["Pages","Appearance",appearanceSheet,"appearance"],["Actions","New project",()=>{go(0);ta.focus()},"plus"],["Actions","Log out",askLogout,"out"]];
+ const pages=[["Pages","Account settings",()=>openSP("acc"),"gear"],["Pages","Workspace settings",()=>openSP("ws"),"ws"],["Pages","Plans",()=>push("Plans",pPlans),"plan"],["Pages","Inbox",()=>push("Inbox",pInbox),"inbox"],["Pages","Get free credits",()=>push("Get free credits",pReferral),"gift"],["Pages","Appearance",appearanceSheet,"appearance"],["Actions","New project",()=>{go(0);ta.focus()},"plus"],["Actions","Log out",askLogout,"out"]];
  const draw=()=>{const q=i.value.toLowerCase().trim();out.innerHTML="";let last="";[...PR.map(p=>["Projects",p.name,()=>openProj(p),"folder"]),...pages].filter(x=>!q||x[1].toLowerCase().includes(q)).slice(0,30).forEach(x=>{if(x[0]!==last){out.append(sl(x[0]));last=x[0]}out.append(navRow(x[3],x[1],{chev:false,on:()=>{shut();x[2]()}}))});if(!out.children.length)out.append(empty("search","No results"))};i.oninput=draw;draw();setTimeout(()=>i.focus(),60)})}
 
 // shortcuts + Escape closes the top-most v2 layer first
