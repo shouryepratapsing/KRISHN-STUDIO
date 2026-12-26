@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.07 -->
+<!-- krishn-build:2026-12-26.08 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -725,46 +725,43 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .chat-row small{display:block;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px}
 .chat-row time{margin-left:auto;opacity:.55;font-size:12px;flex:none}
 /* Pricing: admin panel Apple grouped-card look */
-.price-card{--cell:#fff;--fill:rgba(120,120,128,.12);--sep:rgba(60,60,67,.16);--seg:#fff;--ink2:rgba(60,60,67,.6);--blue:#007aff;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.012em;padding:2px 0 4px}
-html[data-theme="dark"] .price-card,.dark .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.5);--seg:#636366;--ink2:rgba(235,235,245,.6);--blue:#0a84ff}
-.price-card h3{font-size:28px;font-weight:700;letter-spacing:-.022em;text-align:center;margin:10px 16px 4px}
-.price-sub{text-align:center;color:var(--ink2);font-size:15px;margin:0 24px 18px}
-.price-toggle{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:10px;background:var(--fill);margin:0 0 16px}
-.price-toggle button{height:32px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;white-space:nowrap}
-.price-toggle button.on{background:var(--seg);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.1)}
-.plan-group{display:grid;gap:12px}
-.plan-opt{position:relative;background:var(--cell);border:2px solid transparent;border-radius:18px;padding:16px;cursor:pointer;transition:border-color .15s}
-.plan-opt.sel{border-color:var(--blue)}
-.plan-opt:active{opacity:.85}
-.plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.plan-name{font-size:19px;font-weight:600;letter-spacing:-.018em}
-.plan-desc{color:var(--ink2);font-size:14px;margin-top:1px}
-.plan-price{text-align:right;flex:none}
-.plan-price b{font-size:19px;font-weight:600;letter-spacing:-.018em}
-.plan-price s{color:var(--ink2);font-size:15px;margin-right:6px}
-.plan-per{color:var(--ink2);font-size:13px;margin-top:1px}
-.plan-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sep);display:grid;place-items:center;flex:none;margin-top:1px;color:#fff;font-size:15px;font-weight:700}
-.plan-opt.sel .plan-check{background:var(--blue);border-color:var(--blue)}
-.plan-feats{margin:12px 0 2px;padding-top:4px;display:grid;border-top:.5px solid var(--sep)}
-.plan-feats span{position:relative;padding:7px 0 7px 28px;font-size:15px}
-.plan-feats span::after{content:"\2713";position:absolute;left:2px;top:7px;color:var(--blue);font-weight:700}
-.plan-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;margin-top:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:opacity .15s,scale .15s}
-.plan-cta:active{scale:.98;opacity:.9}
-.plan-cta:disabled{background:var(--fill);color:var(--ink2);cursor:default;scale:1}
-.off-badge{color:var(--blue);font-size:12px;font-weight:600;margin-left:6px}
-.plan-group{background:var(--cell);border-radius:24px;overflow:hidden}
-.plan-opt{position:relative;padding:14px 16px;cursor:pointer;transition:background .15s}
-.plan-opt+.plan-opt::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:.5px solid var(--sep)}
-.plan-opt:active{background:var(--fill)}
-.plan-head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px}
-.plan-radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--sep);display:grid;place-items:center;flex:none}
-.plan-opt.sel .plan-radio{border-color:var(--ink)}
-.plan-radio i{width:14px;height:14px;border-radius:50%;background:var(--ink);display:none}
-.plan-opt.sel .plan-radio i{display:block}
-.plan-feats{margin:6px 0 2px 36px;display:grid}
-.plan-feats span{position:relative;padding:9px 0 9px 26px;font-size:15px}
-.plan-feats span+span::before{content:"";position:absolute;top:0;left:0;right:0;border-top:.5px solid var(--sep)}
-.plan-feats span::after{content:"\2713";position:absolute;left:0;top:9px;color:var(--ink2);font-weight:600}
+/* Plans page — user supplied design (krishn-plans.html), scoped */
+.kplans{--kbg:#f5f5f7;--kcard:#fff;--ktx:#1d1d1f;--kmut:#6e6e73;--kline:#d2d2d7;--kseg:#e8e8ed;--kthumb:#fff;--kblue:#0071e3;--ktag:#b64400;background:var(--kbg);color:var(--ktx);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.022em;margin:-12px -14px -16px;padding:0 16px calc(40px + env(safe-area-inset-bottom));min-height:100%}
+html[data-theme="dark"] .kplans{--kbg:#000;--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;--kline:#38383a;--kseg:#1d1d1f;--kthumb:#48484a;--ktag:#ff9f45}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .kplans{--kbg:#000;--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;--kline:#38383a;--kseg:#1d1d1f;--kthumb:#48484a;--ktag:#ff9f45}}
+.kplans *{box-sizing:border-box}
+.kplans button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.kplans button:focus-visible{outline:2px solid var(--kblue);outline-offset:3px}
+.kplans .kx{display:block;margin:14px 0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--kseg);color:var(--kmut);font-size:22px;line-height:1}
+.kplans h1{font-size:34px;font-weight:600;line-height:1.1;text-align:center;margin:16px 0 24px}
+.kplans .kseg{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:320px;margin:0 auto 24px;padding:4px;background:var(--kseg);border-radius:980px}
+.kplans .kseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:980px;background:var(--kthumb);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.kplans .kseg.y i{transform:translateX(100%)}
+.kplans .kseg button{position:relative;padding:8px;font-size:14px;font-weight:600}
+.kplans .kplanlist{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.kplans .kcard{display:flex;flex-direction:column;background:var(--kcard);border-radius:28px;padding:28px 24px 16px;cursor:pointer}
+.kplans .kcard.best{box-shadow:inset 0 0 0 2px var(--kblue)}
+.kplans .ktag{color:var(--ktag);font-size:13px;font-weight:600;min-height:19px}
+@media (max-width:607px){.kplans .ktag:empty{display:none}}
+.kplans h2{font-size:28px;font-weight:600;line-height:1.2;margin:0}
+.kplans .ksub,.kplans .knote,.kplans .kfoot{color:var(--kmut)}
+.kplans .ksub{margin:0}
+.kplans .kprice{font-size:44px;font-weight:600;line-height:1.1;margin-top:20px}
+.kplans .kprice small{font-size:17px;font-weight:400;color:var(--kmut)}
+.kplans .knote{font-size:14px;min-height:42px;margin:6px 0 0}
+.kplans .kcta{background:var(--kblue);color:#fff;border-radius:980px;padding:13px;font-weight:500;margin:14px 0 20px;width:100%}
+.kplans .kcta:disabled{background:var(--kline);color:var(--kmut);cursor:default}
+.kplans ul{list-style:none;margin:0;padding:0}
+.kplans li{border-top:1px solid var(--kline);padding:12px 0;font-size:15px}
+.kplans h3{font-size:24px;font-weight:600;margin:48px 0 14px}
+.kplans .kcosts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kplans .kcosts div,.kplans .kuse{background:var(--kcard);border-radius:18px;padding:18px}
+.kplans .kcosts div:last-child{grid-column:1/-1}
+.kplans .kcosts b{display:block;font-size:30px;font-weight:600}
+.kplans .kcosts span{font-size:14px;color:var(--kmut)}
+.kplans .kfoot{font-size:13px;margin:12px 0 0}
+.kplans .kbar{height:10px;border-radius:9px;background:var(--kline);margin-top:12px;overflow:hidden}
+.kplans .kbar i{display:block;height:100%;background:var(--kblue)}
 .plan-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;margin-top:14px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;transition:scale .15s}
 .plan-cta:active{scale:.97}
 .plan-cta:disabled{opacity:.35;cursor:default;scale:1}
@@ -862,7 +859,7 @@ html[data-theme="dark"] .price-card,.dark .price-card{--cell:#1c1c1e;--fill:rgba
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.07";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.08";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2081,45 +2078,37 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 const PRICE_PLANS=[
- {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","Website builds with credits","Video ads, 15-20 sec","Chat and Plan modes","Chats and projects saved in Library","Game and Model coming soon"]},
+ {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day","Website builds with credits","Video ads, 15-20 sec","Chat and Plan modes","Greetings are free","Failed builds are refunded"]},
  {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Website and Video with more credits","Bigger builds, more edits","Game and Model coming soon"]},
  {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Everything in Pro","Highest credit limit","Game and Model coming soon"]}
 ];
 function pPlans(b){
- let cycle="monthly",selected=(u.plan||"Free").toLowerCase(),users=3;
- const wrap=E("div","price-card");
+ let yearly=true,selected=(u.plan||"Free").toLowerCase();
+ const wrap=E("div","kplans");
+ const rs=n=>"\u20B9"+n.toLocaleString("en-IN");
  const render=()=>{
-  wrap.innerHTML="";
-  wrap.append(E("h3","","Select a Plan"));wrap.append(E("p","price-sub","Website and Video builds with credits."));
-  const tog=E("div","price-toggle");
-  const bm=E("button",cycle==="monthly"?"on":"","Monthly"),by=E("button",cycle==="yearly"?"on":"");
-  by.innerHTML='Yearly<span class="off-badge">20% OFF</span>';
-  bm.onclick=()=>{cycle="monthly";render()};by.onclick=()=>{cycle="yearly";render()};
-  tog.append(bm,by);wrap.append(tog);
-  const grp=E("div","plan-group");wrap.append(grp);
-  PRICE_PLANS.forEach(plan=>{
-   const price=cycle==="monthly"?plan.monthly:plan.yearly;
-   const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
-   opt.innerHTML='<div class="plan-head"><span><span class="plan-name">'+plan.name+'</span><div class="plan-desc">'+plan.desc+'</div></span><span style="display:flex;gap:12px;align-items:flex-start"><span class="plan-price">'+(cycle==="yearly"&&plan.monthly>0?'<s>₹'+plan.monthly+'</s>':'')+'<b>₹'+price+'</b><div class="plan-per">'+(price===0?"free forever":cycle==="monthly"?"per month":"per month, yearly bill")+'</div></span><span class="plan-check">'+(selected===plan.id?"\u2713":"")+'</span></span></div>';
-   opt.onclick=()=>{selected=plan.id;render()};
-   if(selected===plan.id){
-    const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
-    const isCurrent=(u.plan||"Free").toLowerCase()===plan.id;
-    const _rank={free:0,pro:1,business:2},_curRank=_rank[(u.plan||"Free").toLowerCase()]??0;
-     const cta=E("button","plan-cta",isCurrent?"Current plan":plan.id==="free"?"Downgrade to Free":_rank[plan.id]<_curRank?"Switch to "+plan.name:"Upgrade to "+plan.name);
-    cta.disabled=isCurrent;
-    cta.onclick=e=>{e.stopPropagation();if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}startCheckout(plan,cycle,users)};
-    opt.append(cta);
-   }
-   grp.append(opt);
-  });
-  const costs=E("p","","How credits are spent: Chat 1 · Video 8 · Website 10 · Edit 5 · 3D website +15 extra. Game and Model are coming soon. Greetings are free. Failed builds are refunded.");
-  costs.style.cssText="opacity:.65;font-size:13px;line-height:1.6;margin-top:6px";wrap.append(costs);
+  const cr=window.KRISHN_AUTH?.apiUser?.credits;
+  const cur=(u.plan||"Free").toLowerCase(),rank={free:0,pro:1,business:2};
+  wrap.innerHTML='<button class="kx" aria-label="Close">\u00D7</button><h1>Choose your plan.</h1>'
+   +'<div class="kseg'+(yearly?" y":"")+'"><i></i><button data-y="0" aria-pressed="'+(!yearly)+'">Monthly</button><button data-y="1" aria-pressed="'+yearly+'">Yearly, 20% off</button></div>'
+   +'<div class="kplanlist">'+PRICE_PLANS.map(plan=>{
+     const price=!plan.monthly?rs(0):yearly?rs(plan.yearly*12)+"<small> /year</small>":rs(plan.monthly)+"<small> /month</small>";
+     const noteTxt=!plan.monthly?"Free forever":yearly?rs(plan.yearly)+" a month, billed yearly.<br>You save "+rs((plan.monthly-plan.yearly)*12)+".":"Billed monthly.";
+     const isCur=cur===plan.id;
+     const label=isCur?"Current plan":plan.id==="free"?"Downgrade to Free":rank[plan.id]<rank[cur]?"Switch to "+plan.name:"Upgrade to "+plan.name;
+     return '<section class="kcard'+(plan.id==="business"?" best":"")+'" data-plan="'+plan.id+'"><div class="ktag">'+(plan.id==="business"?"Most credits":"")+'</div><h2>'+plan.name+'</h2><p class="ksub">'+plan.desc+'</p><div class="kprice">'+price+'</div><p class="knote">'+noteTxt+'</p><button class="kcta" data-up="'+plan.id+'"'+(isCur?" disabled":"")+'>'+label+'</button><ul>'+plan.features.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul></section>";
+    }).join("")+"</div>"
+   +'<h3>How credits are spent</h3><div class="kcosts">'+[["Chat",1],["Video",8],["Website",10],["Edit",5],["3D website, on top of website cost","+15"]].map(c=>"<div><b>"+c[1]+"</b><span>"+c[0]+"</span></div>").join("")+"</div>"
+   +'<p class="kfoot">Game and Model are coming soon. Greetings are free. Failed builds are refunded.</p>'
+   +'<h3>Credit usage</h3><div class="kuse">'+(cr?("<strong>"+cr.remaining+" of "+cr.limit+"</strong> credits left "+(cr.period==="day"?"today":"this month")+'<div class="kbar"><i style="width:'+(cr.limit?Math.max(0,Math.min(100,cr.remaining/cr.limit*100)):0)+'%"></i></div><p class="kfoot">'+(cur==="free"?"Free credits reset every day.":"Credits reset every month.")+"</p>"):"Loading credits\u2026")+"</div>";
+  wrap.querySelector(".kx").onclick=()=>pop();
+  wrap.querySelector(".kseg").onclick=e=>{const btn=e.target.closest("button");if(btn){yearly=btn.dataset.y==="1";render()}};
+  wrap.querySelectorAll(".kcard").forEach(card=>{card.onclick=()=>{selected=card.dataset.plan}});
+  wrap.querySelectorAll("[data-up]").forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const plan=PRICE_PLANS.find(x=>x.id===btn.dataset.up);selected=plan.id;
+   if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}
+   startCheckout(plan,yearly?"yearly":"monthly",3)}});
  };
  render();b.append(wrap);
- const cr=window.KRISHN_AUTH?.apiUser?.credits;
- b.append(sl("Credit usage"));
- b.append(note2(cr?(cr.remaining+" / "+cr.limit+" credits left ("+(cr.period==="day"?"today":"this month")+"). Free credits reset every day."):"Loading credits…"));
 }
 function startCheckout(plan,cycle,users){
   if(!plan.monthly){note("The Free plan needs no checkout. Downgrading isn't available in the app yet — your current plan has not changed.");return}
