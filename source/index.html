@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster.jpg">
 
-<!-- krishn-build:2026-12-26.06 -->
+<!-- krishn-build:2026-12-26.07 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -722,14 +722,33 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .chat-row small{display:block;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px}
 .chat-row time{margin-left:auto;opacity:.55;font-size:12px;flex:none}
 /* Pricing: admin panel Apple grouped-card look */
-.price-card{--cell:#fff;--fill:rgba(120,120,128,.12);--sep:rgba(60,60,67,.12);--seg:#fff;--ink2:rgba(60,60,67,.6);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.012em}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.55);--seg:#636366;--ink2:rgba(235,235,245,.62)}}
-:root[data-theme="dark"] .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.55);--seg:#636366;--ink2:rgba(235,235,245,.62)}
-.price-card h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:4px 4px 14px}
-.price-toggle{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:99px;background:var(--fill);margin:0 0 14px}
-.price-toggle button{height:34px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:500;border-radius:99px;cursor:pointer;white-space:nowrap}
-.price-toggle button.on{background:var(--seg);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.16)}
-.off-badge{background:var(--fill);color:inherit;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.price-card{--cell:#fff;--fill:rgba(120,120,128,.12);--sep:rgba(60,60,67,.16);--seg:#fff;--ink2:rgba(60,60,67,.6);--blue:#007aff;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.012em;padding:2px 0 4px}
+html[data-theme="dark"] .price-card,.dark .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.5);--seg:#636366;--ink2:rgba(235,235,245,.6);--blue:#0a84ff}
+.price-card h3{font-size:28px;font-weight:700;letter-spacing:-.022em;text-align:center;margin:10px 16px 4px}
+.price-sub{text-align:center;color:var(--ink2);font-size:15px;margin:0 24px 18px}
+.price-toggle{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:10px;background:var(--fill);margin:0 0 16px}
+.price-toggle button{height:32px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;white-space:nowrap}
+.price-toggle button.on{background:var(--seg);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.1)}
+.plan-group{display:grid;gap:12px}
+.plan-opt{position:relative;background:var(--cell);border:2px solid transparent;border-radius:18px;padding:16px;cursor:pointer;transition:border-color .15s}
+.plan-opt.sel{border-color:var(--blue)}
+.plan-opt:active{opacity:.85}
+.plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.plan-name{font-size:19px;font-weight:600;letter-spacing:-.018em}
+.plan-desc{color:var(--ink2);font-size:14px;margin-top:1px}
+.plan-price{text-align:right;flex:none}
+.plan-price b{font-size:19px;font-weight:600;letter-spacing:-.018em}
+.plan-price s{color:var(--ink2);font-size:15px;margin-right:6px}
+.plan-per{color:var(--ink2);font-size:13px;margin-top:1px}
+.plan-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sep);display:grid;place-items:center;flex:none;margin-top:1px;color:#fff;font-size:15px;font-weight:700}
+.plan-opt.sel .plan-check{background:var(--blue);border-color:var(--blue)}
+.plan-feats{margin:12px 0 2px;padding-top:4px;display:grid;border-top:.5px solid var(--sep)}
+.plan-feats span{position:relative;padding:7px 0 7px 28px;font-size:15px}
+.plan-feats span::after{content:"\2713";position:absolute;left:2px;top:7px;color:var(--blue);font-weight:700}
+.plan-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;margin-top:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:opacity .15s,scale .15s}
+.plan-cta:active{scale:.98;opacity:.9}
+.plan-cta:disabled{background:var(--fill);color:var(--ink2);cursor:default;scale:1}
+.off-badge{color:var(--blue);font-size:12px;font-weight:600;margin-left:6px}
 .plan-group{background:var(--cell);border-radius:24px;overflow:hidden}
 .plan-opt{position:relative;padding:14px 16px;cursor:pointer;transition:background .15s}
 .plan-opt+.plan-opt::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:.5px solid var(--sep)}
@@ -840,7 +859,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.06";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.07";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2068,7 +2087,7 @@ function pPlans(b){
  const wrap=E("div","price-card");
  const render=()=>{
   wrap.innerHTML="";
-  wrap.append(E("h3","","Select a Plan"));
+  wrap.append(E("h3","","Select a Plan"));wrap.append(E("p","price-sub","Website and Video builds with credits."));
   const tog=E("div","price-toggle");
   const bm=E("button",cycle==="monthly"?"on":"","Monthly"),by=E("button",cycle==="yearly"?"on":"");
   by.innerHTML='Yearly<span class="off-badge">20% OFF</span>';
@@ -2078,7 +2097,7 @@ function pPlans(b){
   PRICE_PLANS.forEach(plan=>{
    const price=cycle==="monthly"?plan.monthly:plan.yearly;
    const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
-   opt.innerHTML='<div class="plan-head"><div style="display:flex;gap:12px"><span class="plan-radio"><i></i></span><span><b style="font-size:18px">'+plan.name+'</b><br><small style="opacity:.6">'+plan.desc+'</small></span></div><span style="text-align:right">'+(cycle==="yearly"&&plan.monthly>0?'<s style="opacity:.45;font-size:15px;margin-right:6px">₹'+plan.monthly+'</s>':'')+'<b style="font-size:20px">₹'+price+'</b><br><small style="opacity:.6">'+(price===0?"free forever":cycle==="monthly"?"/ month":"/ month, yearly bill")+'</small></span></div>';
+   opt.innerHTML='<div class="plan-head"><span><span class="plan-name">'+plan.name+'</span><div class="plan-desc">'+plan.desc+'</div></span><span style="display:flex;gap:12px;align-items:flex-start"><span class="plan-price">'+(cycle==="yearly"&&plan.monthly>0?'<s>₹'+plan.monthly+'</s>':'')+'<b>₹'+price+'</b><div class="plan-per">'+(price===0?"free forever":cycle==="monthly"?"per month":"per month, yearly bill")+'</div></span><span class="plan-check">'+(selected===plan.id?"\u2713":"")+'</span></span></div>';
    opt.onclick=()=>{selected=plan.id;render()};
    if(selected===plan.id){
     const feats=E("div","plan-feats");plan.features.forEach(f=>feats.append(E("span","",esc(f))));opt.append(feats);
