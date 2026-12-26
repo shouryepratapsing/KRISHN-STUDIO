@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.13 -->
+<!-- krishn-build:2026-12-26.14 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -883,7 +883,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.13";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.14";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2119,11 +2119,11 @@ function pPlans(b){
   const cur=(u.plan||"Free").toLowerCase(),rank={free:0,pro:1,business:2};
   wrap.innerHTML='<h1>Choose your plan.</h1>'
    +'<div class="kseg'+(yearly?" y":"")+'"><i></i><button data-y="0" aria-pressed="'+(!yearly)+'">Monthly</button><button data-y="1" aria-pressed="'+yearly+'">Yearly, 20% off</button></div>'
-   +'<div class="kplanlist">'+PRICE_PLANS.map(plan=>{
+   +'<div class="kplanlist">'+PRICE_PLANS.filter(plan=>rank[plan.id]>=rank[cur]).map(plan=>{
      const price=!plan.monthly?rs(0):yearly?rs(plan.yearly*12)+"<small> /year</small>":rs(plan.monthly)+"<small> /month</small>";
      const noteTxt=!plan.monthly?"Free forever":yearly?rs(plan.yearly)+" a month, billed yearly.<br>You save "+rs((plan.monthly-plan.yearly)*12)+".":"Billed monthly.";
      const isCur=cur===plan.id;
-     const label=isCur?"Current plan":plan.id==="free"?"Downgrade to Free":rank[plan.id]<rank[cur]?"Switch to "+plan.name:"Upgrade to "+plan.name;
+     const label=isCur?"Current plan":"Upgrade to "+plan.name;
      return '<section class="kcard'+(plan.id==="business"?" best":"")+'" data-plan="'+plan.id+'"><div class="ktag">'+(plan.id==="business"?"Most credits":"")+'</div><h2>'+plan.name+'</h2><p class="ksub">'+plan.desc+'</p><div class="kprice">'+price+'</div><p class="knote">'+noteTxt+'</p><button class="kcta" data-up="'+plan.id+'"'+(isCur?" disabled":"")+'>'+label+'</button><ul>'+plan.features.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul></section>";
     }).join("")+"</div>"
    +'<p class="kfoot">Chat is free and never uses credits. Builds use credits by size — small builds cost less. Failed builds are refunded.</p>';
@@ -2138,13 +2138,14 @@ function pPlans(b){
      pe.classList.remove("kfade");ne.classList.remove("kfade")},150)});};
   wrap.querySelectorAll(".kcard").forEach(card=>{card.onclick=()=>{selected=card.dataset.plan}});
   wrap.querySelectorAll("[data-up]").forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const plan=PRICE_PLANS.find(x=>x.id===btn.dataset.up);selected=plan.id;
-   if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}
+
    startCheckout(plan,yearly?"yearly":"monthly",3)}});
  };
  render();b.append(wrap);
+ if(window.KRISHN_REFRESH_CREDITS){const before=(u.plan||"Free").toLowerCase();window.KRISHN_REFRESH_CREDITS(true).then(()=>{if((u.plan||"Free").toLowerCase()!==before)render()}).catch(()=>{})}
 }
 function startCheckout(plan,cycle,users){
-  if(!plan.monthly){note("The Free plan needs no checkout. Downgrading isn't available in the app yet — your current plan has not changed.");return}
+  if(!plan.monthly){note("The Free plan needs no checkout.");return}
  const total=cycle==="yearly"?plan.yearly*12:plan.monthly;
  sheet("Checkout",b=>{
   const wrap=E("div","kcheckout");
