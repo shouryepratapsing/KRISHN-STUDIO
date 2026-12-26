@@ -177,50 +177,56 @@ async function clerkCall(fn) {
   return result;
 }
 
+// Clerk JS v6 (Core 3) documented email-code flow:
+//   signIn.create({ identifier, signUpIfMissing: true })
+//   signIn.emailCode.sendCode()          // sign-in already exists, no params
+//   signIn.emailCode.verifyCode({ code })
+// The v6 bundle ALSO exposes legacy prepareFirstFactor/attemptFirstFactor
+// shims, but mixing them with the Core 3 create() breaks verification:
+// with identifier on attempt Clerk says "identifier is not a valid
+// parameter", without it "identifier is required when strategy is
+// email_code". So when the future API exists it must be used end to end;
+// classic methods are only a fallback for bundles without it.
 async function sendSignInEmailCode(signIn) {
-  // Classic resource first. identifier belongs only on signIn.create();
-  // prepareFirstFactor takes strategy+emailAddressId and attemptFirstFactor
-  // takes strategy+code. Sending identifier to either makes Clerk reject
-  // the request ("identifier is not a valid parameter for this request").
-  if (typeof signIn.prepareFirstFactor === 'function') {
-    const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
-    if (!factor) {
-      throw new Error('Email code sign-in is not enabled for this account. Use Google, GitHub or Hugging Face.');
-    }
-    await clerkCall(() => signIn.prepareFirstFactor({
-      strategy: 'email_code',
-      emailAddressId: factor.emailAddressId,
-    }));
+  if (typeof signIn.emailCode?.sendCode === 'function') {
+    await clerkCall(() => signIn.emailCode.sendCode());
     return;
   }
-  await clerkCall(() => signIn.emailCode.sendCode({ emailAddress: email }));
+  const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
+  if (!factor) {
+    throw new Error('Email code sign-in is not enabled for this account. Use Google, GitHub or Hugging Face.');
+  }
+  await clerkCall(() => signIn.prepareFirstFactor({
+    strategy: 'email_code',
+    emailAddressId: factor.emailAddressId,
+  }));
 }
 
 async function verifySignInEmailCode(signIn, code) {
-  if (typeof signIn.attemptFirstFactor === 'function') {
-    await clerkCall(() => signIn.attemptFirstFactor({
-      strategy: 'email_code',
-      code,
-    }));
+  if (typeof signIn.emailCode?.verifyCode === 'function') {
+    await clerkCall(() => signIn.emailCode.verifyCode({ code }));
     return;
   }
-  await clerkCall(() => signIn.emailCode.verifyCode({ code }));
+  await clerkCall(() => signIn.attemptFirstFactor({
+    strategy: 'email_code',
+    code,
+  }));
 }
 
 async function sendSignUpEmailCode(signUp) {
-  if (typeof signUp.prepareEmailAddressVerification === 'function') {
-    await clerkCall(() => signUp.prepareEmailAddressVerification({ strategy: 'email_code' }));
+  if (typeof signUp.verifications?.sendEmailCode === 'function') {
+    await clerkCall(() => signUp.verifications.sendEmailCode());
     return;
   }
-  await clerkCall(() => signUp.verifications.sendEmailCode());
+  await clerkCall(() => signUp.prepareEmailAddressVerification({ strategy: 'email_code' }));
 }
 
 async function verifySignUpEmailCode(signUp, code) {
-  if (typeof signUp.attemptEmailAddressVerification === 'function') {
-    await clerkCall(() => signUp.attemptEmailAddressVerification({ code }));
+  if (typeof signUp.verifications?.verifyEmailCode === 'function') {
+    await clerkCall(() => signUp.verifications.verifyEmailCode({ code }));
     return;
   }
-  await clerkCall(() => signUp.verifications.verifyEmailCode({ code }));
+  await clerkCall(() => signUp.attemptEmailAddressVerification({ code }));
 }
 
 async function loadClerk() {
