@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.14 -->
+<!-- krishn-build:2026-12-26.15 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -827,6 +827,21 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .rcp-msg{margin-top:8px;text-align:center}
 @media (prefers-reduced-motion:reduce){.rcp-dot.busy{animation:none}}
 
+/* draft 2026-12-26.15: skeleton loaders, screen fade, layout-shift guards */
+.skel-row{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line)}
+.skel-av{width:44px;height:44px;border-radius:50%;flex:none}
+.skel-lines{flex:1;min-width:0}
+.skel-line{display:block;height:13px;border-radius:7px;margin:5px 0;width:62%}
+.skel-line.short{width:42%}
+.skel-av,.skel-line{background:rgba(127,127,140,.20);animation:skelPulse 1.2s ease-in-out infinite}
+@keyframes skelPulse{0%,100%{opacity:.5}50%{opacity:1}}
+.view.fade-in{animation:viewFade .18s ease-out}
+@keyframes viewFade{from{opacity:0}to{opacity:1}}
+.orbs-pill{min-height:38px;box-sizing:border-box}
+.ai-pending{min-height:38px}
+.attc img{flex:none;aspect-ratio:1}
+.cn-logo{aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){.skel-av,.skel-line{animation:none}.view.fade-in{animation:none}}
 </style>
 </head>
 <body>
@@ -883,7 +898,8 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.14";window.KRISHN_BUILD=KRISHN_BUILD;
+const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+const KRISHN_BUILD="2026-12-26.15";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1066,7 +1082,7 @@ function paintSP(k){const a=k==="acc",q=$("#spq").value.toLowerCase();let h="",s
   h+=`<button class="row pr" data-i="${xi}">${i}${escHtml(tr(x[0]))}${x[2]?`<span class="bd">${BO}${tr(x[2])}</span>`:""}</button>`});
  $("#spl").innerHTML=h||'<div class="sl">'+tr("No results")+'</div>';$("#wsb").hidden=!a}
 function openSP(k){sp.dataset.k=k;$("#spq").value="";paintSP(k);sp.hidden=false;$("#spl").scrollTop=0}
-$("#spq").oninput=()=>paintSP(sp.dataset.k);
+$("#spq").oninput=debounce(()=>paintSP(sp.dataset.k));
 $("#spx").onclick=()=>{sp.hidden=true};
 $("#wsb").onclick=()=>openSP("ws");
 addEventListener("keydown",e=>{if(e.key==="Escape"){sp.hidden=true;closeCN()}});
@@ -1370,13 +1386,14 @@ function paintAttachments(){
  ["#att","#att2"].forEach(sel=>{const box=$(sel);if(!box)return;box.innerHTML="";
   pendingAttachments.forEach((a,i)=>{
    const chip=el("span","attc");
-   if(a.thumb){const img=document.createElement("img");img.src=a.thumb;img.alt="";chip.append(img)}
+   if(a.thumb){const img=document.createElement("img");img.src=a.thumb;img.alt="";img.width=34;img.height=34;img.loading="lazy";img.decoding="async";chip.append(img)}
    const tx=el("span");tx.append(el("b","",a.name),el("small","",a.label));chip.append(tx);
    const x=el("button","","×");x.type="button";x.setAttribute("aria-label","Remove "+a.name);
    x.onclick=()=>{pendingAttachments.splice(i,1);paintAttachments()};chip.append(x);box.append(chip);
   })});
 }
 function takeAttachments(){const out=pendingAttachments.map(a=>a.payload);pendingAttachments=[];paintAttachments();return out}
+function encodeCanvas(c){let dataUrl=c.toDataURL("image/webp",0.82);if(!dataUrl.startsWith("data:image/webp"))dataUrl=c.toDataURL("image/jpeg",0.82);const mime=dataUrl.slice(5,dataUrl.indexOf(";"));return{dataUrl,mime,data:dataUrl.split(",")[1]}}
 function fileToImage(file){
  return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file);const img=new Image();
@@ -1384,8 +1401,8 @@ function fileToImage(file){
    const scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-   const dataUrl=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(url);
-   resolve({dataUrl,data:dataUrl.split(",")[1]});
+   const enc=encodeCanvas(c);URL.revokeObjectURL(url);
+   resolve(enc);
   }catch(e){URL.revokeObjectURL(url);reject(e)}};
   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("image"))};
   img.src=url;
@@ -1401,8 +1418,8 @@ function videoFrame(file){
    const scale=Math.min(1,1024/Math.max(v.videoWidth||640,v.videoHeight||360));
    const c=document.createElement("canvas");c.width=Math.max(1,Math.round((v.videoWidth||640)*scale));c.height=Math.max(1,Math.round((v.videoHeight||360)*scale));
    c.getContext("2d").drawImage(v,0,0,c.width,c.height);
-   const dataUrl=c.toDataURL("image/jpeg",0.82);const dur=Math.round(v.duration||0);URL.revokeObjectURL(url);
-   resolve({dataUrl,data:dataUrl.split(",")[1],duration:dur});
+   const enc=encodeCanvas(c);const dur=Math.round(v.duration||0);URL.revokeObjectURL(url);
+   resolve({...enc,duration:dur});
   }catch(e){fail()}};
   v.onerror=fail;v.src=url;
  });
@@ -1413,12 +1430,12 @@ async function handleAttachFiles(files){
   try{
    if(file.type.startsWith("image/")){
     if(pendingAttachments.filter(a=>a.payload.kind==="image").length>=3){toast("Max 3 images");continue}
-    const {dataUrl,data}=await fileToImage(file);
-    pendingAttachments.push({name:file.name,label:"Image · AI dekhega",thumb:dataUrl,payload:{kind:"image",name:file.name,mime:"image/jpeg",data}});
+    const {dataUrl,data,mime}=await fileToImage(file);
+    pendingAttachments.push({name:file.name,label:"Image · AI dekhega",thumb:dataUrl,payload:{kind:"image",name:file.name,mime,data}});
    }else if(file.type.startsWith("video/")){
     if(file.size>50*1024*1024){toast("Video 50 MB se chhota rakho");continue}
-    const {dataUrl,data,duration}=await videoFrame(file);
-    pendingAttachments.push({name:file.name,label:"Video frame · poora video process nahi hota",thumb:dataUrl,payload:{kind:"image",name:file.name+" (video frame)",mime:"image/jpeg",data}});
+    const {dataUrl,data,mime,duration}=await videoFrame(file);
+    pendingAttachments.push({name:file.name,label:"Video frame · poora video process nahi hota",thumb:dataUrl,payload:{kind:"image",name:file.name+" (video frame)",mime,data}});
     pendingAttachments.push({name:file.name,label:"Video details",payload:{kind:"note",name:file.name,text:"User attached a video ("+Math.round(file.size/1024)+" KB"+(duration?", about "+duration+" seconds":"")+"). Only one frame image was provided; the full video was not processed."}});
    }else if(file.type.startsWith("text/")||/\.(txt|md|json|csv|html|css|js)$/i.test(file.name)){
     if(file.size>200*1024){toast("Text file 200 KB se chhoti rakho");continue}
@@ -1492,7 +1509,8 @@ function saveCurrentChat(){
 // debounced per chat and silent on failure (next save retries).
 let _chatSyncTimers={};
 function queueChatSync(entry){if(!entry?.id)return;clearTimeout(_chatSyncTimers[entry.id]);_chatSyncTimers[entry.id]=setTimeout(async()=>{try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(entry.id),{method:"PUT",body:JSON.stringify({chat:entry})})}catch(e){}},1200)}
-window.KRISHN_SYNC_CHATS=async function(){try{
+window.KRISHN_SKELETON_ROWS=n=>Array.from({length:n||4},()=>'<div class="skel-row" aria-hidden="true"><span class="skel-av"></span><span class="skel-lines"><span class="skel-line"></span><span class="skel-line short"></span></span></div>').join("");
+window.KRISHN_SYNC_CHATS=async function(){const lgEl=$("#lg");const showSkel=!!(lgEl&&!loadChats().length&&document.querySelector(".lt button.on")?.dataset.t==="c");if(showSkel){lgEl.innerHTML=window.KRISHN_SKELETON_ROWS(4);lgEl.setAttribute("aria-busy","true")}try{
  const res=await window.KRISHN_API.request("/v1/chats",{method:"GET"});if(!res.ok)return;
  const remote=(await res.json()).data?.chats||[];const local=loadChats();const byId=new Map(local.map(c=>[c.id,c]));let changed=false;
  for(const meta of remote){const cur=byId.get(meta.id);
@@ -1501,7 +1519,7 @@ window.KRISHN_SYNC_CHATS=async function(){try{
  const remoteIds=new Set(remote.map(c=>c.id));
  for(const c of local){if(!remoteIds.has(c.id))queueChatSync(c)}
  if(changed){const merged=[...byId.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,50);try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(merged))}catch(e){}if(typeof paintLB==="function")paintLB()}
-}catch(e){}};
+}catch(e){}finally{if(showSkel){lgEl.removeAttribute("aria-busy");if(typeof paintLB==="function")paintLB()}}};
 window.KRISHN_DELETE_CHAT=async function(id){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(loadChats().filter(c=>c.id!==id)))}catch(e){}if(typeof paintLB==="function")paintLB();try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}};
 window.KRISHN_OPEN_CHAT=function(id){
  const chat=loadChats().find(c=>c.id===id);if(!chat)return;
@@ -1664,7 +1682,7 @@ function connectorLogo(x){
  const brandColor=({namecheap:"#de3723",hostinger:"#673de6",github:"#24292f",netlify:"#00ad9f",cloudflare:"#f38020",supabase:"#3ecf8e",firebase:"#ff9100",mongodb:"#47a248",neon:"#00c47c",canva:"#00c4cc",framer:"#0055ff",spline:"#5b5bd6",slack:"#611f69",linear:"#5e6ad2",gmail:"#ea4335",razorpay:"#3395ff",stripe:"#635bff",shopify:"#96bf48",resend:"#111111",twilio:"#f22f46",msg91:"#e65100",cloudinary:"#3448c5",unsplash:"#111111",elevenlabs:"#111111",huggingface:"#d9a400",perplexity:"#20808d",notion:"#111111",woocommerce:"#96588a",googleanalytics:"#e37400",amazons3:"#ff9900"})[slug]||"#d5d5dc";
  const src=CONNECTOR_LOGOS[slug]||("https://www.google.com/s2/favicons?domain="+encodeURIComponent((x[0]||"").toLowerCase().replace(/\\s+/g,""))+"&sz=128");
  if(slug==="github")return '<span class="cnt brand-logo" data-brand="github" aria-hidden="true"><svg class="cn-gh" viewBox="0 0 24 24" fill="#f4f4f7" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>';
- return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
+ return '<span class="cnt brand-logo" data-brand="'+slug+'" aria-hidden="true"><img class="cn-logo" src="'+src+'" alt="" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cn-fallback" style="color:'+brandColor+'" hidden>'+x[1]+'</span></span>';
 }
 const cnMine=new Map();
 function rowH(x){
@@ -1703,7 +1721,7 @@ function openCN(){lastMv="";setView("all");loadCatalog();loadMine();cnEl.style.t
 (function(){const q=new URLSearchParams(location.search);if(q.has("connected")){const ok=q.get("connected")==="1";history.replaceState(null,"",location.pathname);setTimeout(()=>{openCN();toast(ok?"Connector connected":(q.get("msg")||"Connection failed"))},800)}})();
 function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition=""};
  if(anim!==true){fin();return}cnEl.style.transition="transform .3s cubic-bezier(.4,0,.8,.4)";cnEl.style.transform="translateY(105%)";cnk.style.transition="opacity .3s";cnk.style.opacity="0";setTimeout(fin,310)}
-$("#cnq").oninput=paintCN;$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
+$("#cnq").oninput=debounce(paintCN);$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
 $("#cnb").onclick=()=>closeCN(true);
 function updateConnectorState(name,verified){
  if(verified)cnOn.add(name);else cnOn.delete(name);
@@ -1861,7 +1879,7 @@ const bar=$("#bar"),lens=$("#lens"),tabs=[...bar.querySelectorAll(".tab")];let i
 const S=()=>(bar.clientWidth-10)/3;
 const near=x=>Math.max(0,Math.min(2,Math.round(x/S())));
 function mark(i){tabs.forEach((t,j)=>{t.classList.toggle("on",j===i);t.setAttribute("aria-selected",j===i)})}
-function go(i){idx=i;mark(i);document.body.dataset.tab=i;lens.style.setProperty("--x",i*S()+"px");[0,1,2].forEach(j=>$("#v"+j).hidden=j!==i)}
+function go(i){const prev=idx;idx=i;mark(i);document.body.dataset.tab=i;lens.style.setProperty("--x",i*S()+"px");[0,1,2].forEach(j=>$("#v"+j).hidden=j!==i);if(i!==prev){const v=$("#v"+i);v.classList.remove("fade-in");void v.offsetWidth;v.classList.add("fade-in")}}
 function loc(e){return e.clientX-bar.getBoundingClientRect().left-5-S()/2}
 bar.addEventListener("pointerdown",e=>{drag=true;bar.setPointerCapture(e.pointerId);lens.classList.add("lift","dr");const x=Math.max(0,Math.min(2*S(),loc(e)));lens.style.setProperty("--x",x+"px");mark(near(x))});
 bar.addEventListener("pointermove",e=>{if(!drag)return;const x=Math.max(-8,Math.min(2*S()+8,loc(e)));lens.style.setProperty("--x",x+"px");mark(near(Math.max(0,Math.min(2*S(),x))))});
@@ -1884,9 +1902,9 @@ let X={};try{X=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")||{
 const g=(k,d)=>(k in X?X[k]:d);
 const SYNC_KEYS=new Set(["full","handle","wsn","wsid","lang","sugg","cbr","snd","notif","ins_acc","ins_ws","skl_acc","skl_ws","mem","templates","vis_def","pv_pub","pv_scan","applvl","ap_ext","ap_rev","acc_code","acc_chats","acc_conn","acc_know","inbox_read","domw","vdom"]);
 const isSyncKey=k=>SYNC_KEYS.has(k)||k.startsWith("perm_")||k.startsWith("hook_");
-let _syncPending={},_syncTimer=null;
-function queueSettingsSync(k,v){if(!isSyncKey(k))return;_syncPending[k]=v;clearTimeout(_syncTimer);_syncTimer=setTimeout(async()=>{const body=_syncPending;_syncPending={};try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:body})})}catch(e){}},800)}
-const st=(k,v)=>{X[k]=v;try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}queueSettingsSync(k,v)};
+let _syncPending={},_syncPrev={},_syncTimer=null;
+function queueSettingsSync(k,v,prev){if(!isSyncKey(k))return;if(!(k in _syncPending))_syncPrev[k]=prev;_syncPending[k]=v;clearTimeout(_syncTimer);_syncTimer=setTimeout(async()=>{const body=_syncPending,prevs=_syncPrev;_syncPending={};_syncPrev={};if(!(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session))return;try{const res=await window.KRISHN_API.request("/v1/settings",{method:"PUT",body:JSON.stringify({settings:body})});if(res&&!res.ok)throw new Error("settings sync")}catch(e){Object.entries(prevs).forEach(([kk,pv])=>{if(pv===undefined)delete X[kk];else X[kk]=pv});try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(_){}if(typeof refresh==="function")refresh();if(typeof note==="function")note("Setting save nahi hui — wapas kar diya")}},800)}
+const st=(k,v)=>{const prev=X[k];X[k]=v;try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}queueSettingsSync(k,v,prev)};
 // Pull account settings from the server (survive new devices); first time, push local ones up.
 window.KRISHN_SYNC_SETTINGS=async function(){
  try{
@@ -1985,7 +2003,7 @@ function askPremium(title,msg,ok,danger,cb,inp){
 const sl=t=>E("div","sl",esc(tr(t)));
 const hr=()=>E("hr");
 function navRow(k,label,o){o=o||{};const b=E("button","row pr"+(o.sub?" two":"")+(o.cls?" "+o.cls:""));b.innerHTML=(k?sv(k):"")+(o.sub?`<span class="rt"><b>${esc(tr(label))}</b><small>${esc(tr(o.sub))}</small></span>`:esc(tr(label)))+(o.val!=null?`<em>${esc(tr(o.val))}</em>`:"")+(o.badge?`<span class="bd">${BO}${esc(tr(o.badge))}</span>`:"")+(o.chev===false?"":CH);if(o.on)b.onclick=o.on;return b}
-function tog(label,sub,key,def,cb){const row=E("div","row pr tgr");const v=()=>!!g(key,def);row.innerHTML=`<span class="rt"><b>${esc(tr(label))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span><button class="sw" role="switch" aria-label="${esc(tr(label))}" aria-checked="${v()}"></button>`;const s=row.querySelector(".sw");const flip=()=>{const n=!v();st(key,n);s.setAttribute("aria-checked",n);cb&&cb(n)};s.onclick=e=>{e.stopPropagation();flip()};row.onclick=flip;return row}
+function tog(label,sub,key,def,cb){const row=E("div","row pr tgr");const v=()=>!!g(key,def);row.innerHTML=`<span class="rt"><b>${esc(tr(label))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span><button class="sw" role="switch" aria-label="${esc(tr(label))}" aria-checked="${v()}"></button>`;const s=row.querySelector(".sw");const flip=()=>{const n=!v();s.setAttribute("aria-checked",n);st(key,n);cb&&cb(n)};s.onclick=e=>{e.stopPropagation();flip()};row.onclick=flip;return row}
 function pickRow(label,key,opts,def,o){o=o||{};const r=navRow(o.icon,label,{val:g(key,def),sub:o.sub,on:()=>pick(label,opts,g(key,def),v=>{st(key,v);o.cb&&o.cb(v);refresh()})});return r}
 function fld(label,val,o){o=o||{};const l=E("label","fl");l.innerHTML=`<span>${esc(tr(label))}</span>`+(o.area?`<textarea class="fi" placeholder="${esc(tr(o.ph||""))}" ${o.ro?"readonly":""}></textarea>`:`<input class="fi" type="${o.type||"text"}" placeholder="${esc(tr(o.ph||""))}" ${o.ro?"readonly":""}>`);const i=l.querySelector(".fi");i.value=val==null?"":val;if(o.on){const h=()=>o.on(i.value);i.addEventListener(o.area?"input":"change",h);if(!o.area)i.addEventListener("keydown",e=>{if(e.key==="Enter"){i.blur()}})}return l}
 function btn(label,cls,on,icon){const b=E("button","pb "+(cls||""),(icon?sv(icon):"")+esc(tr(label)));if(on)b.onclick=on;return b}
@@ -2695,9 +2713,10 @@ const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div c
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
   lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
-  lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):tr("No chats yet. Start a conversation from Home and it will be saved here.")}
+  if(!chats.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
+  lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
  else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  lgEl.innerHTML=list.map(p=>cardH(p)).join("");lc.textContent=list.length?"":tr(flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter")}
+  lgEl.innerHTML=list.map(p=>cardH(p)).join("");if(!list.length){const e=empty("folder",flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter");e.style.gridColumn="1/-1";lgEl.append(e)}lc.textContent=""}
  else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=uiLang()==="hi"?(t.length+" शुरुआती टेम्पलेट (डेमो) · प्रोजेक्ट शुरू करने के लिए रीमिक्स करो"):(t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project")}};
 
 // open / long-press / right-click / ⋯
