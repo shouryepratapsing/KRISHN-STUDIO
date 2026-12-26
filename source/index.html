@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.12 -->
+<!-- krishn-build:2026-12-26.13 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -796,7 +796,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .order-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
 .order-row span{opacity:.65}
 /* Receipt printer (payment success) */
-.rcp{position:relative;width:100%;max-width:340px;margin:0 auto;padding-bottom:34px;user-select:none;-webkit-user-select:none;text-align:left}
+.rcp{position:relative;width:100%;max-width:340px;margin:0 auto;padding-bottom:64px;user-select:none;-webkit-user-select:none;text-align:left}
 .rcp-printer{position:relative;border-radius:30px;background:linear-gradient(180deg,#2f6b52,#1d4a38 46%,#143427);padding:16px 16px 36px;color:#eaf5ee;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -3px 6px rgba(0,0,0,.4),0 30px 44px -24px rgba(12,44,32,.85)}
 .rcp-display{display:flex;height:74px;align-items:center;justify-content:space-between;border-radius:18px;background:#0c1712;padding:0 16px;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.16)}
 .rcp-display small{font-size:12.5px;color:#a9cdb8;display:block}
@@ -808,13 +808,14 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .rcp-btn{margin-top:12px;height:50px;width:100%;border:0;border-radius:15px;background:linear-gradient(180deg,#fff8e8,#efe2c4);font-size:15.5px;font-weight:600;letter-spacing:-.015em;color:#1d3a2d;box-shadow:inset 0 1px 0 #fff,0 3px 0 #0e271c,0 10px 16px -6px rgba(0,0,0,.5);cursor:pointer;transition:transform .1s,box-shadow .1s}
 .rcp-btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 #0e271c}
 .rcp-slot{position:absolute;left:24px;right:24px;bottom:13px;height:11px;border-radius:999px;background:#050b08;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.22)}
-.rcp-stub{position:absolute;left:15px;right:15px;top:5px;height:8px;background:#e9e3d4;display:none}
+.rcp-stub{position:absolute;left:15px;right:15px;top:5px;height:8px;background:#e9e3d4;display:none;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/9px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/9px 100%}
 .rcp.torn .rcp-stub{display:block}
 .rcp-paperwrap{position:relative;margin-top:-19px;padding:0 39px;clip-path:inset(0 -80px -300px -80px)}
 .rcp-paper{will-change:transform;transform-origin:50% 0;filter:drop-shadow(0 1px 1px rgba(40,30,10,.2)) drop-shadow(0 16px 16px rgba(40,30,10,.2))}
 .rcp-paper.grab{cursor:grab;touch-action:none}
 .rcp-paper.grab:active{cursor:grabbing}
-.rcp-sheet{position:relative;background:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);padding:28px 20px 32px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:19px;color:#2a2926}
+.rcp-sheet{position:relative;background:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);padding:28px 20px 36px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:19px;color:#2a2926;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/9px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/9px 100%}
+.rcp.torn .rcp-sheet{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/9px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/9px 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/9px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/9px 51% repeat-x}
 .rcp-store{text-align:center;font-family:inherit;font-size:19px;font-weight:700;line-height:24px;letter-spacing:-.03em}
 .rcp-sub{text-align:center;margin-top:2px}
 .rcp-rule{margin:12px 0;border-top:1px dashed rgba(42,41,38,.35)}
@@ -882,7 +883,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.12";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.13";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
