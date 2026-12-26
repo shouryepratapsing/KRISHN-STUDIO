@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.15 -->
+<!-- krishn-build:2026-12-26.16 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -842,6 +842,48 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .attc img{flex:none;aspect-ratio:1}
 .cn-logo{aspect-ratio:1}
 @media(prefers-reduced-motion:reduce){.skel-av,.skel-line{animation:none}.view.fade-in{animation:none}}
+
+/* 2026-12-26.16: frosted chat header — messages scroll under it and blur
+   out through a gradient instead of being cut off at a hard edge. */
+.cw{padding-top:0}
+.cwh{position:absolute;top:0;left:0;right:0;z-index:61;height:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 30px;isolation:isolate;pointer-events:none}
+.cwh>*{pointer-events:auto}
+.cwh::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(30,30,30,.90),rgba(30,30,30,.62) 52%,rgba(30,30,30,0));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent);mask-image:linear-gradient(180deg,#000 58%,transparent)}
+:root[data-theme="light"] .cwh::before{background:linear-gradient(180deg,rgba(244,244,245,.90),rgba(244,244,245,.62) 52%,rgba(244,244,245,0))}
+/* First message starts fully below the header; later ones pass under it. */
+.cm{padding-top:calc(88px + env(safe-area-inset-top,0px));scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
+
+/* Assistant markdown (rendered by mdRender); user bubbles stay plain. */
+.bub{white-space:pre-wrap;overflow-wrap:anywhere}
+.ca .md{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.ca .md p{margin:0 0 10px}.ca .md p:last-child{margin-bottom:0}
+.ca .md ul,.ca .md ol{margin:4px 0 12px;padding-left:22px}
+.ca .md ul:last-child,.ca .md ol:last-child{margin-bottom:0}
+.ca .md li{margin:4px 0}.ca .md li::marker{color:var(--ink3);font-weight:600}
+.ca .md .md-h{margin:14px 0 6px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.ca .md .md-h:first-child{margin-top:0}
+.ca .md .md-h1{font-size:21px}.ca .md .md-h2{font-size:19px}.ca .md .md-h3{font-size:17px}
+.ca .md .md-h4,.ca .md .md-h5,.ca .md .md-h6{font-size:16px}
+.ca .md code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,140,.18);padding:1px 6px;border-radius:6px}
+.ca .md pre{margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(127,127,140,.14);box-shadow:inset 0 0 0 1px var(--line);overflow:auto}
+.ca .md pre code{background:none;padding:0;font-size:13px;line-height:1.5}
+.ca .md blockquote{margin:6px 0 12px;padding-left:12px;border-left:3px solid var(--line);color:var(--ink3)}
+.ca .md hr{margin:14px 0}
+
+/* Build-in-progress step list (generate pending only, not chat). */
+.gen-steps{align-self:flex-start;min-width:min(320px,100%);box-sizing:border-box;padding:14px 16px;border-radius:20px;background:rgba(127,127,140,.10);box-shadow:inset 0 0 0 1px var(--line)}
+.gen-step{display:flex;align-items:center;gap:11px;padding:5px 0;font-size:15px;color:var(--ink3);transition:color .3s,opacity .3s}
+.gen-step.todo{opacity:.55}
+.gen-step.active{color:var(--ink);font-weight:600}
+.gen-step.done{color:var(--ink)}
+.gs-ic{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:50%;box-sizing:border-box}
+.gen-step.todo .gs-ic{border:1.5px solid rgba(127,127,140,.45)}
+.gen-step.todo .gs-ic::after{content:"";width:5px;height:5px;border-radius:50%;background:rgba(127,127,140,.6)}
+.gen-step.active .gs-ic{border:2px solid rgba(127,127,140,.35);border-top-color:var(--ink);animation:gsSpin .8s linear infinite}
+.gen-step.done .gs-ic{background:var(--ink);color:var(--bg)}
+.gs-ic svg{width:12px;height:12px}
+@keyframes gsSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gen-step.active .gs-ic{animation:none}}
 </style>
 </head>
 <body>
@@ -899,7 +941,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-26.15";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.16";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1112,22 +1154,90 @@ tg.onclick=()=>theme(tg.getAttribute("aria-checked")!=="true",true);
 
 // chat
 const ta=$("#ta"),msgs=$("#msgs");
-function add(r,t){const d=document.createElement("div"),p=document.createElement(r==="u"?"div":"p"),stamp=document.createElement("div"),content=String(t??"");p.textContent=content;if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
+// krishn-md:start — safe markdown for assistant replies only. HTML is
+// escaped first, so model text can never inject markup (no XSS); only the
+// tags generated here are inserted. User messages stay plain text.
+function mdEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function mdInline(s){
+ const codes=[];
+ let t=String(s).replace(/`([^`\n]+)`/g,(m,c)=>{codes.push("<code>"+mdEsc(c)+"</code>");return "\u0000"+(codes.length-1)+"\u0000"});
+ t=mdEsc(t);
+ t=t.replace(/\*\*([^\s*][^*]*?[^\s*]|[^\s*])\*\*/g,"<strong>$1</strong>").replace(/__([^\s_][^_]*?[^\s_]|[^\s_])__/g,"<strong>$1</strong>");
+ t=t.replace(/(^|[^*\w])\*([^\s*][^*\n]*?[^\s*]|[^\s*])\*/g,"$1<em>$2</em>").replace(/(^|[^\w])_([^\s_][^_\n]*?[^\s_]|[^\s_])_/g,"$1<em>$2</em>");
+ return t.replace(/\u0000(\d+)\u0000/g,(m,i)=>codes[+i]||"");
+}
+function mdSplitInline(line){
+ // "• a • b" on one line -> separate bullet lines.
+ if((line.match(/•/g)||[]).length>=2){
+  const head=line.trimStart().startsWith("•")?"":line.split("•")[0].trim();
+  const parts=line.split(/\s*•\s*/).map(x=>x.trim()).filter(Boolean);
+  const items=head?parts.slice(1):parts;
+  if(items.length)return[...(head?[head]:[]),...items.map(x=>"- "+x)];
+ }
+ // "Plan: 1. Hero 2. Pricing 3. Contact" -> separate lines, so the
+ // numbered list renders as a list instead of one stuck paragraph.
+ // Only a real 1,2,3… sequence splits; decimals/years never do.
+ const re=/(^|[\s:;])(\d{1,2})\.\s+/g,hits=[];let m;
+ while((m=re.exec(line)))hits.push({at:m.index,skip:m[1].length,num:+m[2],end:re.lastIndex});
+ if(hits.length<2||hits[0].num!==1)return[line];
+ for(let i=1;i<hits.length;i++)if(hits[i].num!==hits[i-1].num+1)return[line];
+ const out=[],head=line.slice(0,hits[0].at+hits[0].skip).trim();
+ if(head)out.push(head.replace(/[:;]$/,""));
+ hits.forEach((h,i)=>{const stop=i+1<hits.length?hits[i+1].at+hits[i+1].skip:line.length;out.push(h.num+". "+line.slice(h.end,stop).trim())});
+ return out;
+}
+function mdRender(src){
+ const lines=String(src??"").replace(/\r\n?/g,"\n").split("\n").flatMap(mdSplitInline);
+ let html="",list=null,para=[];
+ const flushPara=()=>{if(para.length){html+="<p>"+para.map(mdInline).join("<br>")+"</p>";para=[]}};
+ const closeList=()=>{if(list){html+="</"+list+">";list=null}};
+ for(let i=0;i<lines.length;i++){
+  const t=lines[i].trim();
+  if(/^```/.test(t)){flushPara();closeList();const buf=[];i++;while(i<lines.length&&!/^```/.test(lines[i].trim()))buf.push(lines[i++]);html+="<pre><code>"+mdEsc(buf.join("\n"))+"</code></pre>";continue}
+  if(!t){flushPara();closeList();continue}
+  const h=t.match(/^(#{1,6})\s+(.*)$/);
+  if(h){flushPara();closeList();html+='<h3 class="md-h md-h'+h[1].length+'">'+mdInline(h[2])+"</h3>";continue}
+  if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)){flushPara();closeList();html+="<hr>";continue}
+  const ul=t.match(/^[-*•]\s+(.*)$/),ol=t.match(/^(\d{1,2})[.)]\s+(.*)$/);
+  if(ul){flushPara();if(list!=="ul"){closeList();html+="<ul>";list="ul"}html+="<li>"+mdInline(ul[1])+"</li>";continue}
+  if(ol){flushPara();if(list!=="ol"){closeList();html+="<ol"+(+ol[1]>1?' start="'+ +ol[1]+'"':"")+">";list="ol"}html+="<li>"+mdInline(ol[2])+"</li>";continue}
+  if(/^>\s?/.test(t)){flushPara();closeList();html+="<blockquote>"+mdInline(t.replace(/^>\s?/,""))+"</blockquote>";continue}
+  closeList();para.push(t);
+ }
+ flushPara();closeList();
+ return html||"<p></p>";
+}
+window.KRISHN_MD=mdRender;
+// krishn-md:end
+function add(r,t){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="md";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 function aiPending(kind){
  const d=el("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
- const pill=el("div","orbs-pill");
- const lattice=el("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
- for(let y=0;y<3;y++)for(let x=0;x<3;x++){const dot=document.createElement("i");dot.style.left=(x*7)+"px";dot.style.top=(y*7)+"px";dot.style.animationDelay=(Math.hypot(x-1,y-1)*180)+"ms";lattice.append(dot)}
- const label=el("span","orbs-label","Thinking…");
- pill.append(lattice,label);d.append(pill);
- const steps=kind==="generate"?["Thinking…","Generating…","Building preview…","Finalizing…"]:["Thinking…","Processing…","Preparing response…"];
- let index=0;const timer=setInterval(()=>{index=Math.min(index+1,steps.length-1);label.textContent=steps[index]},2200);
+ let timer=null;
+ if(kind==="generate"){
+  // Website bante waqt Antigravity jaisi step list: har step checkmark ke
+  // saath aage badhta hai, aakhri step asli jawab aane tak active rukta hai.
+  const labels=["Thinking through the design","Choosing components","Building the hero section","Building services & pricing","Checking quality"];
+  const box=el("div","gen-steps"),rows=labels.map(label=>{const row=el("div","gen-step todo"),ic=el("span","gs-ic");ic.setAttribute("aria-hidden","true");row.append(ic,el("span","gs-label",label));box.append(row);return row});
+  d.append(box);
+  let index=0;
+  const paint=()=>rows.forEach((row,i)=>{const state=i<index?"done":i===index?"active":"todo";row.className="gen-step "+state;row.querySelector(".gs-ic").innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':"";if(state==="active")row.setAttribute("aria-current","step");else row.removeAttribute("aria-current")});
+  paint();
+  timer=setInterval(()=>{if(index<labels.length-1){index++;paint()}},4200);
+ }else{
+  const pill=el("div","orbs-pill");
+  const lattice=el("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
+  for(let y=0;y<3;y++)for(let x=0;x<3;x++){const dot=document.createElement("i");dot.style.left=(x*7)+"px";dot.style.top=(y*7)+"px";dot.style.animationDelay=(Math.hypot(x-1,y-1)*180)+"ms";lattice.append(dot)}
+  const label=el("span","orbs-label","Thinking…");
+  pill.append(lattice,label);d.append(pill);
+  const steps=["Thinking…","Processing…","Preparing response…"];
+  let index=0;timer=setInterval(()=>{index=Math.min(index+1,steps.length-1);label.textContent=steps[index]},2200);
+ }
  cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
  let cleared=false;
- return ()=>{if(cleared)return;cleared=true;clearInterval(timer);d.remove()};
+ return ()=>{if(cleared)return;cleared=true;if(timer)clearInterval(timer);d.remove()};
 }
 let activeThinkingClear=null;
 function beginThinking(kind){if(!activeThinkingClear)activeThinkingClear=aiPending(kind);return activeThinkingClear}
@@ -1452,14 +1562,15 @@ async function handleAttachFiles(files){
 const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
 attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
 ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(selectedAgentMode("home")!=="Plan"&&shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
 
 let dim="2D"; // legacy only; dimension is inferred from the prompt now
 applyPlanRule();
-const DDS=[],GM={v:"Build",e:[]},GT={v:null,e:[]};
+// Default mode is Plan (home + chat both read GM); Build is opt-in only.
+const DDS=[],GM={v:"Plan",e:[]},GT={v:null,e:[]};
 const CK=`<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 function closeDD(){DDS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
 function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=tr(n);mn.querySelectorAll("[data-v]").forEach(r=>r.classList.toggle("on",r.dataset.v===n))})}
@@ -1486,7 +1597,7 @@ const chatHistory=[];
 const IC='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>';
 const ACT=`<button type="button" data-act="like" aria-label="Good response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="dislike" aria-label="Bad response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="copy" aria-label="Copy response" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>`;
-document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector("p")?.textContent||"";
+document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector(".md,p")?.textContent||"";
  if(b.dataset.act==="copy"){const done=()=>toast("Copied");const fb=()=>{const a=document.createElement("textarea");a.value=msg;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(err){toast("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(msg).then(done,fb)}catch(err){fb()}return}
  const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity=""});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
@@ -1536,7 +1647,7 @@ window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
- t=(t||$("#ci").value).trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;$("#ci").value="";add("u",t);beginThinking(shouldBuild(t)?"generate":"chat");
+ t=(t||$("#ci").value).trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;$("#ci").value="";add("u",t);beginThinking(selectedAgentMode("chat")!=="Plan"&&shouldBuild(t)?"generate":"chat");
  if(!applyPromptChoices(t)){endThinking();return}
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
@@ -2561,11 +2672,11 @@ window.addEventListener("krishn:project-edit-request",async event=>{
 
 // ---- the project screen (KRISHN STUDIO's editor: Preview / Files / Code / More) ----
 function openProj(p){cur=p;push(()=>p.name,pProject)}
-function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";f.dev=f.dev||"Phone";
+function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
  const html=genHTML(p);
- if(f.tab==="Preview"){b.append(seg(["Phone","Desktop"],f.dev,v=>{f.dev=v;refresh()}));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width=f.dev==="Phone"?"min(100%,390px)":"calc(100% - 16px)";fr.srcdoc=html;b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=html;b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
  else if(f.tab==="Files"){b.append(navRow("files","index.html",{sub:Math.round(html.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));p.files.forEach(x=>b.append(row2(x.name,x.size)));b.append(btn("Upload file","g w",()=>$("#fup").click(),"up"))}
  else if(f.tab==="Code"){b.append(E("pre","cod",esc(html)),btn("Copy code","w",()=>copy(html,"Code copied"),"copy"),btn("Download index.html","g w",()=>download("index.html",html,"text/html"),"dl"),note2("Read-only. Editing code needs a paid plan."))}
  else{[["drafts","Drafts",pDrafts],["analytics","Analytics",pAnalytics],["db","Database",pDatabase],["people","Users",pUsers],["storage","Storage",pStorage],["ai","AI",pAI],["mcp","Agent integrations",pAgent],["pay","Payments",pPayments],["mail","Emails",pEmails],["shd","Security",pSecurityProj],["usage","Usage",pUsage],["gear","Settings",pProjSettings]].forEach(([k,n,fn])=>b.append(navRow(k,n,{on:()=>push(n,fn)})))}}
