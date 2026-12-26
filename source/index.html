@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster.jpg">
 
-<!-- krishn-build:2026-12-26.05 -->
+<!-- krishn-build:2026-12-26.06 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -721,22 +721,31 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .chat-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .chat-row small{display:block;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px}
 .chat-row time{margin-left:auto;opacity:.55;font-size:12px;flex:none}
-.price-card{border:1px solid var(--line);border-radius:24px;padding:20px 16px;background:var(--card,#17171c)}
-.price-toggle{display:flex;background:rgba(127,127,140,.16);border-radius:14px;padding:4px;margin:14px 0 18px}
-.price-toggle button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:9px;border-radius:11px;cursor:pointer}
-.price-toggle button.on{background:var(--bg,#0b0b0f);box-shadow:0 1px 6px rgba(0,0,0,.35)}
-.off-badge{background:#e8e8ed;color:#1d1d1f;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:2px}
-.plan-opt{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer}
-.plan-opt.sel{border:2px solid #f5f5f7}
-.plan-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.plan-radio{width:24px;height:24px;border-radius:50%;border:2px solid rgba(127,127,140,.4);display:grid;place-items:center;flex:none;margin-top:2px}
-.plan-opt.sel .plan-radio{border-color:#f5f5f7}
-.plan-radio i{width:14px;height:14px;border-radius:50%;background:#f5f5f7;display:none}
+/* Pricing: admin panel Apple grouped-card look */
+.price-card{--cell:#fff;--fill:rgba(120,120,128,.12);--sep:rgba(60,60,67,.12);--seg:#fff;--ink2:rgba(60,60,67,.6);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.012em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.55);--seg:#636366;--ink2:rgba(235,235,245,.62)}}
+:root[data-theme="dark"] .price-card{--cell:#1c1c1e;--fill:rgba(120,120,128,.24);--sep:rgba(84,84,88,.55);--seg:#636366;--ink2:rgba(235,235,245,.62)}
+.price-card h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:4px 4px 14px}
+.price-toggle{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:99px;background:var(--fill);margin:0 0 14px}
+.price-toggle button{height:34px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:500;border-radius:99px;cursor:pointer;white-space:nowrap}
+.price-toggle button.on{background:var(--seg);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.off-badge{background:var(--fill);color:inherit;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.plan-group{background:var(--cell);border-radius:24px;overflow:hidden}
+.plan-opt{position:relative;padding:14px 16px;cursor:pointer;transition:background .15s}
+.plan-opt+.plan-opt::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:.5px solid var(--sep)}
+.plan-opt:active{background:var(--fill)}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px}
+.plan-radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--sep);display:grid;place-items:center;flex:none}
+.plan-opt.sel .plan-radio{border-color:var(--ink)}
+.plan-radio i{width:14px;height:14px;border-radius:50%;background:var(--ink);display:none}
 .plan-opt.sel .plan-radio i{display:block}
-.plan-feats{margin:16px 0 4px;display:grid;gap:10px;font-size:14px}
-.plan-feats span::before{content:"✓ ";color:#a1a1a6;font-weight:800}
-.plan-cta{width:100%;padding:14px;border:0;border-radius:14px;background:#f5f5f7;color:#1d1d1f;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
-.plan-cta:disabled{background:rgba(127,127,140,.3);cursor:default}
+.plan-feats{margin:6px 0 2px 36px;display:grid}
+.plan-feats span{position:relative;padding:9px 0 9px 26px;font-size:15px}
+.plan-feats span+span::before{content:"";position:absolute;top:0;left:0;right:0;border-top:.5px solid var(--sep)}
+.plan-feats span::after{content:"\2713";position:absolute;left:0;top:9px;color:var(--ink2);font-weight:600}
+.plan-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;margin-top:14px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;transition:scale .15s}
+.plan-cta:active{scale:.97}
+.plan-cta:disabled{opacity:.35;cursor:default;scale:1}
 .users-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .stepper{display:flex;align-items:center;gap:14px;background:rgba(127,127,140,.16);border-radius:12px;padding:6px 10px}
 .stepper button{border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
@@ -831,7 +840,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.05";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.06";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2050,9 +2059,9 @@ const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn
 
 // --- Plans & credit usage (also opened from the credits card) ---
 const PRICE_PLANS=[
- {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","Website, App, Game (2D/3D) with credits","Paper-cut Video & Ads, 15-20 sec","Chat and Plan modes","Chats and projects saved in Library"]},
- {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Model creation unlocked (Pro only)","All types incl. 3D","More credits for bigger builds"]},
- {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Model creation + all Pro features","Highest credit limit","Everything in Pro"]}
+ {id:"free",name:"Free",desc:"for getting started",monthly:0,yearly:0,features:["30 credits every day (resets daily)","Website builds with credits","Video ads, 15-20 sec","Chat and Plan modes","Chats and projects saved in Library","Game and Model coming soon"]},
+ {id:"pro",name:"Pro",desc:"for creators",monthly:499,yearly:399,features:["1,000 credits every month","Website and Video with more credits","Bigger builds, more edits","Game and Model coming soon"]},
+ {id:"business",name:"Business",desc:"for teams",monthly:1499,yearly:1199,features:["5,000 credits every month","Everything in Pro","Highest credit limit","Game and Model coming soon"]}
 ];
 function pPlans(b){
  let cycle="monthly",selected=(u.plan||"Free").toLowerCase(),users=3;
@@ -2065,6 +2074,7 @@ function pPlans(b){
   by.innerHTML='Yearly<span class="off-badge">20% OFF</span>';
   bm.onclick=()=>{cycle="monthly";render()};by.onclick=()=>{cycle="yearly";render()};
   tog.append(bm,by);wrap.append(tog);
+  const grp=E("div","plan-group");wrap.append(grp);
   PRICE_PLANS.forEach(plan=>{
    const price=cycle==="monthly"?plan.monthly:plan.yearly;
    const opt=E("div","plan-opt"+(selected===plan.id?" sel":""));
@@ -2079,9 +2089,9 @@ function pPlans(b){
     cta.onclick=e=>{e.stopPropagation();if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}startCheckout(plan,cycle,users)};
     opt.append(cta);
    }
-   wrap.append(opt);
+   grp.append(opt);
   });
-  const costs=E("p","","How credits are spent: Chat 1 · Video/Ads 8 · Website 10 · App/Game 12 · Edit 5 · 3D +15 extra. Model is Pro only (credits cannot buy it). Animation is coming soon. Greetings are free. Failed builds are refunded.");
+  const costs=E("p","","How credits are spent: Chat 1 · Video 8 · Website 10 · Edit 5 · 3D website +15 extra. Game and Model are coming soon. Greetings are free. Failed builds are refunded.");
   costs.style.cssText="opacity:.65;font-size:13px;line-height:1.6;margin-top:6px";wrap.append(costs);
  };
  render();b.append(wrap);
