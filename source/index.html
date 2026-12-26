@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster.jpg">
 
-<!-- krishn-build:2026-12-26.03 -->
+<!-- krishn-build:2026-12-26.04 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -97,7 +97,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 #v1{padding:0 20px 104px}.lh{display:flex;align-items:center;justify-content:space-between;height:44px}.lh h2{margin:0;font-size:28px;letter-spacing:-.02em}.plus{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}:root[data-theme="dark"] .plus{color:#000}.plus:active{transform:scale(.9)}.lt{display:flex;gap:24px;margin:18px 0;border-bottom:1px solid var(--line)}.lt button{padding:0 0 10px;margin-bottom:-1px;font-size:16px;font-weight:600;color:var(--ink3);border-bottom:2px solid transparent}.lt button.on{color:var(--ink);border-bottom-color:var(--ink)}.lg{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}.th{aspect-ratio:4/3;border-radius:18px;background:rgba(127,127,127,.12);box-shadow:0 0 0 1px var(--line);color:rgba(127,127,127,.5);display:grid;place-items:center;padding:8px}.th svg{width:100%;height:100%}.lcard b{display:block;margin-top:10px;font-size:15px}.lcard small{color:var(--ink3);font-size:13px}.lc{color:var(--ink3);font-size:13px;margin:22px 0 0;text-align:center}
 
 .gr{margin:0 0 20px;padding:0 4px;text-align:left;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.045em}.gr .mu{color:var(--ink3)}.spk{display:none}.beam{border-radius:26px;box-shadow:0 0 0 1px var(--line),inset 0 1px 0 var(--edge)}.beam::before,.beam::after{display:none}.dm{margin:0 0 4px 2px}.dmm{top:50px;left:10px;width:230px;padding:8px;z-index:5}.dmm .row{height:54px;padding:0 10px}.dmm b{display:block;font-size:15px}.dmm small{display:block;color:var(--ink3);font-size:12px}.dmm .ck{margin-left:auto;opacity:0}.dmm .on .ck{opacity:1}
-.dd{position:relative;min-width:0}.dd .chip{max-width:100%;padding:0 12px;gap:4px}.dd .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddm{top:auto;bottom:42px;left:0;width:250px;padding:8px;z-index:6;transform-origin:bottom left}.ddm.r{left:auto;right:0;transform-origin:bottom right}.ddm .row{height:54px;padding:0 10px}.ddm b{display:block;font-size:15px}.ddm small{display:block;color:var(--ink3);font-size:12px}.ddm .ck{margin-left:auto;opacity:0}.ddm .on .ck{opacity:1}
+.dd{position:relative;min-width:0}.dd .chip{max-width:100%;padding:0 12px;gap:4px}.dd .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddm{top:auto;bottom:42px;left:0;width:250px;padding:8px;z-index:6;transform-origin:bottom left}.ddm.r{left:auto;right:0;transform-origin:bottom right}.ddm .row{height:54px;padding:0 10px}.ddm b{display:block;font-size:15px}.ddm small{display:block;color:var(--ink3);font-size:12px}.ddm .ck{margin-left:auto;opacity:0}.ddm .on .ck{opacity:1}.ddm .row.soon{opacity:.42;filter:blur(.7px);cursor:not-allowed}
 .dd{position:static}.ddm{bottom:62px;left:10px;width:min(250px,calc(100% - 20px));transform-origin:bottom left}.ddm.r{left:auto;right:10px;transform-origin:bottom right}.dmm{width:min(230px,calc(100% - 20px))}:root[data-theme="dark"] .ddm,:root[data-theme="dark"] .dmm{background:#232326}:root[data-theme="light"] .ddm,:root[data-theme="light"] .dmm{background:#fff}
 @media (max-width:360px){.gr{font-size:28px}.cb .chip{padding:0 10px;font-size:13px}}
 @media (max-height:680px){#v0{padding-top:14vh}}
@@ -800,7 +800,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.03";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.04";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1052,27 +1052,24 @@ function selectedAgentMode(surface="home"){
  const label=$(selector)?.textContent.trim();
  return label==="Plan"||label==="योजना"?"Plan":"Build";
 }
-// Owner rule 2026-12-23: no 2D/3D selector. Website/App/Game can be 2D or
-// 3D on any plan with credits; Video/Ads are paper-cut 15-20s on any plan;
-// only Model is Pro-only (credits cannot buy it). Animation: Coming soon.
+// Owner rule 2026-12-26: only Website and Video are live. App, Game and
+// Model stay in the menu as Coming soon (blurred, not selectable, no
+// credits). Animation and Ads are removed from the menu; an ad prompt
+// builds as Video. No 2D/3D selector.
 function isProPlan(){const plan=String(u.plan||"Free").toLowerCase();return plan==="pro"||plan==="business"||window.KRISHN_AUTH?.apiUser?.features?.model===true}
 function applyPlanRule(){}
 window.KRISHN_APPLY_PLAN_RULE=applyPlanRule;
 function inferDim(prompt,mode){if(mode==="Model")return "3D";if(mode==="Video"||mode==="Ads")return "2D";const dims=[...String(prompt||"").toLowerCase().matchAll(/\b(2d|3d)\b/g)];return dims.length?dims[dims.length-1][1].toUpperCase():"2D"}
 function isModelIntent(value){const t=String(value||"");if(!/\bmodel\b|मॉडल/i.test(t))return false;if(/\b(ai|language|chat|gemini|nemotron|business|revenue)\s+model\b/i.test(t))return false;return /\b(make|build|create|generate|design|render)\b|banao|bana\s*do|banado|bnao|taiyar\s*karo|mabao|बनाओ|बना\s*दो/i.test(t)}
-function showAnimationSoon(){add("a","Animation is coming soon. Video and Ads are available now — paper-cut 2D cartoon style, 15-20 seconds. Try: \"chai ka ad banao\" or pick Video / Ads.");return true}
+const SOON_TYPES=["App","Game","Model","Animation"];
+function showComingSoon(type){add("a",(type||"This")+" is coming soon. Website and Video are available now. Try: \"chai ka ad banao\" for a video ad, or pick Website.");return true}
+function showAnimationSoon(){return showComingSoon("Animation")}
 function isCreditsError(error){return error?.code==="CREDITS_EXHAUSTED"||error?.code==="FREE_DAILY_LIMIT"||/out of credits|free limit is full/i.test(error?.message||"")}
 function is3DCreateIntent(value){
  const text=String(value||"");
  return /\b3d\b|three[- ]?dimensional/i.test(text)&&(/\b(make|build|create|generate|design|render|model|scene|website|app)\b|banao|bana do|bnao|taiyar karo|mabao/i.test(text)||/\b(?:3d|three[- ]dimensional)(?:\s+viewing)?\s+mode\b|\b(?:enable|activate|switch to|select|open)\s+3d\b/i.test(text));
 }
-function show3DUpgradePrompt(withChatAnswer){
- if(isProPlan())return false;
- if(withChatAnswer)add("a","Model creation is a Pro feature and cannot be made with credits. Website, App and Game (2D or 3D) and paper-cut Video/Ads can be made with credits on your plan — or upgrade to Pro to unlock Model.");
- if(window.KRISHN_ASK_PREMIUM)window.KRISHN_ASK_PREMIUM("Model is a Pro feature","Credits cover Website, App, Game, Video and Ads. Upgrade to Pro to unlock Model creation.","Upgrade to Pro",false,()=>window.KRISHN_PUSH&&window.KRISHN_PUSH("Plans & credit usage",window.KRISHN_PLANS_PAGE));
- const skip=$("#dlc");if(skip)skip.textContent="Skip";
- return true;
-}
+function show3DUpgradePrompt(withChatAnswer){if(withChatAnswer)showComingSoon("Model");return true}
 function isPlanRequiredError(error){return error?.code==="PLAN_UPGRADE_REQUIRED"||/Model creation is a Pro/i.test(error?.message||"")}
 let activeComposerController=null;
 const SEND_ARROW='<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg>';
@@ -1095,7 +1092,7 @@ function selectedBuildMode(surface="home"){
  try{if(typeof GT!=="undefined"&&GT.v)return GT.v}catch(e){}
  const selector=surface==="chat"?"#tpl2":"#tpl";
  const mode=$(selector)?.textContent.trim();
- return ["Website","App","Game","Video","Ads","Model","Animation"].includes(mode)?mode:"Website";
+ return ["Website","Video"].includes(mode)?mode:"Website";
 }
 // Chat vs build routing. Conversation, greetings, questions, corrections
 // and negations ("mat banao", "nahi chahiye", "kaise banau?") stay chat;
@@ -1163,9 +1160,9 @@ function requestedType(value){
 function applyPromptChoices(value){
  const t=String(value||"");
  if(!shouldBuild(t))return true;
- const type=requestedType(t);
- if(type==="Animation"){showAnimationSoon();return false}
- if(type==="Model"&&!isProPlan()){show3DUpgradePrompt(true);return false}
+ let type=requestedType(t);
+ if(SOON_TYPES.includes(type)){showComingSoon(type);return false}
+ if(type==="Ads")type="Video";
  if(type&&typeof GT!=="undefined")setG(GT,type);
  return true;
 }
@@ -1177,11 +1174,7 @@ function isVagueBuild(value){
 window.KRISHN_INTENT={shouldBuild,isVagueBuild,hasBuildIntent,requestedType,isChatOnlyIntent};
 const CLARIFY_OPTIONS={
  Video:[["Product video","Paper-cut product story"],["Birthday video","Paper-cut birthday wish"],["Shop video","Paper-cut shop promo"],["Something else","Describe your own video"]],
- Ads:[["Chai ad","Paper-cut chai advertisement"],["Clothing ad","Paper-cut fashion ad"],["Mobile shop ad","Paper-cut phone shop ad"],["Something else","Describe your own ad"]],
- Model:[["Car model","Interactive 3D car"],["Chair model","Interactive 3D chair"],["Rocket model","Interactive 3D rocket"],["Something else","Describe your own model"]],
- Website:[["Portfolio","Showcase your work"],["Store","Online shop / store site"],["Restaurant","Menu and booking site"],["Something else","Describe your own idea"]],
- App:[["Todo list","Task list app"],["Calculator","Calculator app"],["Habit tracker","Track daily habits"],["Something else","Describe your own app"]],
- Game:[["Snake","Classic snake game"],["Flappy","Flying flappy game"],["Tic-tac-toe","X and O game"],["Something else","Describe your own game"]]
+ Website:[["Portfolio","Showcase your work"],["Store","Online shop / store site"],["Restaurant","Menu and booking site"],["Something else","Describe your own idea"]]
 };
 const CLARIFY_FOLLOWUPS={
  "Store":{q:"What kind of store is it?",options:[["Grocery store","Daily essentials"],["Clothing store","Clothes and fashion"],["Mobile shop","Phones and accessories"],["Something else","Describe your store"]]},
@@ -1222,10 +1215,10 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(String(value||"").trim())||/(rang|color|colour)\s+(badlo|change)|बड़ा\s+करो|छोटा\s+करो/i.test(value)}
 function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
- const model=options.model||selectedBuildModel(),mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
+ const model=options.model||selectedBuildModel();let mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
  beginThinking("generate");
- if(mode==="Animation"){endThinking();showAnimationSoon();return}
- if(mode==="Model"&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
+ if(SOON_TYPES.includes(mode)){endThinking();showComingSoon(mode);return}
+ if(mode==="Ads")mode="Video";
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){endThinking();add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
@@ -1254,7 +1247,7 @@ async function runBuildPrompt(prompt,options={}){
   if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else if(error?.name==="AbortError")add("a","Generation stopped.");
   else if(isPlanRequiredError(error)){show3DUpgradePrompt(true)}
-  else if(error?.code==="COMING_SOON"){showAnimationSoon()}
+  else if(error?.code==="COMING_SOON"){showComingSoon(mode)}
   else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||"")+" Nothing more will run until credits reset or you upgrade.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
  }
@@ -1262,7 +1255,7 @@ async function runBuildPrompt(prompt,options={}){
 }
 async function runChatReply(message,model){
  beginThinking("chat");
- if(isModelIntent(message)&&!isProPlan()){endThinking();show3DUpgradePrompt(true);return}
+ if(isModelIntent(message)){endThinking();showComingSoon("Model");return}
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before sending a message.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.chat){endThinking();add("a","Your secure session or chat API is unavailable. Sign in again and retry.");return}
@@ -1271,7 +1264,7 @@ async function runChatReply(message,model){
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
-  add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website, App, Game, Video or Ads?");
+  add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website or Video?");
  }catch(error){
   if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else if(error?.name==="AbortError")add("a","Response stopped.");
@@ -1355,30 +1348,30 @@ async function handleAttachFiles(files){
 const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
 attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
 ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(mode==="Animation"&&shouldBuild(t)){endThinking();showAnimationSoon();return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
 
 let dim="2D"; // legacy only; dimension is inferred from the prompt now
 applyPlanRule();
-const DDS=[],GM={v:null,e:[]},GT={v:null,e:[]};
+const DDS=[],GM={v:"Build",e:[]},GT={v:null,e:[]};
 const CK=`<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 function closeDD(){DDS.forEach(([b,m])=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
 function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=tr(n);mn.querySelectorAll("[data-v]").forEach(r=>r.classList.toggle("on",r.dataset.v===n))})}
 function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.push([lb,mn]);
- mn.innerHTML=items.map(([n,s])=>`<button class="row" data-v="${n}" data-s="${s}"><span><b>${tr(n)}</b><small>${tr(s)}</small></span>${CK}</button>`).join("");
+ mn.innerHTML=items.map(([n,s,soon])=>`<button class="row${soon?" soon":""}" data-v="${n}" data-s="${s}"${soon?' data-soon="1" aria-disabled="true"':""}><span><b>${tr(n)}</b>${s?`<small>${tr(s)}</small>`:""}</span>${CK}</button>`).join("");
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
- mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.v==="Animation"){closeDD();if(typeof toast==="function")toast("Animation — Coming soon");return}setG(g,r.dataset.v);closeDD()}});
+ mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.soon){closeDD();if(typeof toast==="function")toast("Coming soon");return}setG(g,r.dataset.v);closeDD()}});
  setG(g,g.v||items[0][0])}
-const MODELS=[["Build","Builds Website, App, Game, Video, Ads, Model"],["Plan","Chat and planning only — no building"]];
+const MODELS=[["Plan",""],["Build",""]];
 const STR={
  en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
  hi:{clarifyQ:m=>tr(m)+" किस बारे में बनाऊँ? एक चुनो, या अपना आइडिया लिख दो।",pickFirst:"पहले एक चुनो या अपना आइडिया लिख दो",somethingElse:"कुछ और"}
 };
 const T=()=>STR[uiLang()];
 window.KRISHN_STUDIO_MODELS=Object.freeze({"Build":"auto","Plan":"auto"});
-const TYPES=[["Website","2D or 3D · credits"],["App","Mobile & web apps · credits"],["Game","Playable builds · credits"],["Video","Paper-cut cartoon · 15-20 sec"],["Ads","Paper-cut ad · 15-20 sec"],["Model","Interactive 3D model · Pro only"],["Animation","Coming soon"]];
+const TYPES=[["Website","2D or 3D · credits"],["Video","Paper-cut cartoon · 15-20 sec"],["App","Coming soon",1],["Game","Coming soon",1],["Model","Coming soon",1]];
 dd(GM,"#mdb","#mdm","#mdl",MODELS);dd(GM,"#mdb2","#mdm2","#mdl2",MODELS);
 dd(GT,"#tpb","#tpm","#tpl",TYPES);dd(GT,"#tpb2","#tpm2","#tpl2",TYPES);
 document.addEventListener("click",e=>{if(!e.target.closest(".dd"))closeDD()});
@@ -1443,7 +1436,7 @@ function sendC(t){
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}
- if(mode==="Animation"&&shouldBuild(t)){endThinking();showAnimationSoon();return}
+ if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}
  if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}
  if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}
  if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}runBuildPrompt(t,{model,mode});return}
@@ -2401,7 +2394,7 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   "Current project HTML (source of truth):",
   existing.slice(0,14000)
  ].join("\n\n");
- if(project.buildMode==="Model"&&!isProPlan()){show3DUpgradePrompt(true);return}
+ if(SOON_TYPES.includes(project.buildMode)){showComingSoon(project.buildMode);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
@@ -2528,7 +2521,7 @@ function pStatus(b){
 }
 function pDocs(b){b.append(E("div","faq",DOCS.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join("")))}
 function pLegal(n){return b=>{const d=LEGAL[n]||[n,"This page is being prepared."];b.append(E("div","doc",`<h3>${esc(d[0])}</h3><p>${esc(d[1])}</p>`))}}
-const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["App","A habit tracker with streaks and a weekly chart"],["App","A booking app for a barber shop with time slots"],["App","A personal finance dashboard with budgets and charts"],["Ads","A 15 second paper-cut ad for a chai shop"],["Game","A one-button reaction game with a high score"],["Website","A pricing page with three tiers and a monthly/yearly toggle"]];
+const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["Video","A 15 second paper-cut ad for a chai shop"],["Website","A pricing page with three tiers and a monthly/yearly toggle"],["Video","A paper-cut birthday wish video"],["Website","An online store for a clothing shop"]];
 function pPrompts(b){b.append(note2("Tap a prompt to drop it into the prompt box."));PROMPTS.forEach(([t,p])=>b.append(navRow(null,p,{sub:t,on:()=>{closePages();shut();go(0);setG(GT,t);ta.value=p;ta.focus()}})))}
 function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
 
