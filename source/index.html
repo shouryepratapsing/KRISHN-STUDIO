@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.09 -->
+<!-- krishn-build:2026-12-26.10 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -738,9 +738,9 @@ html[data-theme="dark"] .pgx:has(>.pgb>.kplans){background:#000}
 .kplans button:focus-visible{outline:2px solid var(--kblue);outline-offset:3px}
 .kplans h1{font-size:34px;font-weight:600;line-height:1.1;text-align:center;margin:16px 0 24px}
 .kplans .kseg{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:320px;margin:0 auto 24px;padding:4px;background:var(--kseg);border-radius:980px}
-.kplans .kseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:980px;background:var(--kthumb);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.kplans .kseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:980px;background:var(--kthumb);box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .38s cubic-bezier(.32,.72,.24,1);will-change:transform}
 .kplans .kseg.y i{transform:translateX(100%)}
-.kplans .kseg button{position:relative;padding:8px;font-size:14px;font-weight:600}
+.kplans .kseg button{position:relative;z-index:1;padding:8px;font-size:14px;font-weight:600;color:var(--kmut);transition:color .25s ease}.kplans .kseg button[aria-pressed="true"]{color:var(--ktx)}
 .kplans .kplanlist{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .kplans .kcard{display:flex;flex-direction:column;background:var(--kcard);border-radius:28px;padding:28px 24px 16px;cursor:pointer}
 .kplans .kcard.best{box-shadow:inset 0 0 0 2px var(--kblue)}
@@ -749,9 +749,9 @@ html[data-theme="dark"] .pgx:has(>.pgb>.kplans){background:#000}
 .kplans h2{font-size:28px;font-weight:600;line-height:1.2;margin:0}
 .kplans .ksub,.kplans .knote,.kplans .kfoot{color:var(--kmut)}
 .kplans .ksub{margin:0}
-.kplans .kprice{font-size:44px;font-weight:600;line-height:1.1;margin-top:20px}
+.kplans .kprice{font-size:44px;font-weight:600;line-height:1.1;margin-top:20px;min-height:49px;transition:opacity .16s ease}
 .kplans .kprice small{font-size:17px;font-weight:400;color:var(--kmut)}
-.kplans .knote{font-size:14px;min-height:42px;margin:6px 0 0}
+.kplans .knote{font-size:14px;min-height:42px;margin:6px 0 0;transition:opacity .16s ease}.kplans .kfade{opacity:0}
 .kplans .kcta{background:var(--kblue);color:#fff;border-radius:980px;padding:13px;font-weight:500;margin:14px 0 20px;width:100%}
 .kplans .kcta:disabled{background:var(--kline);color:var(--kmut);cursor:default}
 .kplans ul{list-style:none;margin:0;padding:0}
@@ -862,7 +862,7 @@ html[data-theme="dark"] .pgx:has(>.pgb>.kplans){background:#000}
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.09";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.10";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2104,7 +2104,15 @@ function pPlans(b){
    +'<h3>How credits are spent</h3><div class="kcosts">'+[["Chat",1],["Video",8],["Website",10],["Edit",5],["3D website, on top of website cost","+15"]].map(c=>"<div><b>"+c[1]+"</b><span>"+c[0]+"</span></div>").join("")+"</div>"
    +'<p class="kfoot">Game and Model are coming soon. Greetings are free. Failed builds are refunded.</p>'
    +'<h3>Credit usage</h3><div class="kuse">'+(cr?("<strong>"+cr.remaining+" of "+cr.limit+"</strong> credits left "+(cr.period==="day"?"today":"this month")+'<div class="kbar"><i style="width:'+(cr.limit?Math.max(0,Math.min(100,cr.remaining/cr.limit*100)):0)+'%"></i></div><p class="kfoot">'+(cur==="free"?"Free credits reset every day.":"Credits reset every month.")+"</p>"):"Loading credits\u2026")+"</div>";
-  wrap.querySelector(".kseg").onclick=e=>{const btn=e.target.closest("button");if(btn){yearly=btn.dataset.y==="1";render()}};
+  wrap.querySelector(".kseg").onclick=e=>{const btn=e.target.closest("button");if(!btn)return;const y=btn.dataset.y==="1";if(y===yearly)return;yearly=y;
+   const seg=wrap.querySelector(".kseg");seg.classList.toggle("y",yearly);
+   seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.y==="1")===yearly)));
+   wrap.querySelectorAll(".kcard").forEach(card=>{const plan=PRICE_PLANS.find(x=>x.id===card.dataset.plan);if(!plan)return;
+    const pe=card.querySelector(".kprice"),ne=card.querySelector(".knote");
+    pe.classList.add("kfade");ne.classList.add("kfade");
+    setTimeout(()=>{pe.innerHTML=!plan.monthly?rs(0):yearly?rs(plan.yearly*12)+"<small> /year</small>":rs(plan.monthly)+"<small> /month</small>";
+     ne.innerHTML=!plan.monthly?"Free forever":yearly?rs(plan.yearly)+" a month, billed yearly.<br>You save "+rs((plan.monthly-plan.yearly)*12)+".":"Billed monthly.";
+     pe.classList.remove("kfade");ne.classList.remove("kfade")},150)});};
   wrap.querySelectorAll(".kcard").forEach(card=>{card.onclick=()=>{selected=card.dataset.plan}});
   wrap.querySelectorAll("[data-up]").forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const plan=PRICE_PLANS.find(x=>x.id===btn.dataset.up);selected=plan.id;
    if(plan.id==="free"){note("Downgrading to Free isn't available in the app yet. Your current plan has not changed and no payment was taken.");return}
