@@ -74,9 +74,10 @@ input::placeholder{color:var(--ink3)}
 :root{--beamBg:rgba(255,255,255,.85)}
 :root[data-theme="dark"]{--beamBg:#1d1d1d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--beamBg:#1d1d1d}}
-input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active{-webkit-box-shadow:0 0 0 1000px #1d1d1d inset!important;box-shadow:0 0 0 1000px #1d1d1d inset!important;-webkit-text-fill-color:#f4f4f6!important;caret-color:#f4f4f6;transition:background-color 9999s ease-in-out 0s}
-:root[data-theme="light"] input:-webkit-autofill,:root[data-theme="light"] input:-webkit-autofill:hover,:root[data-theme="light"] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#16161a!important;caret-color:#16161a}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#16161a!important;caret-color:#16161a}}
+input{color-scheme:dark}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,input:-webkit-autofill::first-line{-webkit-box-shadow:0 0 0 1000px #1d1d1d inset!important;box-shadow:0 0 0 1000px #1d1d1d inset!important;-webkit-text-fill-color:#f4f4f6!important;color:#f4f4f6!important;caret-color:#f4f4f6;transition:background-color 9999s ease-in-out 0s}
+:root[data-theme="light"] input{color-scheme:light}:root[data-theme="light"] input:-webkit-autofill,:root[data-theme="light"] input:-webkit-autofill:hover,:root[data-theme="light"] input:-webkit-autofill:focus,:root[data-theme="light"] input:-webkit-autofill::first-line{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#16161a!important;color:#16161a!important;caret-color:#16161a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) input{color-scheme:light}:root:not([data-theme="dark"]) input:-webkit-autofill,:root:not([data-theme="dark"]) input:-webkit-autofill::first-line{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#16161a!important;color:#16161a!important;caret-color:#16161a}}
 </style>
 </head>
 <body>
@@ -177,10 +178,10 @@ async function clerkCall(fn) {
 }
 
 async function sendSignInEmailCode(signIn) {
-  // Classic resource first: on the browser bundle client.signIn also carries
-  // a future-style emailCode namespace, and calling it without the email
-  // leaves the server attempt without an identifier, so verify fails with
-  // "`identifier` is required when `strategy` is `email_code`".
+  // Classic resource first. identifier belongs only on signIn.create();
+  // prepareFirstFactor takes strategy+emailAddressId and attemptFirstFactor
+  // takes strategy+code. Sending identifier to either makes Clerk reject
+  // the request ("identifier is not a valid parameter for this request").
   if (typeof signIn.prepareFirstFactor === 'function') {
     const factor = (signIn.supportedFirstFactors || []).find((f) => f.strategy === 'email_code');
     if (!factor) {
@@ -189,7 +190,6 @@ async function sendSignInEmailCode(signIn) {
     await clerkCall(() => signIn.prepareFirstFactor({
       strategy: 'email_code',
       emailAddressId: factor.emailAddressId,
-      identifier: email,
     }));
     return;
   }
@@ -201,7 +201,6 @@ async function verifySignInEmailCode(signIn, code) {
     await clerkCall(() => signIn.attemptFirstFactor({
       strategy: 'email_code',
       code,
-      identifier: email,
     }));
     return;
   }
