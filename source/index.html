@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster.jpg">
 
-<!-- krishn-build:2026-12-26.04 -->
+<!-- krishn-build:2026-12-26.05 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -744,6 +744,37 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .order-check{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:rgba(127,127,140,.18);display:grid;place-items:center;font-size:32px;color:#f5f5f7}
 .order-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
 .order-row span{opacity:.65}
+/* Receipt printer (payment success) */
+.rcp{position:relative;width:100%;max-width:340px;margin:0 auto;padding-bottom:34px;user-select:none;-webkit-user-select:none;text-align:left}
+.rcp-printer{position:relative;border-radius:30px;background:linear-gradient(180deg,#2f6b52,#1d4a38 46%,#143427);padding:16px 16px 36px;color:#eaf5ee;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -3px 6px rgba(0,0,0,.4),0 30px 44px -24px rgba(12,44,32,.85)}
+.rcp-display{display:flex;height:74px;align-items:center;justify-content:space-between;border-radius:18px;background:#0c1712;padding:0 16px;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.16)}
+.rcp-display small{font-size:12.5px;color:#a9cdb8;display:block}
+.rcp-total{font-size:27px;font-weight:600;line-height:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:#d6fbe4}
+.rcp-status{display:flex;align-items:center;gap:8px;font-size:13px;color:#a9cdb8}
+.rcp-dot{width:8px;height:8px;border-radius:50%;background:#53e08d;box-shadow:0 0 8px #53e08d}
+.rcp-dot.busy{background:#ffc14d;box-shadow:0 0 8px #ffc14d;animation:rcpPulse .5s infinite alternate}
+@keyframes rcpPulse{from{opacity:.5}to{opacity:1}}
+.rcp-btn{margin-top:12px;height:50px;width:100%;border:0;border-radius:15px;background:linear-gradient(180deg,#fff8e8,#efe2c4);font-size:15.5px;font-weight:600;letter-spacing:-.015em;color:#1d3a2d;box-shadow:inset 0 1px 0 #fff,0 3px 0 #0e271c,0 10px 16px -6px rgba(0,0,0,.5);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.rcp-btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 #0e271c}
+.rcp-slot{position:absolute;left:24px;right:24px;bottom:13px;height:11px;border-radius:999px;background:#050b08;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.22)}
+.rcp-stub{position:absolute;left:15px;right:15px;top:5px;height:8px;background:#e9e3d4;display:none}
+.rcp.torn .rcp-stub{display:block}
+.rcp-paperwrap{position:relative;margin-top:-19px;padding:0 39px;clip-path:inset(0 -80px -300px -80px)}
+.rcp-paper{will-change:transform;transform-origin:50% 0;filter:drop-shadow(0 1px 1px rgba(40,30,10,.2)) drop-shadow(0 16px 16px rgba(40,30,10,.2))}
+.rcp-paper.grab{cursor:grab;touch-action:none}
+.rcp-paper.grab:active{cursor:grabbing}
+.rcp-sheet{position:relative;background:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);padding:28px 20px 32px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:19px;color:#2a2926}
+.rcp-store{text-align:center;font-family:inherit;font-size:19px;font-weight:700;line-height:24px;letter-spacing:-.03em}
+.rcp-sub{text-align:center;margin-top:2px}
+.rcp-rule{margin:12px 0;border-top:1px dashed rgba(42,41,38,.35)}
+.rcp-line{display:flex;justify-content:space-between;gap:16px}
+.rcp-line b{font-variant-numeric:tabular-nums;font-weight:400}
+.rcp-grand{margin-top:6px;font-size:17px;font-weight:700;line-height:24px}
+.rcp-grand b{font-weight:700;letter-spacing:-.03em}
+.rcp-bar{margin-top:16px;height:34px;width:100%}
+.rcp-msg{margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:reduce){.rcp-dot.busy{animation:none}}
+
 </style>
 </head>
 <body>
@@ -800,7 +831,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.04";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.05";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2083,7 +2114,7 @@ function startCheckout(plan,cycle,users){
     for(let i=0;i<10;i++){
      const sr=await window.KRISHN_API.request("/v1/payments/cashfree/status?orderId="+encodeURIComponent(order.orderId),{method:"GET"});
      const sd=await sr.json().catch(()=>({}));
-     if(sd.data?.status==="paid"){if(window.KRISHN_REFRESH_CREDITS)await window.KRISHN_REFRESH_CREDITS(true);showOrderConfirmation({id:order.orderId,plan:plan.name,method:"Cashfree",when:new Date().toLocaleString("en-IN"),total:order.amount});return}
+     if(sd.data?.status==="paid"){if(window.KRISHN_REFRESH_CREDITS)await window.KRISHN_REFRESH_CREDITS(true);showOrderConfirmation({id:order.orderId,plan:plan.name,cycle:cycle,method:"Cashfree",when:new Date().toLocaleString("en-IN"),total:order.amount});return}
      await new Promise(r=>setTimeout(r,2000));
     }
     if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS(true);sheet("Payment pending",x=>{x.append(note2("Payment is still being confirmed by Cashfree. If money was deducted, your plan will activate automatically once confirmation arrives — do not pay again."));x.append(btn("Got it","w",()=>shut()))});
@@ -2096,15 +2127,61 @@ function loadCashfreeSdk(){
  if(window.Cashfree)return Promise.resolve();
  return new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://sdk.cashfree.com/js/v3/cashfree.js";sc.onload=()=>window.Cashfree?resolve():reject(new Error("Cashfree checkout could not load."));sc.onerror=()=>reject(new Error("Cashfree checkout could not load. Check your connection."));document.head.append(sc)});
 }
+
+function receiptPrinter(order){
+ const total=Number(order.total)||0;
+ const money=v=>"₹"+v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const seed=[...String(order.id||"")].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
+ let bars="";for(let i=0;i<55;i++){const w=[1.3,2.6,1.3,3.2,0,2][(i*13+seed+((i*i)%7))%6];bars+='<rect x="'+(i*4)+'" width="'+w+'" height="34" fill="#2a2926"/>'}
+ const planLine=esc(order.plan||"Plan")+" plan"+(order.cycle?" ("+esc(order.cycle)+")":"");
+ const root=E("div","rcp");
+ root.innerHTML='<div class="rcp-printer"><div class="rcp-display"><div><small>Total paid</small><div class="rcp-total">'+money(total)+'</div></div><p class="rcp-status" role="status"><span class="rcp-statustext">Ready</span><span class="rcp-dot" aria-hidden="true"></span></p></div>'
+  +'<button type="button" class="rcp-btn">Print receipt</button><div class="rcp-slot" aria-hidden="true"><span class="rcp-stub"></span></div></div>'
+  +'<div class="rcp-paperwrap"><div class="rcp-paper" role="group" aria-label="Receipt from KRISHN STUDIO"><div class="rcp-sheet">'
+  +'<p class="rcp-store">KRISHN STUDIO</p><p class="rcp-sub">Payment receipt</p><div class="rcp-rule"></div>'
+  +(order.id?'<p class="rcp-line"><span>Order</span><b>'+esc(String(order.id))+'</b></p>':"")
+  +(order.when?'<p>'+esc(order.when)+'</p>':"")
+  +'<div class="rcp-rule"></div>'
+  +'<p class="rcp-line"><span>1 '+planLine+'</span><b>'+total.toFixed(2)+'</b></p>'
+  +'<div class="rcp-rule"></div>'
+  +'<p class="rcp-line"><span>Taxes</span><b>Included</b></p>'
+  +(order.method?'<p class="rcp-line"><span>Paid via</span><b>'+esc(order.method)+'</b></p>':"")
+  +'<p class="rcp-line rcp-grand"><span>Total</span><b>'+money(total)+'</b></p>'
+  +'<svg class="rcp-bar" viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>'
+  +'<p class="rcp-msg">Thank you. Your plan is active.</p>'
+  +'</div></div></div>';
+ const paper=root.querySelector(".rcp-paper"),btnEl=root.querySelector(".rcp-btn"),st=root.querySelector(".rcp-statustext"),dot=root.querySelector(".rcp-dot");
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let phase="idle",fed=0,dx=0,dy=0,deg=0;
+ const draw=()=>{paper.style.transform="translate("+dx+"px, calc("+((fed-1)*100)+"% + "+dy+"px)) rotate("+deg+"deg)"};
+ const setPhase=(p,label,btnLabel)=>{phase=p;st.textContent=label;btnEl.textContent=btnLabel;dot.classList.toggle("busy",p==="printing");paper.classList.toggle("grab",p==="printed"||p==="torn");root.classList.toggle("torn",p==="torn")};
+ draw();
+ const print=()=>{if(phase!=="idle")return;setPhase("printing","Printing","Printing");
+  if(reduce){fed=1;draw();setPhase("printed","Pull to tear","Tear off");return}
+  const t0=performance.now(),dur=2300,lines=21;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur);fed=Math.min(1,Math.ceil(k*lines)/lines);draw();
+   if(k<1)requestAnimationFrame(step);else{fed=1;draw();setPhase("printed","Pull to tear","Tear off")}};
+  requestAnimationFrame(step)};
+ const settle=()=>{dy=30;deg=-2.2;dx=0;paper.style.transition=reduce?"none":"transform .55s cubic-bezier(.2,1.4,.4,1)";draw();setTimeout(()=>paper.style.transition="",600)};
+ const tear=()=>{if(phase!=="printed")return;setPhase("torn","Thank you","Done");if(navigator.vibrate)navigator.vibrate([8,14,12]);settle()};
+ btnEl.onclick=()=>{if(phase==="idle")print();else if(phase==="printed")tear();else if(phase==="torn")shut()};
+ let drag=null;
+ paper.addEventListener("pointerdown",e=>{if(phase!=="printed"&&phase!=="torn")return;paper.setPointerCapture(e.pointerId);drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,free:phase==="torn"}});
+ paper.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const mx=e.clientX-drag.sx,my=e.clientY-drag.sy;
+  if(!drag.free){dy=my<0?my*0.06:my*0.24;dx=mx*0.03;deg=Math.max(-2.4,Math.min(2.4,-mx*0.014*Math.min(1,Math.max(0,my/74))));draw();
+   if(my>74){drag.free=true;tear()}}
+  else{dy=30+my;dx=mx;deg=Math.max(-9,Math.min(9,mx*0.035))-2.2;draw()}});
+ const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;const wasFree=drag.free;drag=null;
+  if(wasFree)settle();else{dx=0;dy=0;deg=0;paper.style.transition="transform .4s cubic-bezier(.2,1.4,.4,1)";draw();setTimeout(()=>paper.style.transition="",450)}};
+ paper.addEventListener("pointerup",endDrag);paper.addEventListener("pointercancel",endDrag);
+ setTimeout(print,350);
+ return root;
+}
 function showOrderConfirmation(order){
  sheet("Order confirmed",b=>{
   const cardEl=E("div","order-card");
-  cardEl.innerHTML='<div class="order-check">✓</div><h3 style="margin:0 0 6px">Payment successful!</h3><p style="opacity:.65;margin:0 0 18px">Your plan is now active.</p>'
-   +'<div class="order-row"><span>Order ID</span><b>'+esc(order.id)+'</b></div>'
-   +'<div class="order-row"><span>Plan</span><b>'+esc(order.plan)+'</b></div>'
-   +'<div class="order-row"><span>Payment method</span><b>'+esc(order.method||"UPI")+'</b></div>'
-   +'<div class="order-row"><span>Date & time</span><b>'+esc(order.when)+'</b></div>'
-   +'<div class="order-row" style="border:0"><span>Total</span><b style="font-size:18px">₹'+esc(String(order.total))+'</b></div>';
+  cardEl.innerHTML='<div class="order-check">✓</div><h3 style="margin:0 0 6px">Payment successful!</h3><p style="opacity:.65;margin:0 0 18px">Your plan is now active.</p>';
+  cardEl.append(receiptPrinter(order));
   const go=E("button","plan-cta","Go to my account");go.onclick=()=>shut();
   cardEl.append(go);b.append(cardEl);
  });
