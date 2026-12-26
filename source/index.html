@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.10 -->
+<!-- krishn-build:2026-12-26.11 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -765,6 +765,26 @@ html[data-theme="dark"] .pgx:has(>.pgb>.kplans){background:#000}
 .kplans .kfoot{font-size:13px;margin:12px 0 0}
 .kplans .kbar{height:10px;border-radius:9px;background:var(--kline);margin-top:12px;overflow:hidden}
 .kplans .kbar i{display:block;height:100%;background:var(--kblue)}
+
+/* Checkout sheet — same user plans design */
+.shs:has(.kcheckout){background:#f5f5f7}
+html[data-theme="dark"] .shs:has(.kcheckout){background:#000}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .shs:has(.kcheckout){background:#000}}
+.kcheckout{--kcard:#fff;--ktx:#1d1d1f;--kmut:#6e6e73;--kline:#d2d2d7;--kblue:#0071e3;color:var(--ktx);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.022em;padding:2px 2px 8px;box-sizing:border-box}
+html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;--kline:#38383a}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;--kline:#38383a}}
+.kcheckout *{box-sizing:border-box}
+.kcheckout .kco-plan{display:flex;align-items:baseline;justify-content:space-between;gap:16px;background:var(--kcard);border-radius:28px;padding:24px;margin:4px 0 16px}
+.kcheckout .kco-plan b{font-size:28px;font-weight:600;line-height:1.2}
+.kcheckout .kco-plan span{font-size:28px;font-weight:600;line-height:1.2;white-space:nowrap}
+.kcheckout .kco-plan small{font-size:15px;font-weight:400;color:var(--kmut)}
+.kcheckout .kco-label{display:block;font-size:14px;color:var(--kmut);margin:0 4px 8px}
+.kcheckout .kco-input{display:block;width:100%;height:52px;border:0;outline:0;border-radius:18px;padding:0 18px;background:var(--kcard);color:var(--ktx);font:inherit;box-shadow:inset 0 0 0 1px var(--kline)}
+.kcheckout .kco-input::placeholder{color:var(--kmut)}
+.kcheckout .kco-input:focus{box-shadow:inset 0 0 0 2px var(--kblue)}
+.kcheckout .kco-pay{display:block;width:100%;background:var(--kblue);color:#fff;border:0;border-radius:980px;padding:14px;font:inherit;font-weight:500;margin:16px 0 4px;cursor:pointer}
+.kcheckout .kco-pay:disabled{background:var(--kline);color:var(--kmut);cursor:default}
+.kcheckout button:focus-visible{outline:2px solid var(--kblue);outline-offset:3px}
 .plan-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;margin-top:14px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;transition:scale .15s}
 .plan-cta:active{scale:.97}
 .plan-cta:disabled{opacity:.35;cursor:default;scale:1}
@@ -862,7 +882,7 @@ html[data-theme="dark"] .pgx:has(>.pgb>.kplans){background:#000}
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const KRISHN_BUILD="2026-12-26.10";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-26.11";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2124,11 +2144,11 @@ function startCheckout(plan,cycle,users){
   if(!plan.monthly){note("The Free plan needs no checkout. Downgrading isn't available in the app yet — your current plan has not changed.");return}
  const total=cycle==="yearly"?plan.yearly*12:plan.monthly;
  sheet("Checkout",b=>{
-  b.append(note2(plan.name+" plan ("+cycle+") — ₹"+total.toLocaleString("en-IN")+(cycle==="yearly"?" for 1 year (₹"+plan.yearly+"/month)":" for 1 month")+". Secure payment by Cashfree (UPI, cards, netbanking)."));
-  const ph=fld("Mobile number","","");
-  const input=ph.querySelector(".fi");input.type="tel";input.inputMode="numeric";input.placeholder="10-digit mobile number";input.maxLength=10;
-  b.append(ph);
-  const pay=btn("Pay ₹"+total.toLocaleString("en-IN"),"w",async()=>{
+  const wrap=E("div","kcheckout");
+  wrap.innerHTML='<div class="kco-plan"><b>'+esc(plan.name)+'</b><span>₹'+total.toLocaleString("en-IN")+'<small> /'+(cycle==="yearly"?"year":"month")+'</small></span></div><label class="kco-label" for="kco-phone">Mobile number</label><input class="kco-input" id="kco-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" maxlength="10">';
+  b.append(wrap);
+  const input=wrap.querySelector(".kco-input");
+  const pay=btn("Pay ₹"+total.toLocaleString("en-IN"),"kco-pay",async()=>{
    const phone=input.value.replace(/\D/g,"").slice(-10);
    if(!/^[6-9]\d{9}$/.test(phone)){note("Enter a valid 10-digit mobile number");return}
    pay.disabled=true;pay.textContent="Opening secure checkout…";
@@ -2151,7 +2171,7 @@ function startCheckout(plan,cycle,users){
     if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS(true);sheet("Payment pending",x=>{x.append(note2("Payment is still being confirmed by Cashfree. If money was deducted, your plan will activate automatically once confirmation arrives — do not pay again."));x.append(btn("Got it","w",()=>shut()))});
    }catch(e){pay.disabled=false;pay.textContent="Pay ₹"+total.toLocaleString("en-IN");note(e.message||"Payment failed. No money was charged.")}
   });
-  b.append(pay);
+  pay.className="kco-pay";wrap.append(pay);
  });
 }
 function loadCashfreeSdk(){
