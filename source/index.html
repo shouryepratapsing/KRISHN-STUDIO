@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-26.16 -->
+<!-- krishn-build:2026-12-27.01 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -673,6 +673,31 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 #cn.detail .cnx-perm-btn{font-size:14px}
 #cn.detail .cnx-footer,#cn.detail .cnx-actions{position:absolute;left:0;right:0;bottom:0;z-index:20;margin:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(10,10,13,.9);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.08)}
 #cn.detail .cnx-primary.cnx-secondary{background:rgba(255,255,255,.1);color:#f5f5f7}
+
+/* 2026-12-27.01 owner rule: no card-on-card anywhere. One clean surface
+   per card — redundant inner/outer outlines removed, spacing kept. */
+/* Build progress steps: plain list, no card outline (screenshot fix) */
+.gen-steps{background:transparent;box-shadow:none;border:0;padding:4px 2px;border-radius:0}
+/* Clarifying card: one card; options/input are fills, not bordered cards */
+.clarify-opt{border-color:transparent}
+.clarify-opt.on{border-color:transparent}
+.clarify-input{border:0;background:rgba(127,127,140,.14)}
+/* Attachment chips inside composer card: fill only */
+.attc{box-shadow:none;background:rgba(127,127,140,.16)}
+/* Library/project card: thumbnail inside card has no own outline */
+.crd .th,.th{box-shadow:none}
+/* Preview/code/info cards inside sheets: sheet is the surface */
+.pcd,.cod{box-shadow:none;background:rgba(127,127,140,.10)}
+.pvf{box-shadow:none}
+/* Connectors: group/info is the card; inner sections/tiles borderless */
+#cn .cnd .cnx-sec,#cn.detail .cnd .cnx-sec{border:0;background:transparent}
+#cn .cnr .cnt,#cn .cnr .cnt.brand-logo,#cn.detail .cnd .cnx .cnt,#cn.detail .cnd .cnx .cnt.brand-logo{border:0}
+.cnbig{box-shadow:none;background:rgba(127,127,140,.10)}
+/* Profile menu: credits box inside menu card is a fill, already borderless;
+   search fields inside sheets keep fill only */
+.shs .fi,.cws .fi,.dlg .fi{box-shadow:none;background:rgba(127,127,140,.14)}
+/* Chat markdown code block: fill only, no outline */
+.ca .md pre{box-shadow:none}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -941,7 +966,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-26.16";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.01";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
