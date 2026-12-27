@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.16 -->
+<!-- krishn-build:2026-12-28.01 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -999,7 +999,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.16";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.01";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -3463,7 +3463,7 @@ applyLang();
     const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal});
     const payload=await response.json().catch(()=>({}));
     if(payload.data?.html){if(!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data}
-    if(!response.ok||!payload.data?.jobId){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}
+    if(!response.ok||!payload.data?.jobId){const e=new Error((payload.error?.message||("Build API failed with HTTP "+response.status))+(payload.error?.code?" ["+payload.error.code+"]":""));e.code=payload.error?.code;e.category=payload.error?.category;e.status=response.status;throw e}
     const jobId=payload.data.jobId;
     if(window.KRISHN_JOB_CREATED)window.KRISHN_JOB_CREATED(input,payload.data);
     if(payload.data.status==="done"&&payload.data.result?.html)return payload.data.result;
