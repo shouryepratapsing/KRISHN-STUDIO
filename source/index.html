@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.09 -->
+<!-- krishn-build:2026-12-27.10 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -998,7 +998,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.09";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.10";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1266,7 +1266,7 @@ function mdRender(src){
 }
 window.KRISHN_MD=mdRender;
 // krishn-md:end
-function add(r,t,ts){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content,ts:ts||Date.now()});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent=ts?new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Today at "+hm();if(ts)stamp.dataset.ts=ts;
+function add(r,t,ts){if(r==="u"&&!window.__krishnChatStarted){window.__krishnChatStarted=true;if(typeof updateSuggestionChips==="function")updateSuggestionChips()}const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content,ts:ts||Date.now()});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent=ts?new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Today at "+hm();if(ts)stamp.dataset.ts=ts;
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -1364,8 +1364,8 @@ function selectedBuildMode(surface="home"){
 // Chat vs build routing. Conversation, greetings, questions, corrections
 // and negations ("mat banao", "nahi chahiye", "kaise banau?") stay chat;
 // only a real build order builds. Hinglish and Devanagari both count.
-const BUILD_VERB_RE=/\b(build|create|generate|develop|render|design)\b|\bmake\b(?!\s+(sure|it|this|that|the|them|him|her|me|us)\b)|banao|bana\s*do|bana\s*de|bana\s*doge|banado|bnao|bna\s*do|mabao|taiyar\s*karo|bana\s*dalo|\bbana\b(?!\s+(tha|gayi|gaya|hai|hoga|hogi))|\bbna\b|बनाओ|बना\s*दो|बना\s*दे|बना\s*दोगे|तैयार\s*करो/i;
-const BUILD_NOUN_RE=/\b(website|web site|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|video|ads?|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene|logo|poster|banner)\b|वेबसाइट|ऐप|गेम|वीडियो|विज्ञापन|एनिमेशन|मॉडल|पेज|लोगो/i;
+const BUILD_VERB_RE=/\b(build|create|generate|develop|render|design)\b|\bmake\b(?!\s+(sure|it|this|that|the|them|him|her|me|us)\b)|banao|banaia|banaiye|bnaia|bana\s*do|bana\s*de|bana\s*doge|banado|bnao|bna\s*do|mabao|taiyar\s*karo|bana\s*dalo|\bbana\b(?!\s+(tha|gayi|gaya|hai|hoga|hogi))|\bbna\b|बनाओ|बना\s*दो|बना\s*दे|बना\s*दोगे|तैयार\s*करो/i;
+const BUILD_NOUN_RE=/\b(website|web site|web|landing|portfolio|dashboard|online store|online shop|store|shop|blog|resume|calculator|todo|to-do|app|animation|game|video|ads?|tool|form|player|chatbot|ecommerce|e-commerce|ad creative|advertisement|page|model|scene|logo|poster|banner)\b|वेबसाइट|ऐप|गेम|वीडियो|विज्ञापन|एनिमेशन|मॉडल|पेज|लोगो/i;
 const BUILD_DESIRE_RE=/(banana|banani|banane|बनाना|बनानी)\s+(hai|h|chahiye|है|चाहिए)|\b(chahiye|चाहिए)\b|\b(want|need)\b[^.?!]*\b(website|app|game|video|ads?|page|store|shop|blog|portfolio|dashboard|tool|chatbot)\b/i;
 const NEG_RE=/\b(mat|nahi|nhi|nahin|don't|do not|never|no need|ruk|ruko|stop|मत|नहीं|नही|रुको)\b/i;
 function hasBuildVerb(value){return BUILD_VERB_RE.test(String(value||""))}
@@ -1381,13 +1381,14 @@ function clauseBuilds(clause){
 }
 function hasBuildIntent(value){
  const t=String(value||"").trim();if(!t)return false;
+ if(typeof isPlanOnlyAsk==="function"&&isPlanOnlyAsk(t))return false;
  const low=t.toLowerCase();
  // Greetings / small talk / thanks / bye only — always chat.
  if(/^(hi+|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|yo|good\s+(morning|evening|night)|shukriya|thanks|thank you|dhanyavad|धन्यवाद|bye|ok|okay|acha|accha|theek hai|ठीक है|haan|ha|yes|no|nahi|nhi|नहीं|hmm+|suno|bhai|bro)[\s!.,]*$/i.test(low))return false;
  if(/(kya haal|kaise ho|kaisi ho|how are you|kya kar rahe|क्या हाल|कैसे हो|कैसी हो)/i.test(low)&&!hasBuildVerb(low))return false;
  // Learning / capability / how-to questions are chat, not build orders —
  // unless the same message also gives an explicit order ("...banao").
- const explicitOrder=/\b(build|create|make|generate)\b[^?]*\b(for me|please|now)\b|banao|bana\s*do|bana\s*doge|banado|बनाओ|बना\s*दो|बना\s*दोगे/i.test(low);
+ const explicitOrder=/\b(build|create|make|generate)\b[^?]*\b(for me|please|now)\b|banao|banaia|banaiye|bana\s*do|bana\s*doge|banado|बनाओ|बना\s*दो|बना\s*दोगे/i.test(low);
  if(!explicitOrder&&/(kaise|कैसे|kaisa|kaisi|कैसा|कैसी|kahan|kidhar|कहाँ|kyun|क्यों|kya hota|what is|how\s+(to|do|does|can)|seekhna|sikhna|सीखना|learn|tutorial|sikhao|सिखाओ|bana\s+sak(te|ta|ti)|बना\s+सकते|can you\s+(build|make|create)|kya tum[^?]*bana|क्या तुम|banau\b|banate hain|बनाऊँ|बनाऊं)/i.test(low))return false;
  if(!explicitOrder&&/\?\s*$/.test(t)&&/^(kya|kaise|kyun|kab|kaun|kahan|क्या|कैसे|क्यों|कब|कौन|कहाँ|what|how|why|when|where|who|can|do|does|is|are)\b/i.test(low))return false;
  // Past / already-made references are conversation ("website ban gayi").
@@ -1405,6 +1406,64 @@ function hasBuildIntent(value){
 }
 function isChatOnlyIntent(value){return !hasBuildIntent(value)}
 function shouldBuild(value){return hasBuildIntent(value)}
+
+// ---- Auto Build shift (owner phone test 2026-12-27) ----
+// Clear build order in Plan mode auto-switches to Build and starts the
+// clarifying pipeline. Plan stays only for plan/advice/questions.
+// Affirmation after a plan ("kro toh", "kr be ... bna", "go ahead")
+// builds the brief already discussed — never a fake "starting" reply.
+function isAffirmationBuild(value){
+ const t=String(value||"").toLowerCase().replace(/\b(be|bhai|yaar|yar|arre|are|please|pls|jaldi|abhi|chutiye|chutiya|saale|sale|bc|mc)\b/gi," ").replace(/[^a-z\u0900-\u097F ]/g," ").replace(/\s+/g," ").trim();
+ if(!t)return false;
+ return /^(kro toh|karo toh|kr do|kar do|kardo|krdo|kro|karo|kr|bna|banao|bana do|banado|banaia|banaiye|start karo|start kr do|shuru karo|shuru kr do|go ahead|yes|haan|ha|ok|okay|theek hai|thik hai|chalo karo|ab karo|kar de|kr de|bana de|bna do|bnao|do it|build it|make it|करो तो|कर दो|बनाओ|बना दो|शुरू करो|हाँ|ठीक है)(\s+(toh|na|ab|jaldi|please))?$/.test(t)
+  ||/^(kr|kar|kro|karo)\s+(bna|banao|bana)$/.test(t);
+}
+function isPlanOnlyAsk(value){
+ const t=String(value||"").toLowerCase();
+ if(isAffirmationBuild(t))return false;
+ if(/\b(plan|planning|yojana|योजना)\b/.test(t)){
+  if(/\b(website|web|site|page|video|store|shop|portfolio|landing)\b[^.?!]*\b(banao|banaia|banado|bana do|build|create|make)\b/.test(t)
+     &&!/(plan|planning|yojana|योजना)\s+(banao|banaia|banado|bana do|batao|do|karo)/.test(t))return false;
+  return true;
+ }
+ if(/(kaise|कैसे|kaisa|kaisi|how to|how do|sikhao|सीखना|seekhna|tutorial|advice|salah|सलाह|suggestion|idea batao|kya karu|kya karun)/.test(t)
+    &&!/(banao|banaia|banado|bana do|build it|go ahead)/.test(t))return true;
+ return false;
+}
+function intentHistory(current){
+ let hist=[];
+ try{hist=Array.isArray(chatHistory)?chatHistory.slice():[]}catch(e){}
+ if(hist.length&&hist[hist.length-1].role==="user"&&hist[hist.length-1].content===current)hist.pop();
+ if(hist.length<1){try{const chats=loadChats();if(chats[0]?.messages?.length)hist=chats[0].messages.slice()}catch(e){}}
+ return hist;
+}
+function decideRoute(value){
+ const t=String(value||"").trim();
+ if(!t)return {build:false,brief:t,reason:"empty"};
+ if(isAffirmationBuild(t)){
+  const hist=intentHistory(t);
+  const substantive=[...hist].reverse().find(m=>m.role==="user"&&String(m.content||"").trim()&&!isAffirmationBuild(m.content));
+  const assistant=[...hist].reverse().find(m=>m.role==="assistant"&&String(m.content||"").trim());
+  const brief=substantive?String(substantive.content).trim():(assistant?String(assistant.content).slice(0,1500):"");
+  return {build:true,brief:brief||t,reason:brief?"affirmation-after-plan":"affirmation-no-brief",needsClarify:!brief};
+ }
+ if(isPlanOnlyAsk(t))return {build:false,brief:t,reason:"plan-or-advice"};
+ if(hasBuildIntent(t))return {build:true,brief:t,reason:"build-order"};
+ return {build:false,brief:t,reason:"chat"};
+}
+function autoShiftToBuild(){
+ try{if(typeof GM!=="undefined"&&typeof setG==="function"&&GM.v!=="Build")setG(GM,"Build")}catch(e){}
+}
+function updateSuggestionChips(){
+ let suggOn=true;
+ try{const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");if(v.sugg===false)suggOn=false}catch(e){}
+ const started=!!window.__krishnChatStarted;
+ const sg=$("#sg"),sg0=$("#sg0");
+ if(sg)sg.hidden=!suggOn||started;
+ if(sg0)sg0.hidden=!suggOn||started;
+}
+window.KRISHN_UPDATE_CHIPS=updateSuggestionChips;
+
 // Which type did the user actually ask for? The last positively-mentioned
 // type wins; negated mentions ("animation nahi, video banao") are ignored.
 function requestedType(value){
@@ -1412,7 +1471,7 @@ function requestedType(value){
  const pats=[["Ads",/\bads?\b|advertisement|ad creative|विज्ञापन/g],["Video",/\bvideo\b|वीडियो/g],
   ["Game",/\bgame\b|गेम/g],["Animation",/\banimation\b|एनिमेशन/g],
   ["Model",/\bmodel\b|मॉडल/g],["App",/\bapp\b|ऐप/g],
-  ["Website",/\b(website|web site|site|landing|portfolio|blog|store|shop|page)\b|वेबसाइट/g]];
+  ["Website",/\b(website|web site|web|site|landing|portfolio|blog|store|shop|page)\b|वेबसाइट/g]];
  let best=null,bestAt=-1;
  for(const [type,re] of pats){let m;while((m=re.exec(t))){
   const before=t.slice(Math.max(0,m.index-16),m.index),after=t.slice(m.index+m[0].length,m.index+m[0].length+16);
@@ -1438,7 +1497,7 @@ function isVagueBuild(value){
  const rest=String(value||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097F ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w)&&!/^\d+$/.test(w));
  return rest.length===0;
 }
-window.KRISHN_INTENT={shouldBuild,isVagueBuild,hasBuildIntent,requestedType,isChatOnlyIntent};
+window.KRISHN_INTENT={shouldBuild,isVagueBuild,hasBuildIntent,requestedType,isChatOnlyIntent,isAffirmationBuild,isPlanOnlyAsk,decideRoute};
 const CLARIFY_OPTIONS={
  Video:[["Product video","Paper-cut product story"],["Birthday video","Paper-cut birthday wish"],["Shop video","Paper-cut shop promo"],["Something else","Describe your own video"]],
  Website:[["Portfolio","Showcase your work"],["Store","Online shop / store site"],["Restaurant","Menu and booking site"],["Something else","Describe your own idea"]]
@@ -1544,6 +1603,104 @@ function showWebsiteQuestions(prompt,model,mode,dimension){
 window.KRISHN_WEBSITE_QUESTIONS=websiteQuestions;
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(String(value||"").trim())||/(rang|color|colour)\s+(badlo|change)|बड़ा\s+करो|छोटा\s+करो/i.test(value)}
 function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
+
+// ---- Background build jobs: progress everywhere (owner add-on) ----
+// The server job is the source of truth. This registry mirrors it locally
+// so Library rows, the chat and a reopened app all show the SAME real
+// stage (no fake percent). Done jobs deliver preview once; failed jobs
+// keep a Retry that reuses the same job (no double charge).
+const JOB_STAGE_LABELS={queued:"Queued on server",understanding:"Understanding requirements",memory:"Loading project memory",plan:"Creating website plan",components:"Selecting components",skills:"Loading website skills",generating:"Generating website",generated:"Generated — checking quality",quality:"Quality testing",repair:"Fixing quality issues (one repair, no extra credits)","preview-ready":"Preview ready",failed:"Build failed"};
+function jobStageLabel(job){if(!job)return "";if(job.status==="done")return "Build ready — tap to open preview";if(job.status==="failed")return "Build failed — tap to retry (no double charge)";return "Building… "+(JOB_STAGE_LABELS[job.stage]||job.stage||"Working")}
+window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
+function loadJobRegistry(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-jobs"))||"[]")}catch(e){return[]}}
+function saveJobRegistry(list){try{localStorage.setItem(window.KRISHN_LS("krishn-jobs"),JSON.stringify(list.slice(0,20)))}catch(e){}}
+function upsertJobRecord(rec){
+ const list=loadJobRegistry();const i=list.findIndex(x=>x.jobId===rec.jobId);
+ if(i>=0)list[i]={...list[i],...rec};else list.unshift(rec);
+ saveJobRegistry(list);return list;
+}
+window.KRISHN_JOB_CREATED=function(input,job){
+ upsertJobRecord({jobId:job.jobId,projectId:job.projectId||input.projectId||null,chatId:job.chatId||input.chatId||null,
+  prompt:String(input.prompt||"").replace(/^Build request:\s*/i,"").slice(0,500),mode:input.mode||"Website",kind:input.kind||"build",
+  status:job.status||"queued",stage:job.stage||"queued",delivered:false,updatedAt:Date.now()});
+ ensureJobPoller();if(typeof paintLB==="function")paintLB();
+};
+window.KRISHN_JOB_UPDATE=function(job){
+ if(!job?.jobId)return;
+ upsertJobRecord({jobId:job.jobId,projectId:job.projectId||undefined,chatId:job.chatId||undefined,status:job.status,stage:job.stage,updatedAt:Date.now()});
+ paintJobStage(job.stage);
+ if(typeof paintLB==="function")paintLB();
+};
+window.KRISHN_JOB_LABEL_FOR=function({chatId,projectId}={}){
+ const list=loadJobRegistry();
+ const job=list.find(x=>(chatId&&x.chatId===chatId)||(projectId&&x.projectId===projectId));
+ if(!job||job.delivered)return "";
+ if(job.status==="done"||job.status==="failed"||job.status==="queued"||job.status==="running")return jobStageLabel(job);
+ return "";
+};
+window.KRISHN_JOB_RECORDS=loadJobRegistry;
+function paintJobStage(stage){
+ const rows=document.querySelectorAll(".ai-pending .gen-step");if(!rows.length)return;
+ const map={queued:0,understanding:0,memory:0,plan:1,components:2,skills:3,generating:4,generated:4,quality:5,repair:5,"preview-ready":6};
+ const index=map[stage]??0;
+ rows.forEach((row,i)=>{const state=i<index?"done":i===index?"active":"todo";row.className="gen-step "+state;
+  const ic=row.querySelector(".gs-ic");if(ic)ic.innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':""});
+}
+window.KRISHN_PAINT_JOB_STAGE=paintJobStage;
+function deliverJobResult(rec,job){
+ const result=job.result;if(!result?.html)return false;
+ upsertJobRecord({jobId:rec.jobId,status:"done",stage:"preview-ready",delivered:true,updatedAt:Date.now()});
+ if(rec.kind==="edit"){window.dispatchEvent(new CustomEvent("krishn:job-edit-done",{detail:{result,projectId:rec.projectId,prompt:rec.prompt,mode:rec.mode}}));return true}
+ window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:rec.prompt||job.brief||"Website",mode:rec.mode||job.mode||"Website",dimension:result.dimension||"2D"}}));
+ if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE("Build finished — preview ready");
+ return true;
+}
+function addJobRetryMessage(jobId,message){
+ add("a",message+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).");
+ const wrap=el("div","ca");const b=el("button","clarify-submit","Retry build");b.type="button";
+ b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";add("a","Retry failed: "+(e.message||"unknown error"))}};
+ wrap.append(b);cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
+}
+window.KRISHN_ADD_JOB_RETRY=addJobRetryMessage;
+window.KRISHN_RETRY_JOB=async function(jobId){
+ const rec=loadJobRegistry().find(x=>x.jobId===jobId)||{jobId,mode:"Website",kind:"build",prompt:""};
+ upsertJobRecord({jobId,status:"queued",stage:"queued",delivered:false,updatedAt:Date.now()});
+ beginThinking("generate");
+ try{
+  const job=await window.KRISHN_API.retryJob(jobId);
+  if(job.status==="done")return deliverJobResult(rec,job);
+  throw Object.assign(new Error(job.error?.message||"Build failed again."),{code:job.error?.code,jobId});
+ }finally{endThinking();if(typeof paintLB==="function")paintLB()}
+};
+let _jobPollTimer=null,_jobChecking=false;
+function ensureJobPoller(){
+ if(_jobPollTimer)return;
+ _jobPollTimer=setInterval(()=>{const pending=loadJobRegistry().some(x=>!x.delivered&&["queued","running"].includes(x.status));
+  if(pending)window.KRISHN_CHECK_PENDING_JOBS();else{clearInterval(_jobPollTimer);_jobPollTimer=null}},5000);
+}
+window.KRISHN_CHECK_PENDING_JOBS=async function(){
+ if(_jobChecking||!window.KRISHN_API?.listJobs||!window.KRISHN_AUTH?.clerk?.session)return;
+ _jobChecking=true;
+ try{
+  const serverJobs=await window.KRISHN_API.listJobs().catch(()=>[]);
+  for(const sj of serverJobs||[]){
+   const local=loadJobRegistry().find(x=>x.jobId===sj.jobId);
+   if(!local)upsertJobRecord({jobId:sj.jobId,projectId:sj.projectId,chatId:sj.chatId,prompt:sj.brief||"",mode:sj.mode||"Website",kind:sj.kind||"build",status:sj.status,stage:sj.stage,delivered:sj.status==="done"&&Date.now()-(sj.updatedAt||0)>86400000,updatedAt:Date.now()});
+   else upsertJobRecord({jobId:sj.jobId,status:sj.status,stage:sj.stage,projectId:sj.projectId||local.projectId,chatId:sj.chatId||local.chatId,updatedAt:Date.now()});
+  }
+  if(typeof paintLB==="function")paintLB();
+  for(const rec of loadJobRegistry().filter(x=>!x.delivered&&["queued","running","done","failed"].includes(x.status))){
+   const job=await window.KRISHN_API.getJob(rec.jobId).catch(()=>null);if(!job)continue;
+   window.KRISHN_JOB_UPDATE(job);
+   if(job.status==="done")deliverJobResult(rec,job);
+   else if(job.status==="failed"&&!rec.failureShown){
+    upsertJobRecord({jobId:rec.jobId,failureShown:true,updatedAt:Date.now()});
+    if(!cw.hidden)addJobRetryMessage(rec.jobId,"Build failed: "+(job.error?.message||"The generation request failed."));
+   }
+  }
+ }catch(e){}finally{_jobChecking=false;ensureJobPoller()}
+};
+
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel();let mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
  beginThinking("generate");
@@ -1555,7 +1712,7 @@ async function runBuildPrompt(prompt,options={}){
  if(window.KRISHN_PERM_GATE&&!(await window.KRISHN_PERM_GATE("Create & edit projects","create or edit a project"))){endThinking();return}
  if(window.KRISHN_CREDIT_WARN&&!(await window.KRISHN_CREDIT_WARN(mode,dimension))){endThinking();return}
  const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
- let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},130000);
+ let timedOut=false;const timer=null; // background job: no phone-side kill timer
  try{
   let design="";
   if(mode==="Website"){
@@ -1571,19 +1728,20 @@ async function runBuildPrompt(prompt,options={}){
       }catch(e){}
     }
   }
-  const ctx=userContext();const attachments=takeAttachments();const projectId="proj-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers:options.answers||{},projectId,idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
+  const ctx=userContext();const attachments=takeAttachments();const projectId="proj-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers:options.answers||{},projectId,chatId:(typeof currentChatId!=="undefined"?currentChatId:null),agentMode:"Build",idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
-  if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+  if(error?.name==="AbortError"&&error?.jobId)add("a","Build background mein chal raha hai — app band karke wapas kholo, ya Library mein progress dekho. Preview ready hote hi yahin milega, credits dobara nahi katenge.");
   else if(error?.name==="AbortError")add("a","Generation stopped.");
+  else if(error?.jobId){addJobRetryMessage(error.jobId,"Build failed: "+(error.message||"The generation request failed."))}
   else if(isPlanRequiredError(error)){show3DUpgradePrompt(true)}
   else if(error?.code==="COMING_SOON"){showComingSoon(mode)}
   else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||"")+" Nothing more will run until credits reset or you upgrade.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
   else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
  }
- finally{clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
+ finally{if(timer)clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
-async function runChatReply(message,model){
+async function runChatReply(message,model,opts={}){
  beginThinking("chat");
  if(isModelIntent(message)){endThinking();showComingSoon("Model");return}
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
@@ -1593,7 +1751,8 @@ async function runChatReply(message,model){
  let _accChats=true;try{_accChats=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}").acc_chats!==false}catch(e){}const messages=_accChats?chatHistory.slice(0,-1).slice(-8):[];const _unusedMsgs=chatHistory.slice(0,-1).slice(-8).map(turn=>({role:turn.role,content:turn.content.slice(-800)}));
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
-  const response=await window.KRISHN_API.chat({message,model,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
+  const response=await window.KRISHN_API.chat({message,model,agentMode:opts.agentMode||selectedAgentMode("chat"),history:messages,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
+  if(response?.buildIntent){autoShiftToBuild();const brief=response.brief||message;const mode=selectedBuildMode("chat");endThinking();if(mode==="Website")showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));else if(isVagueBuild(brief))showClarifyQuestion(brief,model,mode,inferDim(brief,mode));else runBuildPrompt(brief,{model,mode});return}
   add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website or Video?");
  }catch(error){
   if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
@@ -1679,7 +1838,7 @@ async function handleAttachFiles(files){
 const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
 attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
 ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(selectedAgentMode("home")!=="Plan"&&shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(mode==="Website"){endThinking();showWebsiteQuestions(t,model,mode,inferDim(t,mode));return}if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;const decision=decideRoute(t);const brief=decision.brief||t;openCW(t);beginThinking(decision.build?"generate":"chat");ta.value="";ta.blur();if(decision.build)autoShiftToBuild();if(!applyPromptChoices(brief)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&decision.build){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!decision.build){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}await runBuildPrompt(brief,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"||decision.reason==="plan-or-advice"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model,{agentMode:selectedAgentMode("home")})}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -1718,7 +1877,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]")
  if(b.dataset.act==="copy"){const done=()=>toast("Copied");const fb=()=>{const a=document.createElement("textarea");a.value=msg;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(err){toast("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(msg).then(done,fb)}catch(err){fb()}return}
  const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity="";const sv=x.querySelector("svg");if(sv)sv.setAttribute("fill","none")});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";const sv=b.querySelector("svg");if(sv)sv.setAttribute("fill","currentColor");toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
-const _sugg=["Car wash website banao","Chai ka ad banao","Portfolio website banao"];const _mkSg=()=>_sugg.map(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;return b});$("#sg").replaceChildren(..._mkSg());$("#sg").hidden=false;const _sg0=$("#sg0");if(_sg0){_sg0.replaceChildren(..._mkSg());_sg0.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){ta.value=b.textContent;ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}))}})}
+const _sugg=["Car wash website banao","Chai ka ad banao","Portfolio website banao"];const _mkSg=()=>_sugg.map(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;return b});$("#sg").replaceChildren(..._mkSg());const _sg0=$("#sg0");if(_sg0){_sg0.replaceChildren(..._mkSg());_sg0.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){ta.value=b.textContent;send()}})}updateSuggestionChips()
 let currentChatId=null,restoringChat=false;
 function loadChats(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){return[]}}
 function saveCurrentChat(){
@@ -1753,7 +1912,7 @@ window.KRISHN_OPEN_CHAT=function(id){
  const chat=loadChats().find(c=>c.id===id);if(!chat)return;
  currentChatId=chat.id;cm.innerHTML="";chatHistory.length=0;
  $("#cwt").textContent=chat.title.length>18?chat.title.slice(0,18)+"…":chat.title;
- cw.hidden=false;closeSheet();restoringChat=true;
+ cw.hidden=false;closeSheet();restoringChat=true;window.__krishnChatStarted=true;updateSuggestionChips();if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();
  chat.messages.forEach(m=>add(m.role==="user"?"u":"a",m.content,m.ts||chat.updatedAt));
  restoringChat=false;cm.scrollTop=cm.scrollHeight;
 };
@@ -1764,16 +1923,16 @@ window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
  if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}
- t=(t||$("#ci").value).trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;$("#ci").value="";add("u",t);beginThinking(selectedAgentMode("chat")!=="Plan"&&shouldBuild(t)?"generate":"chat");
- if(!applyPromptChoices(t)){endThinking();return}
+ t=(t||$("#ci").value).trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;$("#ci").value="";add("u",t);const decision=decideRoute(t);const brief=decision.brief||t;beginThinking(decision.build?"generate":"chat");
+ if(decision.build)autoShiftToBuild();
+ if(!applyPromptChoices(brief)){endThinking();return}
  const model=selectedBuildModel("chat"),mode=selectedBuildMode("chat");
  if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue this conversation.");return}
  if(!model){endThinking();add("a","Select an AI model before sending.");return}
- if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}
- if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}
- if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}
- if(shouldBuild(t)){if(mode==="Website"){endThinking();showWebsiteQuestions(t,model,mode,inferDim(t,mode));return}if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}runBuildPrompt(t,{model,mode});return}
- runChatReply(t,model);
+ if(SOON_TYPES.includes(mode)&&decision.build){endThinking();showComingSoon(mode);return}
+ if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!decision.build){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}
+ if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}runBuildPrompt(brief,{model,mode});return}
+ runChatReply(selectedAgentMode("chat")==="Plan"||decision.reason==="plan-or-advice"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model,{agentMode:selectedAgentMode("chat")});
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
@@ -2102,7 +2261,7 @@ const bar=$("#bar"),lens=$("#lens"),tabs=[...bar.querySelectorAll(".tab")];let i
 const S=()=>(bar.clientWidth-10)/3;
 const near=x=>Math.max(0,Math.min(2,Math.round(x/S())));
 function mark(i){tabs.forEach((t,j)=>{t.classList.toggle("on",j===i);t.setAttribute("aria-selected",j===i)})}
-function go(i){const prev=idx;idx=i;mark(i);document.body.dataset.tab=i;lens.style.setProperty("--x",i*S()+"px");[0,1,2].forEach(j=>$("#v"+j).hidden=j!==i);if(i!==prev){const v=$("#v"+i);v.classList.remove("fade-in");void v.offsetWidth;v.classList.add("fade-in")}}
+function go(i){const prev=idx;idx=i;if(i!==prev&&window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();mark(i);document.body.dataset.tab=i;lens.style.setProperty("--x",i*S()+"px");[0,1,2].forEach(j=>$("#v"+j).hidden=j!==i);if(i!==prev){const v=$("#v"+i);v.classList.remove("fade-in");void v.offsetWidth;v.classList.add("fade-in")}}
 function loc(e){return e.clientX-bar.getBoundingClientRect().left-5-S()/2}
 bar.addEventListener("pointerdown",e=>{drag=true;bar.setPointerCapture(e.pointerId);lens.classList.add("lift","dr");const x=Math.max(0,Math.min(2*S(),loc(e)));lens.style.setProperty("--x",x+"px");mark(near(x))});
 bar.addEventListener("pointermove",e=>{if(!drag)return;const x=Math.max(-8,Math.min(2*S()+8,loc(e)));lens.style.setProperty("--x",x+"px");mark(near(Math.max(0,Math.min(2*S(),x))))});
@@ -2141,7 +2300,7 @@ window.KRISHN_SYNC_SETTINGS=async function(){
   try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}
   if(X.full){u.full=X.full;u.name=X.first||String(X.full).split(" ")[0]}if(X.handle)u.handle=X.handle;
   if(typeof applyUser==="function")applyUser();
-  const sg=$("#sg");if(sg&&X.sugg===false)sg.hidden=true;const sg0=$("#sg0");if(sg0&&X.sugg===false)sg0.hidden=true;
+  if(window.KRISHN_UPDATE_CHIPS)window.KRISHN_UPDATE_CHIPS();
   return {remote,empty:false};
  }catch(e){return null}
 }; 
@@ -2393,7 +2552,7 @@ function pProfile(b){
 function pPrefs(b){
  b.append(pickRow("Language","lang",["English","हिन्दी"],"English",{icon:"web",sub:"Interface language. Chat replies always match your message language.",cb:()=>{if(window.KRISHN_APPLY_LANG)window.KRISHN_APPLY_LANG()}}));
  b.append(sl("Chat"));
- b.append(tog("Chat suggestions","Suggested prompts in project chat","sugg",true,v=>{const sg=$("#sg");if(sg)sg.hidden=!v;const sg0=$("#sg0");if(sg0)sg0.hidden=!v}));
+ b.append(tog("Chat suggestions","Suggested prompts on fresh Home","sugg",true,v=>{if(window.KRISHN_UPDATE_CHIPS)window.KRISHN_UPDATE_CHIPS()}));
  b.append(sl("Credits"));
  b.append(tog("Warn before credits run out","Ask before a build that would use your last credits","cbr",true));
  b.append(sl("Notifications & sound"));
@@ -2858,6 +3017,8 @@ const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
 window.addEventListener("krishn:build-generated",event=>{
  const detail=event.detail||{},result=detail.result;
  if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
+ const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&p.generatedHtml===result.html):null;
+ if(existing){cw.hidden=true;openProj(existing);return}
  const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
  const project=mkProj(name,0,"Generated with "+result.model,"site");
  project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};
@@ -2866,6 +3027,15 @@ window.addEventListener("krishn:build-generated",event=>{
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
  project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:result.html.length<=250000?result.html:undefined}];
  PR.unshift(project);savePR();paintLB();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
+});
+window.addEventListener("krishn:job-edit-done",event=>{
+ const {result,projectId,prompt}=event.detail||{};if(!result?.html)return;
+ const project=PR.find(p=>p.serverProjectId===projectId||p.id===projectId);if(!project)return;
+ const existing=project.generatedHtml;
+ project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
+ project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
+ project.hist=project.hist||[];project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+String(prompt||"").slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});
+ touch(project);paintLB();cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
@@ -2886,13 +3056,13 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
+  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",chatId:(typeof currentChatId!=="undefined"?currentChatId:null),buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});if(existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:result.quality||null};
   touch(project);refresh();
- }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
+ }catch(error){if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit failed: "+(error.message||"Generation failed. The current project was not changed."));else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 });
 
@@ -3047,10 +3217,12 @@ const TP=()=>LB.s.map((s,i)=>({id:"t"+i,name:s[0],sub:s[1],w:s[2],demo:TPD[i]||"
 // filter chips under the Projects / Saved tabs
 const fl=E("div","flt");fl.id="flt";FLT.forEach(n=>{const c=E("button","chip",esc(n==="Created by me"?"Created":n==="Shared with me"?"Shared":n));c.dataset.f=n;c.onclick=e=>{e.stopPropagation();document.querySelectorAll(".toast").forEach(t=>t.classList.remove("show"));flt=n;st("flt",n);paintLB()};fl.append(c)});$(".lt").after(fl);
 
-const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`;
+const cardH=(o,tpl)=>{const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(jobLabel||o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
-  lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
+  const jobRows=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!j.delivered&&["queued","running","done","failed"].includes(j.status)&&!chats.some(c=>c.id===j.chatId));
+  lgEl.innerHTML=jobRows.map(j=>`<button class="chat-row" data-job="${j.jobId}"><span class="chat-av">K</span><span><b>${esc((j.prompt||j.mode||"Build").slice(0,48))}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):j.status)}</small></span><time></time></button>`).join("")
+   +chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});const jobLabel=window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({chatId:c.id}):"";return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(jobLabel||(last?last.content:""))}</small></span><time>${when}</time></button>`}).join("");
   if(!chats.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
   lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
  else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
@@ -3064,7 +3236,7 @@ lgEl.addEventListener("pointerdown",e=>{const c=hit(e);if(!c||e.target.closest("
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>lgEl.addEventListener(ev,()=>clearTimeout(lpT)));
 lgEl.addEventListener("pointermove",e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)clearTimeout(lpT)});
 lgEl.addEventListener("contextmenu",e=>{const c=hit(e);if(c){e.preventDefault();menuFor(c)}});
-lgEl.addEventListener("click",e=>{const chatRow=e.target.closest("[data-chat]");if(chatRow){if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(chatRow.dataset.chat);return}if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
+lgEl.addEventListener("click",e=>{const jobRow=e.target.closest("[data-job]");if(jobRow){const rec=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).find(x=>x.jobId===jobRow.dataset.job);if(rec?.chatId&&window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(rec.chatId);if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();return}const chatRow=e.target.closest("[data-chat]");if(chatRow){if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(chatRow.dataset.chat);return}if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
 
 function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(!p)return;sheet(p.name,b=>{
   b.append(navRow("folder","Open",{chev:false,on:()=>{shut();openProj(p)}}),
@@ -3121,9 +3293,39 @@ applyLang();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/chats"&&method==="GET")||(/^\/v1\/chats\/[A-Za-z0-9_-]+$/.test(path)&&(method==="GET"||method==="PUT"||method==="DELETE"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/chats"&&method==="GET")||(/^\/v1\/chats\/[A-Za-z0-9_-]+$/.test(path)&&(method==="GET"||method==="PUT"||method==="DELETE"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(path==="/v1/jobs"&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+$/.test(path)&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+\/retry$/.test(path)&&method==="POST")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
-   async generate(input,signal){const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.html!=="string"||!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data;},
+   async getJob(jobId){const response=await this.request("/v1/jobs/"+encodeURIComponent(jobId),{method:"GET"});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Job check failed with HTTP "+response.status));e.code=payload.error?.code;throw e}return payload.data},
+   async listJobs(){const response=await this.request("/v1/jobs",{method:"GET"});const payload=await response.json().catch(()=>({}));if(!response.ok)return[];return payload.data?.jobs||[]},
+   async _pollJob(jobId,signal){const deadline=Date.now()+12*60*1000;let job=null;
+    while(Date.now()<deadline){
+     if(signal?.aborted){const e=new Error("Polling stopped; build continues in background.");e.name="AbortError";e.jobId=jobId;throw e}
+     job=await this.getJob(jobId);
+     if(window.KRISHN_JOB_UPDATE)window.KRISHN_JOB_UPDATE(job);
+     if(job.status==="done"){if(typeof job.result?.html!=="string"||!job.result.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return job}
+     if(job.status==="failed"){const e=new Error(job.error?.message||"Build failed.");e.code=job.error?.code;e.jobId=jobId;throw e}
+     await new Promise(r=>setTimeout(r,2500));
+    }
+    const e=new Error("Build is still running in the background. Reopen the app or check Library for progress.");e.name="AbortError";e.jobId=jobId;throw e},
+   async retryJob(jobId){const response=await this.request("/v1/jobs/"+encodeURIComponent(jobId)+"/retry",{method:"POST",body:"{}"});const payload=await response.json().catch(()=>({}));
+    if(!response.ok){const e=new Error(payload.error?.message||("Retry failed with HTTP "+response.status));e.code=payload.error?.code;e.jobId=jobId;throw e}
+    if(payload.data?.status==="done")return payload.data;
+    return this._pollJob(jobId,null)},
+   async generate(input,signal){
+    // Background job first: POST creates the KV job, phone polls. Closing
+    // the app no longer kills the build; reopening restores it.
+    const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal});
+    const payload=await response.json().catch(()=>({}));
+    if(payload.data?.html){if(!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data}
+    if(!response.ok||!payload.data?.jobId){const e=new Error(payload.error?.message||("Build API failed with HTTP "+response.status));e.code=payload.error?.code;e.status=response.status;throw e}
+    const jobId=payload.data.jobId;
+    if(window.KRISHN_JOB_CREATED)window.KRISHN_JOB_CREATED(input,payload.data);
+    if(payload.data.status==="done"&&payload.data.result?.html)return payload.data.result;
+    const job=await this._pollJob(jobId,signal);
+    // Caller awaiting this promise delivers the preview; mark delivered so
+    // the reopen-check does not create a duplicate project.
+    try{const key=window.KRISHN_LS("krishn-jobs");const list=JSON.parse(localStorage.getItem(key)||"[]");const rec=list.find(x=>x.jobId===jobId);if(rec){rec.delivered=true;rec.status="done";rec.stage="preview-ready";localStorage.setItem(key,JSON.stringify(list))}}catch(e){}
+    return job.result;},
    async chat(input,signal){const response=await this.request("/v1/chat",{method:"POST",body:JSON.stringify(input),signal});const payload=await response.json().catch(()=>({}));const requestId=payload.requestId?" (request "+payload.requestId+")":"";if(!response.ok){const e=new Error((payload.error?.message||("Chat API failed with HTTP "+response.status))+requestId);e.code=payload.error?.code;e.status=response.status;throw e}if(typeof payload.data?.text!=="string"||!payload.data.text.trim())throw new Error("Chat API returned an empty reply."+requestId);return payload.data;}
   }
  }
@@ -3160,7 +3362,7 @@ applyLang();
   window.KRISHN_AUTH={clerk,user:{id:user.id,name:full,email},apiBaseUrl:apiBase,apiUser:null};window.KRISHN_API=apiClient(clerk);
   if(typeof u!=="undefined"){u.name=name;u.full=full;u.email=email;u.handle=user.username?"@"+user.username:"";const initial=(name[0]||"U").toUpperCase();["#av","#av2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=initial});["#nm","#nm2"].forEach(sel=>{const el=$(sel);if(el)el.textContent=name});const hd=$("#hd");if(hd)hd.textContent=u.handle;const gt=$("#gt");if(gt){gt.textContent=window.KRISHN_TR?window.KRISHN_TR("Let’s build something,"):"Let’s build something,";const span=document.createElement("span");span.className="mu";span.textContent=name;gt.append(span)}if(window.KRISHN_APPLY_LANG)window.KRISHN_APPLY_LANG();const ph=$("#pfl .ph");if(ph){const b=ph.querySelector("b"),sm=ph.querySelector("small");if(b)b.textContent=full;if(sm)sm.textContent=email}}
   let sessionVerified=false;
-  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true;const _syncP=window.KRISHN_SYNC_SETTINGS?window.KRISHN_SYNC_SETTINGS():null;if(window.KRISHN_MAYBE_ONBOARDING)window.KRISHN_MAYBE_ONBOARDING(_syncP,user);if(window.KRISHN_SYNC_CHATS)window.KRISHN_SYNC_CHATS()}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
+  if(apiBase){const meRes=await fetch(apiBase+"/v1/me",{headers:{Authorization:"Bearer "+sessionToken,Accept:"application/json"}});if(meRes.status===401){await clerk.signOut();goLogin();return}if(meRes.ok){const me=await meRes.json();window.KRISHN_AUTH.apiUser=me.data||null;if(typeof u!=="undefined"){u.plan=me.data?.plan==="business"?"Business":me.data?.plan==="pro"?"Pro":"Free";if(me.data?.credits){u.total=me.data.credits.limit;u.used=me.data.credits.used;if(typeof paint==="function")paint()}const planChip=$("#pl");if(planChip)planChip.textContent=u.plan;if(typeof applyPlanRule==="function")applyPlanRule()}sessionVerified=true;const _syncP=window.KRISHN_SYNC_SETTINGS?window.KRISHN_SYNC_SETTINGS():null;if(window.KRISHN_MAYBE_ONBOARDING)window.KRISHN_MAYBE_ONBOARDING(_syncP,user);if(window.KRISHN_SYNC_CHATS)window.KRISHN_SYNC_CHATS();if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()}else{const p=await meRes.json().catch(()=>({}));window.KRISHN_AUTH_API_ERROR=p.error?.code||"API_SESSION_UNAVAILABLE";console.warn("[api] /v1/me",meRes.status,p.error?.code||"")}await loadPublicCatalog()}
   window.KRISHN_AUTH_STATUS=sessionVerified?"verified":"signed-in";root.classList.remove("auth-pending");
   if(!apiBase)toast("Signed in · API host URL still needs setup.");else if(!sessionVerified)toast("Signed in · API session verification needs Clerk host setup.");
  }catch(e){console.error("[auth] startup failed",e);window.KRISHN_AUTH=null;window.KRISHN_AUTH_STATUS="error";root.classList.add("auth-pending");goLogin()}
