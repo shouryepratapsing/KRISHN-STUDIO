@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.03 -->
+<!-- krishn-build:2026-12-27.04 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -973,7 +973,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.03";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.04";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2725,7 +2725,7 @@ window.addEventListener("krishn:build-generated",event=>{
  if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
  const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
  const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};
+ project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};
  project.buildMode=detail.mode||"Website";
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
@@ -2751,9 +2751,9 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,attachments:takeAttachments()},controller.signal);
+  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
-  project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;
+  project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});if(existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:result.quality||null};
   touch(project);refresh();
