@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.01 -->
+<!-- krishn-build:2026-12-27.02 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -909,6 +909,13 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .gs-ic svg{width:12px;height:12px}
 @keyframes gsSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.gen-step.active .gs-ic{animation:none}}
+/* Owner rule, final word: no card-on-card. Progress is a plain list,
+   question card is ONE card, options/input are fills without borders. */
+.gen-steps{background:transparent;box-shadow:none;border:0;border-radius:0;padding:4px 2px}
+.clarify-opt{border-color:transparent}
+.clarify-opt.on{border-color:transparent;background:rgba(127,127,140,.18)}
+.clarify-input{border:0;background:rgba(127,127,140,.14)}
+.clarify-progress{font-size:12px;opacity:.6;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -966,7 +973,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.01";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.02";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1244,21 +1251,22 @@ function aiPending(kind){
  if(kind==="generate"){
   // Website bante waqt Antigravity jaisi step list: har step checkmark ke
   // saath aage badhta hai, aakhri step asli jawab aane tak active rukta hai.
-  const labels=["Thinking through the design","Choosing components","Building the hero section","Building services & pricing","Checking quality"];
+  const labels=["Understanding requirements","Creating website plan","Selecting components","Loading website skills","Generating website","Quality testing","Preview ready"];
   const box=el("div","gen-steps"),rows=labels.map(label=>{const row=el("div","gen-step todo"),ic=el("span","gs-ic");ic.setAttribute("aria-hidden","true");row.append(ic,el("span","gs-label",label));box.append(row);return row});
   d.append(box);
   let index=0;
   const paint=()=>rows.forEach((row,i)=>{const state=i<index?"done":i===index?"active":"todo";row.className="gen-step "+state;row.querySelector(".gs-ic").innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':"";if(state==="active")row.setAttribute("aria-current","step");else row.removeAttribute("aria-current")});
   paint();
-  timer=setInterval(()=>{if(index<labels.length-1){index++;paint()}},4200);
+  // Real progress only: stages complete when the server reports them in
+  // the response events. No timer, no fake percentage, no Finalizing.
+  d.dataset.pipelineProgress="1";
  }else{
   const pill=el("div","orbs-pill");
   const lattice=el("span","orbs-lattice");lattice.setAttribute("aria-hidden","true");
   for(let y=0;y<3;y++)for(let x=0;x<3;x++){const dot=document.createElement("i");dot.style.left=(x*7)+"px";dot.style.top=(y*7)+"px";dot.style.animationDelay=(Math.hypot(x-1,y-1)*180)+"ms";lattice.append(dot)}
   const label=el("span","orbs-label","Thinking…");
   pill.append(lattice,label);d.append(pill);
-  const steps=["Thinking…","Processing…","Preparing response…"];
-  let index=0;timer=setInterval(()=>{index=Math.min(index+1,steps.length-1);label.textContent=steps[index]},2200);
+  label.textContent="Thinking…";
  }
  cm.appendChild(d);cm.scrollTop=cm.scrollHeight;
  let cleared=false;
@@ -1450,6 +1458,65 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
  actions.append(skip,submit);card.append(actions);wrap.append(card);
  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
 }
+
+// Website pipeline questions: dynamic 5-7 type-specific cards, one at a
+// time, each skippable, already-answered questions skipped. Answers go to
+// the API as structured data; the model must not invent what was skipped.
+function websiteQuestions(prompt){
+ const t=String(prompt||"").toLowerCase();
+ const has={
+  subject:!isVagueBuild(prompt),
+  businessName:/naam|name is|called|named/.test(t),
+  services:/service|menu|wash|cut|treatment|product|package|class|course/.test(t)&&t.length>60,
+  prices:/₹|rs\.?\s?\d|price|daam|rate/.test(t),
+  photos:/photo|image|logo|tasveer/.test(t),
+  colours:/colou?r|rang|dark|light|blue|green|red|black|white|neela|hara|kala/.test(t),
+  booking:/whatsapp|phone|call|booking|appointment|number|contact|\d{10}/.test(t)
+ };
+ const all=[
+  {key:"subject",q:"What is this website about?",options:[["Shop / Store","Sell products or services"],["Restaurant / Cafe","Menu and booking"],["Portfolio","Showcase work"],["Something else","Write your own"]],answered:has.subject},
+  {key:"businessName",q:"Business ka naam aur city kya hai?",options:[["Skip for now","AI will pick a clear name"]],input:"e.g. Krishn Car Shop, Bahraich",answered:has.businessName},
+  {key:"services",q:"Kaun-kaun si services dikhani hain?",options:[["Main services","4-6 common services for this business"]],input:"e.g. basic wash, premium wash, polishing",answered:has.services},
+  {key:"prices",q:"Prices kya rakhein?",options:[["Sample prices","Clearly labelled sample, owner can change"]],input:"e.g. basic ₹299, premium ₹799",answered:has.prices},
+  {key:"photos",q:"Photos kahan se aayein?",options:[["AI / stock photos","Keyword photos matching the business"],["I will upload","Attach photos with the next message"]],answered:has.photos},
+  {key:"colours",q:"Colour aur style kaisa ho?",options:[["Dark premium","Dark background, one accent"],["Light clean","White background, soft accent"],["Bright","Bold colours, energetic"]],input:"Or write your colours",answered:has.colours},
+  {key:"booking",q:"Customer booking kaise karega?",options:[["WhatsApp / Call","Needs your number, write it below"],["Form only","Request noted on this device"]],input:"Phone / WhatsApp number (optional)",answered:has.booking}
+ ];
+ return all.filter(q=>!q.answered).slice(0,7);
+}
+function showWebsiteQuestions(prompt,model,mode,dimension){
+ const questions=websiteQuestions(prompt);
+ if(!questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers:{}});return}
+ const answers={};let qi=0;
+ const askNext=()=>{
+  if(qi>=questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers});return}
+  const q=questions[qi];
+  const wrap=el("div","ca");const card=el("div","clarify-card");
+  card.append(el("div","clarify-progress","Question "+(qi+1)+" of "+questions.length));
+  card.append(el("div","clarify-q",q.q));
+  if(qi===0){const est=el("div","clarify-est");est.style.cssText="font-size:13px;opacity:.65;margin:-6px 0 12px";est.textContent="Small websites start at 4 credits, bigger builds up to 15 — final credits follow the size built. Every question can be skipped.";card.append(est)}
+  let selected=null;
+  const input=el("input","clarify-input");input.placeholder=q.input||tr("Write your own…");
+  (q.options||[]).forEach(([name,desc])=>{
+   const b=el("button","clarify-opt");b.type="button";
+   const radio=el("span","radio");const text=el("span");text.append(el("b","",name),el("small","",desc));
+   b.append(radio,text);
+   b.onclick=()=>{selected=name;card.querySelectorAll(".clarify-opt").forEach(x=>x.classList.toggle("on",x===b))};
+   card.append(b);
+  });
+  card.append(input);
+  const actions=el("div","clarify-actions");
+  const skip=el("button","clarify-skip",tr("Skip"));skip.type="button";
+  const next=el("button","clarify-submit",qi===questions.length-1?"Build":"Next");next.type="button";
+  const advance=value=>{if(value)answers[q.key]=value;wrap.remove();qi++;askNext()};
+  skip.onclick=()=>advance(null);
+  next.onclick=()=>advance(input.value.trim()||(selected&&!/^Skip/.test(selected)?selected:null));
+  actions.append(skip,next);card.append(actions);wrap.append(card);
+  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
+ };
+ askNext();
+}
+window.KRISHN_WEBSITE_QUESTIONS=websiteQuestions;
 function hasEditIntent(value){return /^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(String(value||"").trim())||/(rang|color|colour)\s+(badlo|change)|बड़ा\s+करो|छोटा\s+करो/i.test(value)}
 function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")}catch(e){}if(_v.acc_code===false)return userContext();const cur=window.KRISHN_CURRENT_PROJECT;const base=cur?["Project: "+cur.name,"Type: "+(cur.buildMode||"App"),"Dimension: "+(cur.dimension||"2D")].join("\n"):"";return [userContext(),base].filter(Boolean).join("\n").slice(0,3000)}
 async function runBuildPrompt(prompt,options={}){
@@ -1479,7 +1546,7 @@ async function runBuildPrompt(prompt,options={}){
       }catch(e){}
     }
   }
-  const ctx=userContext();const attachments=takeAttachments();const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments},controller.signal);
+  const ctx=userContext();const attachments=takeAttachments();const projectId="proj-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers:options.answers||{},projectId,idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
   window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
   if(timedOut){add("a","The build took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
@@ -1587,7 +1654,7 @@ async function handleAttachFiles(files){
 const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
 attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
 ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(selectedAgentMode("home")!=="Plan"&&shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;openCW(t);beginThinking(selectedAgentMode("home")!=="Plan"&&shouldBuild(t)?"generate":"chat");ta.value="";ta.blur();if(!applyPromptChoices(t)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}if(selectedAgentMode("home")==="Plan"){await runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}if(shouldBuild(t)){if(mode==="Website"){endThinking();showWebsiteQuestions(t,model,mode,inferDim(t,mode));return}if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}await runBuildPrompt(t,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model)}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 
@@ -1680,7 +1747,7 @@ function sendC(t){
  if(SOON_TYPES.includes(mode)&&shouldBuild(t)){endThinking();showComingSoon(mode);return}
  if(window.KRISHN_CURRENT_PROJECT&&hasEditIntent(t)&&!shouldBuild(t)){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}
  if(selectedAgentMode("chat")==="Plan"){runChatReply("[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t,model);return}
- if(shouldBuild(t)){if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}runBuildPrompt(t,{model,mode});return}
+ if(shouldBuild(t)){if(mode==="Website"){endThinking();showWebsiteQuestions(t,model,mode,inferDim(t,mode));return}if(isVagueBuild(t)){endThinking();showClarifyQuestion(t,model,mode,inferDim(t,mode));return}runBuildPrompt(t,{model,mode});return}
  runChatReply(t,model);
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
@@ -2658,7 +2725,7 @@ window.addEventListener("krishn:build-generated",event=>{
  if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
  const name=(detail.prompt||detail.mode||"New project").replace(/\\s+/g," ").trim().slice(0,48)||"New project";
  const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;
+ project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};
  project.buildMode=detail.mode||"Website";
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
@@ -2684,11 +2751,11 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
  beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt,model:detail.model||selectedBuildModel(),mode:project.buildMode||"App",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,attachments:takeAttachments()},controller.signal);
+  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",buildReceipt:project.buildReceipt,attachments:takeAttachments()},controller.signal);
   if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
   project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
-  project.hist.unshift({n:project.hist.length+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});
+  project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});if(existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:result.quality||null};
   touch(project);refresh();
  }catch(error){if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
