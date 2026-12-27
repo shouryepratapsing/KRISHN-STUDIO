@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.06 -->
+<!-- krishn-build:2026-12-27.07 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -697,7 +697,7 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
    search fields inside sheets keep fill only */
 .shs .fi,.cws .fi,.dlg .fi{box-shadow:none;background:rgba(127,127,140,.14)}
 /* Chat markdown code block: fill only, no outline */
-.ca .md pre{box-shadow:none}
+.ca .mdb pre{box-shadow:none}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -892,20 +892,21 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 
 /* Assistant markdown (rendered by mdRender); user bubbles stay plain. */
 .bub{white-space:pre-wrap;overflow-wrap:anywhere}
-.ca .md{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.ca .md p{margin:0 0 10px}.ca .md p:last-child{margin-bottom:0}
-.ca .md ul,.ca .md ol{margin:4px 0 12px;padding-left:22px}
-.ca .md ul:last-child,.ca .md ol:last-child{margin-bottom:0}
-.ca .md li{margin:4px 0}.ca .md li::marker{color:var(--ink3);font-weight:600}
-.ca .md .md-h{margin:14px 0 6px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
-.ca .md .md-h:first-child{margin-top:0}
-.ca .md .md-h1{font-size:21px}.ca .md .md-h2{font-size:19px}.ca .md .md-h3{font-size:17px}
-.ca .md .md-h4,.ca .md .md-h5,.ca .md .md-h6{font-size:16px}
-.ca .md code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,140,.18);padding:1px 6px;border-radius:6px}
-.ca .md pre{margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(127,127,140,.14);box-shadow:inset 0 0 0 1px var(--line);overflow:auto}
-.ca .md pre code{background:none;padding:0;font-size:13px;line-height:1.5}
-.ca .md blockquote{margin:6px 0 12px;padding-left:12px;border-left:3px solid var(--line);color:var(--ink3)}
-.ca .md hr{margin:14px 0}
+.ca .mdb{display:block;height:auto;min-width:0;font-size:16px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.cm>*{flex:none}.ca{min-width:0}
+.ca .mdb p{margin:0 0 10px}.ca .mdb p:last-child{margin-bottom:0}
+.ca .mdb ul,.ca .mdb ol{margin:4px 0 12px;padding-left:22px}
+.ca .mdb ul:last-child,.ca .mdb ol:last-child{margin-bottom:0}
+.ca .mdb li{margin:4px 0}.ca .mdb li::marker{color:var(--ink3);font-weight:600}
+.ca .mdb .md-h{margin:14px 0 6px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.ca .mdb .md-h:first-child{margin-top:0}
+.ca .mdb .md-h1{font-size:21px}.ca .mdb .md-h2{font-size:19px}.ca .mdb .md-h3{font-size:17px}
+.ca .mdb .md-h4,.ca .mdb .md-h5,.ca .mdb .md-h6{font-size:16px}
+.ca .mdb code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,140,.18);padding:1px 6px;border-radius:6px}
+.ca .mdb pre{margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(127,127,140,.14);box-shadow:inset 0 0 0 1px var(--line);overflow:auto}
+.ca .mdb pre code{background:none;padding:0;font-size:13px;line-height:1.5}
+.ca .mdb blockquote{margin:6px 0 12px;padding-left:12px;border-left:3px solid var(--line);color:var(--ink3)}
+.ca .mdb hr{margin:14px 0}
 
 /* Build-in-progress step list (generate pending only, not chat). */
 .gen-steps{align-self:flex-start;min-width:min(320px,100%);box-sizing:border-box;padding:14px 16px;border-radius:20px;background:rgba(127,127,140,.10);box-shadow:inset 0 0 0 1px var(--line)}
@@ -953,7 +954,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
   <div class="beam"><div class="att" id="att"></div><textarea id="ta" placeholder="Build anything…"></textarea>
    <div class="cb"><button class="ib glass" id="attb" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
     
-    <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" id="vcb" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="ib snd" id="snd" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
  </section>
  
@@ -985,7 +986,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.06";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.07";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1253,7 +1254,7 @@ function mdRender(src){
 }
 window.KRISHN_MD=mdRender;
 // krishn-md:end
-function add(r,t){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="md";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
+function add(r,t){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -1701,11 +1702,11 @@ const chatHistory=[];
 const IC='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>';
 const ACT=`<button type="button" data-act="like" aria-label="Good response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="dislike" aria-label="Bad response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="copy" aria-label="Copy response" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>`;
-document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector(".md,p")?.textContent||"";
+document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector(".mdb,p")?.textContent||"";
  if(b.dataset.act==="copy"){const done=()=>toast("Copied");const fb=()=>{const a=document.createElement("textarea");a.value=msg;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(err){toast("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(msg).then(done,fb)}catch(err){fb()}return}
  const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity=""});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
-$("#sg").replaceChildren();$("#sg").hidden=true;
+$("#sg").replaceChildren(...["Car wash website banao","Chai ka ad banao","Portfolio website banao"].map(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;return b}));$("#sg").hidden=false;
 let currentChatId=null,restoringChat=false;
 function loadChats(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){return[]}}
 function saveCurrentChat(){
@@ -1765,6 +1766,7 @@ function sendC(t){
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
 $("#sg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)sendC(b.textContent)});
+(function(){const vb=$("#vcb");if(!vb)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){vb.onclick=()=>toast("Voice coming soon");return}let rec=null;vb.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang="hi-IN";rec.interimResults=false;vb.style.opacity=".45";rec.onresult=e=>{const t=e.results[0][0].transcript;ta.value=(ta.value?ta.value+" ":"")+t;ta.focus()};rec.onerror=()=>toast("Voice nahi chala, type karo");rec.onend=()=>{rec=null;vb.style.opacity=""};try{rec.start();toast("Boliye…")}catch(e){rec=null;vb.style.opacity="";toast("Voice coming soon")}}})();
 document.addEventListener("focusin",e=>{if(e.target.matches("textarea,input")){document.body.classList.add("typing");clearTimeout(ft);ft=setTimeout(()=>{if(!kbs)document.body.classList.remove("typing")},1100)}});
 document.addEventListener("focusout",()=>document.body.classList.remove("typing"));
 // tab bar follows the real keyboard state (never blurs the input)
@@ -1990,8 +1992,8 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
   return;
  }
  let accOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");accOff=_v.acc_conn===false&&!mine}catch(e){}
- const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config.mode]||"";
- const caps=(config.capabilities||[]).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
+ const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config?.mode]||"";
+ const caps=((config?.capabilities||[])||[]).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
  const permGet=k=>{try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")["perm_cn_"+connectorId+"_"+k]}catch(e){return null}};
  const permSet=(k,v)=>{try{st("perm_cn_"+connectorId+"_"+k,v)}catch(e){try{const kk=window.KRISHN_LS("v2"),o=JSON.parse(localStorage.getItem(kk)||"{}");o["perm_cn_"+connectorId+"_"+k]=v;localStorage.setItem(kk,JSON.stringify(o))}catch(_){}}};
  const oauthGo=async()=>{toast("Opening "+name+"...");
@@ -2285,7 +2287,7 @@ const XI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 const tz=E("div","toast");tz.id="toast2";tz.setAttribute("role","status");tz.style.zIndex=170;app.appendChild(tz);
 let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),2200)}
 function copy(t,m){const fb=()=>{const a=E("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");note(m||"Copied")}catch(e){note("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(t).then(()=>note(m||"Copied"),fb)}catch(e){fb()}}
-function openLink(url,label){if(url)window.open(url,"_blank","noopener");else note((label||"This link")+" isn't set yet (see LINKS in the code)")}
+function openLink(url,label){if(url)window.open(url,"_blank","noopener");else note((label||"This link")+" coming soon")}
 function download(name,text,type){const a=E("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 // ---- full-screen page stack (same look as the Account/Workspace settings screens) ----
@@ -2955,8 +2957,8 @@ function pUsage(b,f){f.tab=f.tab||"All";b.append(seg(["All","Build","Run"],f.tab
 function pProjSettings(b){const p=P();b.append(navRow("gear","General",{on:()=>push("General",pGeneral)}),navRow("ins","Instructions",{on:()=>push("Instructions",pInstr("ins_"+p.id,"for this project"))}),navRow("web","Domains",{on:()=>push("Domains",pDomains("dom_"+p.id))}),navRow("git","Git",{on:()=>push("Git",pGit("git_"+p.id))}),navRow("dv","Developer",{on:()=>push("Developer",pDeveloper)}));if(p.db)b.append(navRow("key","Secrets",{on:()=>push("Secrets",pSecrets)}),navRow("aud","Logs",{on:()=>push("Logs",pEmpty("aud","No logs yet."))}))}
 function pGeneral(b){const p=P();b.append(fld("Project name",p.name,{on:v=>{v=v.trim();if(!v)return;p.name=v;savePR();paintLB();note("Renamed")}}),pickRow("Visibility","gv_"+p.id,["Private","Workspace","Public"],cap(p.vis),{cb:v=>{p.vis=v.toLowerCase();savePR()}}),btn("Remix project","g w",()=>{remix(p);note("Remixed into Projects")},"copy"),btn("Delete project","d w",()=>delProject(p,()=>closePages()),"trash"))}
 function pDeveloper(b){const p=P();b.append(kv("Project ID",p.id),kv("Environment","Preview"),btn("Copy project ID","w",()=>copy(p.id,"ID copied"),"copy"),btn("Download code (index.html)","g w",()=>download("index.html",genHTML(p),"text/html"),"dl"),navRow("git","Sync with Git",{on:()=>push("Git",pGit("git_"+p.id))}))}
-function remix(p){const c=mkProj(p.name+" (remix)",p.w,"Edited just now",p.demo);PR.unshift(c);savePR();paintLB()}
-function dupProj(p){const c=mkProj("Copy of "+p.name,p.w,"Edited just now",p.demo);PR.unshift(c);savePR();paintLB()}
+function remix(p){const c=mkProj(p.name+" (remix)",p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
+function dupProj(p){const c=mkProj("Copy of "+p.name,p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
 function delProject(p,cb){ask("Delete “"+p.name+"”?","This can't be undone.","Delete",true,()=>{PR=PR.filter(x=>x!==p);if(cur===p)cur=null;savePR();aud("Deleted “"+p.name+"”");paintLB();cb&&cb()})}
 
 // ===== v2 profile tab: inbox, support, docs, community, appearance, log out =====
@@ -3086,7 +3088,7 @@ paintLB();
 // Chat title sheet rows open the matching project screen.
 window.KRISHN_OPEN_PROJECT=()=>{if(cur)push(()=>cur.name,pProject)};
 window.KRISHN_PROJECT_PAGE=function(k){
- const map={drafts:["Drafts",pDrafts],files:null,analytics:["Analytics",pAnalytics],db:["Database",pDatabase],people:["Users",pUsers],storage:["Storage",pStorage],ai:["AI",pAI],pay:["Payments",pPayments],mail:["Emails",pEmails],web:["Domains",null],shd:["Security",pSecurityProj],usage:["Usage",pUsage],gear:["Settings",pProjSettings],dv:["Developer",pDeveloper],hist:["History",pHistory],gift:["Get free credits",pReferral]};
+ const map={drafts:["Drafts",pDrafts],files:null,analytics:["Analytics",pAnalytics],db:["Database",pDatabase],people:["Users",pUsers],storage:["Storage",pStorage],ai:["AI",pAI],pay:["Payments",pPayments],mail:["Emails",pEmails],web:["Domains",null],shd:["Security",pSecurityProj],usage:["Usage",pUsage],gear:["Settings",pProjSettings],dv:["Developer",pDeveloper],hist:["History",pHistory],gift:["Get free credits",pReferral],key:["Secrets",pSecrets]};
  if(k==="conn"){openCN();return}
  if(k==="gift"){push("Get free credits",pReferral);return}
  if(!cur){note("Build a project first — then this opens for that project");return}
