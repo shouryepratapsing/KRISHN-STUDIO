@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.13 -->
+<!-- krishn-build:2026-12-27.14 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -999,7 +999,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.13";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.14";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1618,10 +1618,16 @@ window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 function cleanProjectTitle(raw,businessName){
  if(businessName&&String(businessName).trim())return String(businessName).trim().slice(0,60);
  let t=String(raw||"").replace(/\s+/g," ").trim();
+ const named=t.match(/(?:naam|name)\s*(?:hai|is|:)?\s+([A-Z][A-Za-z0-9&' ]{2,40}?)(?:$|[,.;]|\s+(?:hoga|hai|rakho|rakhna)\b)/i);
+ if(named)return named[1].trim().slice(0,60);
  const at=t.toLowerCase().lastIndexOf("build request:");
  if(at>=0)t=t.slice(at+"build request:".length).trim();
  t=t.replace(/^(user instructions|workspace instructions|remembered about the user|skill "[^"]*")\s*:\s*/i,"");
  t=t.split(/DESIGN\.md/)[0].trim();
+ if(/\b(banaia|banao|bana do|bana|make|create|build)\b/i.test(t)){
+   const subject=t.replace(/^(ek|a|an|the|mujhe|mere liye)\s+/i,"").replace(/\b(web|website|site|page)\b.*$/i,"").replace(/[,.;].*$/,"").trim();
+   if(subject&&subject.length>=3)return (subject.replace(/\b\w/g,c=>c.toUpperCase())+" Website").slice(0,60);
+ }
  return t.slice(0,60)||"New project";
 }
 window.KRISHN_CLEAN_TITLE=cleanProjectTitle;
@@ -3111,7 +3117,7 @@ if(!Array.isArray(PR))PR=[];
 if(PR.length===4&&PR.every(p=>!p.generatedHtml&&["coffee","habit","wedding","pet"].includes(p.demo)&&["Coffee shop site","Habit tracker","Wedding invite","Pet store"].includes(p.name))){PR=[];st("pr",PR)}
 const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
 // Repair titles saved by older builds that leaked internal prefixes.
-try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())){p.name=window.KRISHN_CLEAN_TITLE?p.name=window.KRISHN_CLEAN_TITLE(p.name,p.brief?.businessData?.businessName):p.name;_fixed=true}});if(_fixed)savePR()}catch(e){}
+try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())||/\b(banaia|banao|web bana)\b/i.test(p.name))){const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.name,p.brief?.businessData?.businessName):p.name;if(clean&&clean!==p.name){p.name=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
@@ -3122,7 +3128,7 @@ window.addEventListener("krishn:build-generated",event=>{
  if(existing){cw.hidden=true;openProj(existing);return}
  const name=(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
  const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};
+ project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
  project.buildMode=detail.mode||"Website";
  project.dimension=detail.dimension||"2D";
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
@@ -3172,9 +3178,10 @@ window.addEventListener("krishn:project-edit-request",async event=>{
 function openProj(p){cur=p;push(()=>p.name,pProject)}
 function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
- b.append(seg(["Preview","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
+ b.append(seg(["Preview","Data","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
  const html=genHTML(p);
  if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=html;b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ else if(f.tab==="Data"){pData(b,f)}
  else if(f.tab==="Files"){b.append(navRow("files","index.html",{sub:Math.round(html.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));p.files.forEach(x=>b.append(row2(x.name,x.size)));b.append(btn("Upload file","g w",()=>$("#fup").click(),"up"))}
  else if(f.tab==="Code"){b.append(E("pre","cod",esc(html)),btn("Copy code","w",()=>copy(html,"Code copied"),"copy"),btn("Download index.html","g w",()=>download("index.html",html,"text/html"),"dl"),note2("Read-only. Editing code needs a paid plan."))}
  else{[["drafts","Drafts",pDrafts],["analytics","Analytics",pAnalytics],["db","Database",pDatabase],["people","Users",pUsers],["storage","Storage",pStorage],["ai","AI",pAI],["mcp","Agent integrations",pAgent],["pay","Payments",pPayments],["mail","Emails",pEmails],["shd","Security",pSecurityProj],["usage","Usage",pUsage],["gear","Settings",pProjSettings]].forEach(([k,n,fn])=>b.append(navRow(k,n,{on:()=>push(n,fn)})))}}
@@ -3213,8 +3220,37 @@ function pComments(b){const p=P();b.append(note2("Comments are private notes on 
 function pDrafts(b){const p=P();b.append(note2("Draft branches are coming soon. Draft names below are local labels only — accepting one does not merge any code."));b.append(btn("New draft","w",()=>ask("New draft","Name your draft.","Create",false,n=>{p.drafts.push({id:rid(),n});savePR();refresh()},{ph:"e.g. New hero section",req:1}),"plus"));
  p.drafts.forEach(d=>{const r=row2(d.n,d.cur?"Current":"Draft");if(!d.cur){r.append(icoBtn("check","Remove draft label",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();note("Draft label removed — no code was merged");refresh()}),icoBtn("x","Reject draft",()=>{p.drafts=p.drafts.filter(x=>x.id!==d.id);savePR();refresh()}))}b.append(r)})}
 function pAnalytics(b){b.append(empty("analytics","Analytics is coming soon. It will start when publishing launches — there are no visitor numbers yet."))}
-function pDatabase(b){const p=P();b.append(card("<b>Database — coming soon</b><small>A built-in backend for users, content and files is not connected yet. Nothing is stored on a server for this project today.</small>"));
- if(p&&p.db)b.append(btn("Remove old local database label","g w",()=>{p.db=false;savePR();note("Local label removed");refresh()}))}
+
+// ---- Full-stack Data tab: real bookings/messages from project database ----
+function pData(b,f){
+ const p=cur;const pid=p&&(p.serverProjectId||p.id);
+ if(!p||!p.generatedHtml){b.append(empty("db","Build a website first. Its bookings and messages will appear here."));return}
+ f.coll=f.coll||"bookings";
+ b.append(note2("Live database for this project. Website visitors submit the booking/contact form; every entry lands here. Only you can see this data."));
+ b.append(seg(["Bookings","Messages","Leads","Reviews"],f.coll[0].toUpperCase()+f.coll.slice(1),v=>{f.coll=v.toLowerCase();refresh()}));
+ const box=E("div");box.append(note2("Loading…"));b.append(box);
+ (async()=>{
+  try{
+   const res=await window.KRISHN_API.request("/v1/projects/"+encodeURIComponent(pid)+"/data/"+f.coll,{method:"GET"});
+   const payload=await res.json().catch(()=>({}));
+   box.innerHTML="";
+   if(!res.ok){box.append(empty("db",payload.error?.message||"Data could not load. Build the website again to create its database."));return}
+   const items=payload.data?.items||[];
+   if(!items.length){box.append(empty("db","No "+f.coll+" yet. Open Preview, submit the form on your website, then come back here."));return}
+   items.forEach(it=>{
+     const title=it.name||it.service||f.coll;
+     const sub=[it.phone,it.service,it.date,it.time,it.rating?("★ "+it.rating):"",it.message||it.text||it.note||"",it.createdAt?new Date(it.createdAt).toLocaleString():""].filter(Boolean).join(" · ");
+     const r=row2(title,sub);
+     r.append(icoBtn("trash","Delete entry",async()=>{try{await window.KRISHN_API.request("/v1/projects/"+encodeURIComponent(pid)+"/data/"+f.coll+"?id="+encodeURIComponent(it.id),{method:"DELETE"});note("Deleted");refresh()}catch(e){note("Delete failed")}}));
+     box.append(r);
+   });
+  }catch(e){box.innerHTML="";box.append(empty("db","Data could not load: "+(e.message||e)))}
+ })();
+ b.append(btn("Refresh data","g w",()=>refresh(),"hist"));
+}
+function pDatabase(b){const p=P();if(!p||!p.generatedHtml){b.append(empty("db","Build a website first — its database (bookings, messages, services, reviews) is created automatically."));return}
+ b.append(card("<b>Database — live</b><small>Collections: bookings, messages, leads, services, reviews. Visitor forms save here; only you can read them.</small>"));
+ b.append(btn("Open Data tab","w",()=>{closePages();openProj(p)},"db"))}
 function pUsers(b){b.append(empty("people","App users is coming soon. Sign-in for your published app is not connected yet, so nobody can sign up to this project today."))}
 function pStorage(b){const p=P();b.append(card("<b>Storage — coming soon</b><small>File buckets are not connected yet. No files are uploaded or stored for this project today.</small>"));
  if(p&&p.buckets&&p.buckets.length)b.append(note2("Bucket names saved locally by an older version: "+p.buckets.map(k=>k.n).join(", ")+". They hold no files."))}
@@ -3394,7 +3430,7 @@ applyLang();
    baseUrl:apiBase,
    async sessionToken(){return clerk?.session?.getToken?.()||null},
    async publicGet(path){if(!apiBase)throw new Error("API_BASE_URL is not configured.");if(!["/v1/connectors","/v1/openapi.json"].includes(path))throw new Error("Public endpoint not allowed.");return fetch(apiBase+path,{headers:{Accept:"application/json"}})},
-   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/chats"&&method==="GET")||(/^\/v1\/chats\/[A-Za-z0-9_-]+$/.test(path)&&(method==="GET"||method==="PUT"||method==="DELETE"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(path==="/v1/jobs"&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+$/.test(path)&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+\/(retry|advance)$/.test(path)&&method==="POST")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
+   async request(path,options){const method=(options?.method||"GET").toUpperCase(),testPath=/^\/v1\/connectors\/[a-z0-9-]+\/test$/.test(path),generatePath=path==="/v1/generate"&&method==="POST",chatPath=path==="/v1/chat"&&method==="POST";const allowed=(path==="/v1/admin/overview"&&method==="GET")||(path==="/v1/reference"&&method==="POST")||(path.startsWith("/v1/components/search")&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/oauth\/start$/.test(path)&&method==="POST")||(path==="/v1/connectors/mine"&&method==="GET")||(/^\/v1\/connectors\/[a-z0-9-]+\/(connect|actions)$/.test(path)&&(method==="POST"||method==="DELETE"))||(path.startsWith("/v1/keys")&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/me"&&method==="GET")||(path==="/v1/settings"&&(method==="GET"||method==="PUT"))||(path==="/v1/chats"&&method==="GET")||(/^\/v1\/chats\/[A-Za-z0-9_-]+$/.test(path)&&(method==="GET"||method==="PUT"||method==="DELETE"))||(path==="/v1/inbox"&&method==="GET")||(path==="/v1/whats-new"&&method==="GET")||(path==="/v1/payments/cashfree/order"&&method==="POST")||(path.startsWith("/v1/payments/cashfree/status")&&method==="GET")||(path==="/v1/connectors"&&method==="GET")||(/^\/v1\/projects\/[A-Za-z0-9_-]+\/data(\/[a-z]+)?(\?.*)?$/.test(path)&&(method==="GET"||method==="POST"||method==="DELETE"))||(path==="/v1/jobs"&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+$/.test(path)&&method==="GET")||(/^\/v1\/jobs\/[A-Za-z0-9_-]+\/(retry|advance)$/.test(path)&&method==="POST")||(testPath&&method==="POST")||generatePath||chatPath;if(!allowed)throw new Error("This authenticated API client does not allow that endpoint.");if(!clerk?.session)throw new Error("Sign in is required before using this API endpoint.");if(!apiBase)throw new Error("API_BASE_URL is not configured.");const token=await Promise.race([clerk.session.getToken(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session token timed out. Sign in again and retry.")),10000))]);if(!token)throw new Error("Clerk session expired.");const attempt=async(tok)=>{const headers=new Headers(options?.headers||{});headers.set("Authorization","Bearer "+tok);headers.set("Accept","application/json");if(options?.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(apiBase+path,{...options,method,headers})};let response=await attempt(token);if(response.status===401){const fresh=await clerk.session.getToken({skipCache:true}).catch(()=>null);if(fresh&&fresh!==token)response=await attempt(fresh)}return response},
    async testConnector(id){if(!/^[a-z0-9-]+$/.test(id))throw new Error("Invalid connector ID.");const response=await this.request("/v1/connectors/"+id+"/test",{method:"POST"});const payload=await response.json().catch(()=>({}));if(payload.data)return payload.data;throw new Error(payload.error?.message||("Connector test failed with HTTP "+response.status));},
    async getJob(jobId){const response=await this.request("/v1/jobs/"+encodeURIComponent(jobId),{method:"GET"});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Job check failed with HTTP "+response.status));e.code=payload.error?.code;throw e}return payload.data},
    async listJobs(){const response=await this.request("/v1/jobs",{method:"GET"});const payload=await response.json().catch(()=>({}));if(!response.ok)return[];return payload.data?.jobs||[]},
