@@ -63,6 +63,11 @@ input::placeholder{color:var(--ink3)}
 .snd:active{transform:scale(.92)}
 .note{margin:12px 8px 0;color:var(--ink3);font-size:14px}
 .err{margin:10px 8px 0;color:#f87171;font-size:14px;min-height:1px}
+.snd[disabled],.oauth[disabled]{opacity:.45;pointer-events:none}
+.drow{margin-bottom:10px}
+.drow input{width:100%;box-sizing:border-box}
+.legal{display:flex;gap:10px;align-items:flex-start;margin:12px 8px 0;color:var(--ink3);font-size:14px}
+.legal input{flex:none;width:20px;height:20px;margin-top:1px}
 .lnk{margin:10px 8px 0;display:inline-block;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #s2 input{letter-spacing:.35em;font-weight:600;font-size:20px}
 .mv{animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
@@ -129,7 +134,20 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
    </form>
    <div class="err" id="e2" role="alert"></div>
    <p class="note" id="sent"></p>
+   <button class="lnk" id="resend" type="button">Resend code</button>
    <button class="lnk" id="back">Use a different email</button>
+  </section>
+
+  <section id="s3" hidden>
+   <p class="note" style="margin:0 8px 14px">One last step — tell us your name to finish creating your account.</p>
+   <form id="df" novalidate>
+    <div class="beam drow" id="d-first-wrap"><div class="row"><input id="d-first" autocomplete="given-name" placeholder="First name" aria-label="First name"></div></div>
+    <div class="beam drow" id="d-last-wrap"><div class="row"><input id="d-last" autocomplete="family-name" placeholder="Last name" aria-label="Last name"></div></div>
+    <div class="beam drow" id="d-user-wrap" hidden><div class="row"><input id="d-user" autocomplete="username" placeholder="Username" aria-label="Username"></div></div>
+    <label class="legal" id="d-legal-wrap" hidden><input type="checkbox" id="d-legal"><span>I agree to the Terms and Privacy Policy.</span></label>
+    <button class="oauth glass" id="d-submit" type="submit" style="margin-top:14px">Finish creating account</button>
+   </form>
+   <div class="err" id="e3" role="alert"></div>
   </section>
 
   <p class="fine">By continuing you agree to Krishn Studio’s <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p>
@@ -149,6 +167,11 @@ let clerk;
 let email = '';
 let emailFlow = 'signin';
 let toastTimer;
+let clerkPromise=null;
+const busy={};
+let lastCodeSentAt=0;
+function setBusy(key,on,btn){busy[key]=on;if(btn){btn.disabled=on;btn.setAttribute('aria-busy',on?'true':'false');}}
+async function once(key,btn,fn){if(busy[key])return;setBusy(key,true,btn);try{return await fn()}finally{setBusy(key,false,btn)}}
 
 function shortMsg(m){m=String(m==null?"":m).trim();if(!m)return m;const w=m.replace(/[.…]+$/,"").split(/\s+/);if(/^opening\b/i.test(m))return "Opening";if(w.length<=2)return m.replace(/…$/,"");
 const R=[[/^opening\b/i,"Opening"],[/one-click|oauth|register an|not set up|isn'?t set|not connected yet|isn'?t connected/i,"Not ready"],[/coming soon/i,"Coming soon"],[/already running/i,"Already running"],[/credits? (finished|exhausted|khatam)|out of credits|no credits/i,"Credits finished"],[/payment failed/i,"Payment failed"],[/confirming|confirmation/i,"Confirming payment"],[/valid (10-digit|mobile|phone)/i,"Invalid number"],[/valid domain/i,"Invalid domain"],[/dns check failed/i,"DNS failed"],[/no dns record/i,"No record"],[/checking txt/i,"Checking…"],[/txt record not found/i,"Not found"],[/max \d+ (files|images)|limit/i,"Limit reached"],[/too (large|big)|se chhota|se chhoti|50 mb|200 kb/i,"Too large"],[/process nahi|not supported|unsupported/i,"Not supported"],[/build a project/i,"Build first"],[/signed in/i,"Signed in"],[/sign in/i,"Sign in"],[/blocked by permissions/i,"Blocked"],[/is required/i,"Required"],[/connection is working|api is online|check passed/i,"Working"],[/check did not pass|test failed|health check failed/i,"Test failed"],[/unreachable/i,"API unreachable"],[/couldn'?t copy/i,"Copy failed"],[/could not|couldn'?t|failed|nahi khuli/i,"Failed"],[/\bsaved\b/i,"Saved"],[/\bcopied\b/i,"Copied"],[/\bdeleted\b/i,"Deleted"],[/\bcreated\b/i,"Created"],[/\bsent\b/i,"Sent"],[/\bconnected\b/i,"Connected"],[/loading/i,"Loading"],[/isn'?t available|not available|isn'?t connected|not connected/i,"Not ready"]];
@@ -234,6 +257,11 @@ async function verifySignUpEmailCode(signUp, code) {
 
 async function loadClerk() {
   if (clerk) return clerk;
+  if (clerkPromise) return clerkPromise;
+  clerkPromise = loadClerkOnce().catch((e)=>{clerkPromise=null;throw e;});
+  return clerkPromise;
+}
+async function loadClerkOnce() {
   if (!publishableKey || publishableKey.includes('REPLACE_WITH')) {
     throw new Error('Add the Clerk Publishable Key in source/runtime-config.js.');
   }
@@ -262,6 +290,57 @@ async function loadClerk() {
 
 function finishUrl() {
   window.location.replace(homeUrl);
+}
+
+
+// Clerk instance requires extra sign-up fields (name/username/legal) after
+// email verification for NEW emails. Old code dead-ended with an error, so
+// only already-created accounts could log in. Collect exactly the missing
+// fields in-app and finish sign-up instead.
+function missingSignUpFields(signUp){
+  const raw=[...(signUp.missingFields||[]),...(signUp.requiredFields||[])];
+  return [...new Set(raw.map(f=>String(f).toLowerCase()))];
+}
+function showDetailsForm(signUp){
+  const missing=missingSignUpFields(signUp);
+  const need=(...names)=>missing.length===0||names.some(n=>missing.includes(n));
+  $('#d-first-wrap').hidden=!need('first_name','firstname');
+  $('#d-last-wrap').hidden=!need('last_name','lastname');
+  $('#d-user-wrap').hidden=!need('username');
+  $('#d-legal-wrap').hidden=!need('legal_accepted','legalaccepted');
+  if(!$('#d-user').value){
+    const base=(email.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20)||'user';
+    $('#d-user').value=base+Math.floor(1000+Math.random()*9000);
+  }
+  $('#s1').hidden=true;$('#s2').hidden=true;$('#s3').hidden=false;
+  ($('#d-first-wrap').hidden?$('#d-last'):$('#d-first')).focus();
+}
+async function completeSignUpOrAsk(){
+  const signUp=clerk.client.signUp;
+  if(signUp.status==='complete'){await finishSignUp();return true;}
+  if(signUp.unverifiedFields?.includes('email_address')){
+    emailFlow='signup';
+    $('#s3').hidden=true;$('#s1').hidden=true;$('#s2').hidden=false;
+    await sendCodeOnce(()=>sendSignUpEmailCode(signUp),true);
+    $('#sent').textContent=`Confirm your email address: ${email}. We sent a verification code.`;
+    $('#cd').value='';$('#cd').focus();
+    return true;
+  }
+  showDetailsForm(signUp);
+  return true;
+}
+// One code per tap, and resends are cooled down so a frustrated double-tap
+// cannot fire 4 codes. force=true only for the explicit Resend button.
+async function sendCodeOnce(sendFn,force=false){
+  const now=Date.now();
+  if(!force&&now-lastCodeSentAt<30000)return false;
+  if(force&&now-lastCodeSentAt<30000){
+    toast('Wait a few seconds');
+    return false;
+  }
+  lastCodeSentAt=now;
+  try{await sendFn();return true;}
+  catch(e){lastCodeSentAt=0;throw e;}
 }
 
 async function finishSignIn() {
@@ -318,7 +397,7 @@ loadClerk().catch((error) => {
 });
 
 document.querySelectorAll('.oauth').forEach((button) => {
-  button.onclick = async () => {
+  button.onclick = () => once('oauth',button,async () => {
     const strategy = button.dataset.p;
     const providerName = strategy === 'oauth_huggingface'
       ? 'Hugging Face'
@@ -346,11 +425,13 @@ document.querySelectorAll('.oauth').forEach((button) => {
     } catch (error) {
       showError('#e1', `${providerName} sign-in failed: ${apiError(error)}`);
     }
-  };
+  });
 });
 
-$('#ef').onsubmit = async (event) => {
+$('#ef').onsubmit = (event) => {
   event.preventDefault();
+  const btn=$('#ef .snd');
+  once('send',btn,async () => {
   email = $('#em').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     showError('#e1', 'Enter a valid email address.');
@@ -365,7 +446,8 @@ $('#ef').onsubmit = async (event) => {
       identifier: email,
       signUpIfMissing: true,
     }));
-    await sendSignInEmailCode(signIn);
+    const sent = await sendCodeOnce(() => sendSignInEmailCode(signIn));
+    if (!sent) { toast('Code already sent'); }
     $('#s1').hidden = true;
     $('#s2').hidden = false;
     $('#sent').textContent = `We sent a 6-digit code to ${email}.`;
@@ -373,10 +455,13 @@ $('#ef').onsubmit = async (event) => {
   } catch (error) {
     showError('#e1', apiError(error));
   }
+  });
 };
 
-$('#cf').onsubmit = async (event) => {
+$('#cf').onsubmit = (event) => {
   event.preventDefault();
+  const btn=$('#cf .snd');
+  once('verify',btn,async () => {
   const code = $('#cd').value.trim();
   if (!/^\d{6}$/.test(code)) {
     showError('#e2', 'Enter the 6-digit code from your email.');
@@ -387,10 +472,7 @@ $('#cf').onsubmit = async (event) => {
     const instance = await loadClerk();
     if (emailFlow === 'signup') {
       await verifySignUpEmailCode(instance.client.signUp, code);
-      if (instance.client.signUp.status !== 'complete') {
-        throw new Error('Your account needs additional required details in Clerk settings.');
-      }
-      await finishSignUp();
+      await completeSignUpOrAsk();
       return;
     }
 
@@ -403,19 +485,8 @@ $('#cf').onsubmit = async (event) => {
     }
     if (verifyError?.errors?.[0]?.code === 'sign_up_if_missing_transfer') {
       await clerkCall(() => instance.client.signUp.create({ transfer: true }));
-      const signUp = instance.client.signUp;
-      if (signUp.status === 'complete') {
-        await finishSignUp();
-        return;
-      }
-      if (signUp.unverifiedFields?.includes('email_address')) {
-        emailFlow = 'signup';
-        await sendSignUpEmailCode(signUp);
-        $('#sent').textContent = `Confirm your email address: ${email}. We sent a verification code.`;
-        $('#cd').value = '';
-        return;
-      }
-      throw new Error('Your account needs additional required details in Clerk settings.');
+      await completeSignUpOrAsk();
+      return;
     }
     if (verifyError) throw verifyError;
     if (signIn.status === 'complete') {
@@ -429,10 +500,68 @@ $('#cf').onsubmit = async (event) => {
   } catch (error) {
     showError('#e2', apiError(error));
   }
+  });
+};
+
+$('#resend').onclick = () => once('resend',$('#resend'),async () => {
+  try {
+    const instance = await loadClerk();
+    const sent = emailFlow === 'signup'
+      ? await sendCodeOnce(() => sendSignUpEmailCode(instance.client.signUp), true)
+      : await sendCodeOnce(() => sendSignInEmailCode(instance.client.signIn), true);
+    if (sent) toast('Code sent');
+  } catch (error) {
+    showError('#e2', apiError(error));
+  }
+});
+
+$('#df').onsubmit = (event) => {
+  event.preventDefault();
+  once('details',$('#d-submit'),async () => {
+  $('#e3').textContent = '';
+  const signUp = clerk.client.signUp;
+  const missing = missingSignUpFields(signUp);
+  const need = (...names) => missing.length===0 || names.some(n=>missing.includes(n));
+  const params = {};
+  if (need('first_name','firstname')) {
+    params.firstName = $('#d-first').value.trim();
+    if (!params.firstName) { showError('#e3','Enter your first name.'); return; }
+  }
+  if (need('last_name','lastname')) {
+    params.lastName = $('#d-last').value.trim();
+    if (!params.lastName) { showError('#e3','Enter your last name.'); return; }
+  }
+  if (need('username')) {
+    params.username = $('#d-user').value.trim();
+    if (!params.username) { showError('#e3','Choose a username.'); return; }
+  }
+  if (need('legal_accepted','legalaccepted')) {
+    if (!$('#d-legal').checked) { showError('#e3','Please agree to the Terms and Privacy Policy.'); return; }
+    params.legalAccepted = true;
+  }
+  try {
+    if (typeof signUp.update === 'function') {
+      await clerkCall(() => signUp.update(params));
+    } else {
+      await clerkCall(() => signUp.create(params));
+    }
+    await completeSignUpOrAsk();
+  } catch (error) {
+    // Username taken etc.: let the user fix it, suggest a fresh one.
+    if (/username/i.test(apiError(error))) {
+      $('#d-user-wrap').hidden = false;
+      const base=(email.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20)||'user';
+      $('#d-user').value = base + Math.floor(10000+Math.random()*90000);
+    }
+    showError('#e3', apiError(error));
+  }
+  });
 };
 
 $('#back').onclick = async () => {
   $('#s2').hidden = true;
+  $('#s3').hidden = true;
+  lastCodeSentAt = 0;
   $('#s1').hidden = false;
   $('#cd').value = '';
   $('#e2').textContent = '';
