@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.01 -->
+<!-- krishn-build:2026-12-28.02 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -999,7 +999,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.01";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.02";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -3175,12 +3175,26 @@ window.addEventListener("krishn:project-edit-request",async event=>{
 
 
 // ---- the project screen (KRISHN STUDIO's editor: Preview / Files / Code / More) ----
+
+// Preview safety for existing generated sites: internal anchors must
+// scroll inside the preview (never navigate the iframe to login/home),
+// and booking date/time must be usable text/select, not native pickers.
+function previewSafeHtml(html){
+ let text=String(html||"").replace(/<base\b[^>]*>/gi,"");
+ const script='<script id="krishn-preview-anchor">(function(){try{'
+  +'document.querySelectorAll("input[type=date]").forEach(function(el){el.type="text";el.placeholder="DD/MM/YYYY";el.setAttribute("inputmode","numeric")});'
+  +'document.querySelectorAll("input[type=time]").forEach(function(el){var sel=document.createElement("select");sel.name=el.name||"time";sel.className=el.className;["","10:00 AM","12:00 PM","2:00 PM","4:00 PM","6:00 PM"].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v||"Preferred time";sel.appendChild(o)});el.parentNode.replaceChild(sel,el)});'
+  +'""" + ANCHOR_JS + """'
+  +'}catch(e){}})();<\/script>';
+ if(text.includes("krishn-preview-anchor"))return text;
+ return /<\/body>/i.test(text)?text.replace(/<\/body>/i,script+"</body>"):text+script;
+}
 function openProj(p){cur=p;push(()=>p.name,pProject)}
 function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Data","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
  const html=genHTML(p);
- if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=html;b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=previewSafeHtml(html);b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
  else if(f.tab==="Data"){pData(b,f)}
  else if(f.tab==="Files"){b.append(navRow("files","index.html",{sub:Math.round(html.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));p.files.forEach(x=>b.append(row2(x.name,x.size)));b.append(btn("Upload file","g w",()=>$("#fup").click(),"up"))}
  else if(f.tab==="Code"){b.append(E("pre","cod",esc(html)),btn("Copy code","w",()=>copy(html,"Code copied"),"copy"),btn("Download index.html","g w",()=>download("index.html",html,"text/html"),"dl"),note2("Read-only. Editing code needs a paid plan."))}
