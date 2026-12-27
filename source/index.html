@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Create websites, video ads and images with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-27.07 -->
+<!-- krishn-build:2026-12-27.08 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace with a compact Upgrade control, a profile menu with a plan-upgrade card, a creative composer with Website, App, Game, Video, Ads and Model types, image/video/file attach, a monochrome Library, and profile settings with Light, Dark and System appearance options.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -122,7 +122,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .shr button{height:128px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:700;background:rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.shr button:active{transform:scale(.96)}.shr svg{width:26px;height:26px}
 :root[data-theme="light"] .shr button{background:rgba(0,0,0,.05)}
 .cws hr{margin:10px 4px}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));z-index:300;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.toast{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));z-index:300;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
@@ -698,6 +698,16 @@ div.row.pr{box-sizing:border-box}.pr em{white-space:nowrap;flex:none}.pr .rt{fle
 .shs .fi,.cws .fi,.dlg .fi{box-shadow:none;background:rgba(127,127,140,.14)}
 /* Chat markdown code block: fill only, no outline */
 .ca .mdb pre{box-shadow:none}
+/* button-audit overflow fixes */
+.menu{max-width:calc(100vw - 28px);box-sizing:border-box}
+.pgb,.shb{overflow-x:hidden}
+.row.pr,.navrow,.kv{min-width:0}
+.row.pr em,.row.pr small,.kv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.fi{max-width:100%;box-sizing:border-box}
+.sg{padding:8px 2px;scroll-padding:2px}
+.sg .chip{flex:none;white-space:nowrap}
+.flt{padding-right:14px;scroll-padding-right:14px}
+.chat-row{min-width:0}.chat-row span{min-width:0}
 </style>
 <meta name="clerk-publishable-key" content="pk_test_REPLACE_WITH_YOUR_CLERK_PUBLISHABLE_KEY">
 <meta name="krishn-api-base-url" content="">
@@ -932,6 +942,8 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 </style>
 </head>
 <body>
+<div id="boot" role="status" aria-label="Loading KRISHN STUDIO"><style>#boot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg,#000);color:var(--ink,#fff);transition:opacity .35s}#boot.gone{opacity:0;pointer-events:none}#boot svg{width:54px;height:54px}#boot b{font-size:17px;letter-spacing:.14em}#boot i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:currentColor;animation:bootspin .8s linear infinite}@keyframes bootspin{to{transform:rotate(360deg)}}</style><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8c-6.5.6-12.4 4.9-14.9 11.1L3 21l6.1-2.3C15.3 16.2 19.6 10.3 20.2 3.8Z"/><path d="M5.5 18.5C8 13 12.5 8.5 18 6"/></svg><b>KRISHN STUDIO</b><i></i></div>
+<script>(function(){var b=document.getElementById("boot");function hide(){if(!b)return;b.classList.add("gone");setTimeout(function(){b.remove()},400)}addEventListener("load",function(){setTimeout(hide,250)});setTimeout(hide,6000)})();</script>
 <div class="app">
  <div class="top">
   <div class="pfw">
@@ -951,7 +963,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 
  <section class="view" id="v0">
   <div class="msgs" id="msgs"><div class="gr" id="gr"><span id="gt"></span><div class="spk"><i></i><i class="b"></i><canvas id="cv"></canvas></div></div></div>
-  <div class="beam"><div class="att" id="att"></div><textarea id="ta" placeholder="Build anything…"></textarea>
+  <div class="sg" id="sg0"></div><div class="beam"><div class="att" id="att"></div><textarea id="ta" placeholder="Build anything…"></textarea>
    <div class="cb"><button class="ib glass" id="attb" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span>
     
     <div class="dd"><button class="chip" id="mdb" aria-haspopup="true" aria-expanded="false"><span id="mdl"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm" hidden></div></div><div class="dd"><button class="chip" id="tpb" aria-haspopup="true" aria-expanded="false"><span id="tpl"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm" hidden></div></div><button class="ib" id="vcb" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -965,7 +977,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
   <div class="cwh"><button class="x2 glass" id="cwx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="tp glass" id="cwt2" aria-haspopup="true" aria-expanded="false"><span id="cwt"></span><i class="cv"></i></button><button class="x2 glass" id="cwp" aria-label="Preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
   <div class="cm" id="cm"></div><div class="cwk" id="cwk" hidden></div><div class="cws" id="cws" hidden><div class="gh"></div><div id="cwsb"></div></div><div class="toast" id="toast" role="status"></div>
   <div class="sg" id="sg"></div>
-  <div class="beam cwc"><div class="att" id="att2"></div><textarea id="ci" placeholder="Ask anything…"></textarea><div class="cb"><button class="ib glass" id="attb2" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span><div class="dd"><button class="chip" id="mdb2" aria-haspopup="true" aria-expanded="false"><span id="mdl2"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm2" hidden></div></div><div class="dd"><button class="chip" id="tpb2" aria-haspopup="true" aria-expanded="false"><span id="tpl2"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm2" hidden></div></div><button class="ib snd" id="cs" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
+  <div class="beam cwc"><div class="att" id="att2"></div><textarea id="ci" placeholder="Ask anything…"></textarea><div class="cb"><button class="ib glass" id="attb2" aria-label="Attach image, video or file" title="Attach image, video or file"><svg width="18" height="18" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><span class="sp"></span><div class="dd"><button class="chip" id="mdb2" aria-haspopup="true" aria-expanded="false"><span id="mdl2"></span><i class="cv"></i></button><div class="menu glass ddm" id="mdm2" hidden></div></div><div class="dd"><button class="chip" id="tpb2" aria-haspopup="true" aria-expanded="false"><span id="tpl2"></span><i class="cv"></i></button><div class="menu glass ddm r" id="tpm2" hidden></div></div><button class="ib" id="vcb2" aria-label="Voice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="ib snd" id="cs" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.7V3.3M12.7 8 8 3.3 3.3 8"/></svg></button></div></div>
  </div>
  <div class="stg" id="sp" hidden>
   <div class="sh"><button class="x glass" id="spx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="spt"></span></div>
@@ -986,7 +998,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-27.07";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-27.08";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1152,7 +1164,7 @@ const ic={ws:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01
 const CH='<svg class="c" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 const R=(k,t,c,x)=>`<button class="row pr" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${t}${x||""}${c?CH:""}</button>`;
 const escHtml=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function paintProfile(){$("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${escHtml((u.name||"U")[0].toUpperCase())}</span><span><b>${escHtml(u.full)}</b><small>${escHtml(u.email)}</small></span>${CH}</button>`+R("inbox",tr("Inbox"),1)+R("bell",tr("What’s new"),1)+"<hr>"+R("gear",tr("Account settings"))+R("ws",tr("Workspace settings"))+R("conn",tr("Connectors"))+R("gift",tr("Get free credits"))+R("help",tr("Support"),1)+R("book",tr("Documentation"),1)+R("appearance",tr("Appearance"),1,'<em id="ap"></em>')+R("people",tr("Community"))+R("out",tr("Log out"));const ap=$("#ap");if(ap)ap.textContent=tr(appearanceLabel());if(window.KRISHN_UPD_INBOX)window.KRISHN_UPD_INBOX()}
+function paintProfile(){$("#pfl").innerHTML=`<button class="row pr ph"><span class="av big">${escHtml((u.name||"U")[0].toUpperCase())}</span><span><b>${escHtml(u.full)}</b><small>${escHtml(u.email)}</small></span>${CH}</button>`+R("inbox",tr("Inbox"),1)+R("bell",tr("What’s new"),1)+"<hr>"+R("gear",tr("Account settings"),1)+R("ws",tr("Workspace settings"),1)+R("conn",tr("Connectors"),1)+R("gift",tr("Get free credits"),1)+R("help",tr("Support"),1)+R("book",tr("Documentation"),1)+R("appearance",tr("Appearance"),1,'<em id="ap"></em>')+R("people",tr("Community"),1)+R("out",tr("Log out"));const ap=$("#ap");if(ap)ap.textContent=tr(appearanceLabel());if(window.KRISHN_UPD_INBOX)window.KRISHN_UPD_INBOX()}
 paintProfile();
 
 
@@ -1254,7 +1266,7 @@ function mdRender(src){
 }
 window.KRISHN_MD=mdRender;
 // krishn-md:end
-function add(r,t){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent="Today at "+hm();
+function add(r,t,ts){const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content,ts:ts||Date.now()});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent=ts?new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Today at "+hm();if(ts)stamp.dataset.ts=ts;
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -1704,9 +1716,9 @@ const THB='<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-.5 3H19a2 2 0 0 1 2 
 const ACT=`<button type="button" data-act="like" aria-label="Good response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="dislike" aria-label="Bad response" aria-pressed="false" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg style="transform:rotate(180deg)" viewBox="0 0 24 24" ${IC}>${THB}</svg></button><button type="button" data-act="copy" aria-label="Copy response" style="background:none;border:0;color:inherit;padding:2px;cursor:pointer"><svg viewBox="0 0 24 24" ${IC}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>`;
 document.addEventListener("click",e=>{const b=e.target.closest(".ac [data-act]");if(!b)return;const msg=b.closest(".ca")?.querySelector(".mdb,p")?.textContent||"";
  if(b.dataset.act==="copy"){const done=()=>toast("Copied");const fb=()=>{const a=document.createElement("textarea");a.value=msg;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(err){toast("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(msg).then(done,fb)}catch(err){fb()}return}
- const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity=""});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
+ const on=b.getAttribute("aria-pressed")==="true";b.closest(".ac").querySelectorAll("[data-act=like],[data-act=dislike]").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.opacity="";const sv=x.querySelector("svg");if(sv)sv.setAttribute("fill","none")});if(!on){b.setAttribute("aria-pressed","true");b.style.opacity="1";const sv=b.querySelector("svg");if(sv)sv.setAttribute("fill","currentColor");toast(b.dataset.act==="like"?"Thanks for the feedback":"Feedback noted")}});
 const CV2=`<svg viewBox="0 0 24 24" ${IC}><path d="m9 6 6 6-6 6"/></svg>`;
-$("#sg").replaceChildren(...["Car wash website banao","Chai ka ad banao","Portfolio website banao"].map(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;return b}));$("#sg").hidden=false;
+const _sugg=["Car wash website banao","Chai ka ad banao","Portfolio website banao"];const _mkSg=()=>_sugg.map(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;return b});$("#sg").replaceChildren(..._mkSg());$("#sg").hidden=false;const _sg0=$("#sg0");if(_sg0){_sg0.replaceChildren(..._mkSg());_sg0.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){ta.value=b.textContent;ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}))}})}
 let currentChatId=null,restoringChat=false;
 function loadChats(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){return[]}}
 function saveCurrentChat(){
@@ -1742,7 +1754,7 @@ window.KRISHN_OPEN_CHAT=function(id){
  currentChatId=chat.id;cm.innerHTML="";chatHistory.length=0;
  $("#cwt").textContent=chat.title.length>18?chat.title.slice(0,18)+"…":chat.title;
  cw.hidden=false;closeSheet();restoringChat=true;
- chat.messages.forEach(m=>add(m.role==="user"?"u":"a",m.content));
+ chat.messages.forEach(m=>add(m.role==="user"?"u":"a",m.content,m.ts||chat.updatedAt));
  restoringChat=false;cm.scrollTop=cm.scrollHeight;
 };
 function openCW(t){currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);cm.innerHTML="";chatHistory.length=0;$("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t)}
@@ -1766,7 +1778,7 @@ function sendC(t){
 $("#cs").onclick=()=>{if(stopActiveResponse())return;sendC()};
 $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendC()}});
 $("#sg").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)sendC(b.textContent)});
-(function(){const vb=$("#vcb");if(!vb)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){vb.onclick=()=>toast("Voice coming soon");return}let rec=null;vb.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang="hi-IN";rec.interimResults=false;vb.style.opacity=".45";rec.onresult=e=>{const t=e.results[0][0].transcript;ta.value=(ta.value?ta.value+" ":"")+t;ta.focus()};rec.onerror=()=>toast("Voice nahi chala, type karo");rec.onend=()=>{rec=null;vb.style.opacity=""};try{rec.start();toast("Boliye…")}catch(e){rec=null;vb.style.opacity="";toast("Voice coming soon")}}})();
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;[["#vcb",()=>ta],["#vcb2",()=>$("#ci")]].forEach(([sel,getT])=>{const vb=$(sel);if(!vb)return;if(!SR){vb.onclick=()=>toast("Voice coming soon");return}let rec=null;vb.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang="hi-IN";rec.interimResults=false;vb.style.opacity=".45";rec.onresult=e=>{const t=e.results[0][0].transcript;const inp=getT();inp.value=(inp.value?inp.value+" ":"")+t;inp.focus()};rec.onerror=()=>toast("Voice nahi chala, type karo");rec.onend=()=>{rec=null;vb.style.opacity=""};try{rec.start();toast("Boliye…")}catch(e){rec=null;vb.style.opacity="";toast("Voice coming soon")}}})})();
 document.addEventListener("focusin",e=>{if(e.target.matches("textarea,input")){document.body.classList.add("typing");clearTimeout(ft);ft=setTimeout(()=>{if(!kbs)document.body.classList.remove("typing")},1100)}});
 document.addEventListener("focusout",()=>document.body.classList.remove("typing"));
 // tab bar follows the real keyboard state (never blurs the input)
@@ -1816,7 +1828,6 @@ const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspe
 ["Payments & shop",[["Razorpay","R","#3395ff","Review payments, create payment links and track refunds and settlements.","","razorpay","razorpay","Payments & shop"],["Stripe","S","#635bff","Manage customers, products, subscriptions, invoices and payments.","","stripe","stripe","Payments & shop"],["Shopify","S","#96bf48","Manage products, inventory, customers and store orders.","","shopify","shopify","Payments & shop"],["WooCommerce","W","#96588a","Manage store products, categories, orders, coupons and stock.","","woocommerce","woocommerce","Payments & shop"]]],
 ["Messages & email",[["Resend","R","#111111","Send transactional email, manage sender domains and review delivery events.","","resend","resend","Messages & email"],["Twilio","T","#f22f46","Send SMS and WhatsApp messages and review delivery status.","","twilio","twilio","Messages & email"],["MSG91","M","#e65100","Send OTP and transactional SMS, run WhatsApp flows and review delivery reports.","","msg91","msg91","Messages & email"]]],
 ["Analytics & AI",[["Google Analytics","G","#e37400","Review website traffic, audience, acquisition and conversion reports.","","googleanalytics","google-analytics","Analytics & AI"],["PostHog","P","#f54e00","Analyze product usage, funnels, session insights and feature flags.","","posthog","posthog","Analytics & AI"],["ElevenLabs","E","#111111","Generate speech and voiceovers, manage voices and create audio workflows.","","elevenlabs","elevenlabs","Analytics & AI"],["Hugging Face","H","#d9a400","Discover AI models and datasets, explore Spaces and supported inference options.","","huggingface","hugging-face","Analytics & AI"],["Perplexity","P","#20808d","Run web-grounded research searches and collect cited answers and source links.","","perplexity","perplexity","Analytics & AI"]]]];
-const cnOn=new Set();
 const CN_DETAIL={
  "GitHub":["Browse repositories and source files","Review issues and pull requests","Track project activity and releases"],
  "Supabase":["Plan Postgres data and queries","Design authentication and user access","Organize file storage and realtime app data"],
@@ -1853,7 +1864,7 @@ const CN_DETAIL={
 };
 
 const cnEl=$("#cn"),cnk=$("#cnk");let lastMv="";
-function cnCount(){const connected=new Set([...cnOn,...Array.from(cnMine.keys())]).size;$("#cnc").textContent="32 connectors · "+connected+" connected"}
+let cnMineState="loading";function cnCount(){const items=CN.flatMap(g=>g[1]),ids=new Set(items.map(x=>x[6]||x[5]));const connected=[...cnMine.keys()].filter(id=>ids.has(id)).length;$("#cnc").textContent=items.length+" connectors · "+(cnMineState==="loading"?"checking…":cnMineState==="error"?"couldn't check":connected+" connected")}
 const CONNECTOR_LOGOS={
  github:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/github/default.svg",
  netlify:"https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/netlify/default.svg",
@@ -1904,7 +1915,7 @@ function connectorLogo(x){
 const cnMine=new Map();
 function rowH(x){
  const apiId=x[6]||x[5],mine=cnMine.get(apiId);
- const connected=!!mine||cnOn.has(x[0]);
+ const connected=!!mine;
  const btnLabel=(!window.KRISHN_API_CONNECTORS?.[apiId]&&window.KRISHN_API_CATALOG_STATUS!=="loaded")?"…":"Connect";
  const sub=connected?(mine?.source==="server"?"Connected by KRISHN STUDIO":"Connected with your account"):x[3];
  const right=connected?'<span class="cnchev" aria-hidden="true">›</span>':'<button class="cnlink" type="button" data-n="'+x[0]+'" aria-label="Connect '+x[0]+'">'+btnLabel+'</button>';
@@ -1916,7 +1927,7 @@ const IC_BR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke=
 function paintCN(){
  const q=$("#cnq").value.trim().toLowerCase();
  const matches=x=>!q||x[0].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)||(x[7]||"").toLowerCase().includes(q);
- const isConnected=x=>cnMine.has(x[6]||x[5])||cnOn.has(x[0]);
+ const isConnected=x=>cnMine.has(x[6]||x[5]);
  const all=CN.flatMap(group=>group[1]).filter(matches);
  const connected=all.filter(isConnected);
  let h="";
@@ -1932,19 +1943,14 @@ function paintCN(){
  $("#cnl").querySelectorAll(".cn-logo").forEach(img=>{img.addEventListener("error",()=>{img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false},{once:true})});
 }
 function setView(v){cnView="all";$("#cn").classList.remove("detail");window.KRISHN_CONNECTOR_TITLE="";document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=false;$("#cnc").hidden=false;$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnt2").textContent="Connectors";$("#cnb").onclick=()=>closeCN(true);paintCN();$("#cnl").scrollTop=0}
-async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json();cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));paintCN()}catch(e){}}
+async function loadMine(){try{const res=await window.KRISHN_API.request("/v1/connectors/mine",{method:"GET"});const payload=await res.json().catch(()=>({}));if(!res.ok)throw new Error(payload.error?.message||"Could not check connections");cnMine.clear();(payload.data||[]).forEach(x=>cnMine.set(x.id,x));cnMineState="loaded";paintCN()}catch(e){if(cnMineState!=="loaded")cnMineState="error";paintCN();window.KRISHN_UI?.note(e.message||"Could not check connections")}}
 async function loadCatalog(){try{const api=window.KRISHN_API;if(!api)return;const res=window.KRISHN_AUTH?.clerk?.session?await api.request("/v1/connectors",{method:"GET"}):await api.publicGet("/v1/connectors");if(!res.ok)return;const payload=await res.json(),map={};(payload.data||[]).forEach(x=>{map[x.id]=x});window.KRISHN_API_CONNECTORS=map;window.KRISHN_API_CATALOG_STATUS="loaded";paintCN()}catch(e){}}
-function openCN(){lastMv="";setView("all");loadCatalog();loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
+function openCN(){lastMv="";const _q=$("#cnq");if(_q)_q.value="";setView("all");loadCatalog();loadMine();cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition="";cnEl.hidden=cnk.hidden=false}
 (function(){const q=new URLSearchParams(location.search);if(q.has("connected")){const ok=q.get("connected")==="1";history.replaceState(null,"",location.pathname);setTimeout(()=>{openCN();toast(ok?"Connector connected":(q.get("msg")||"Connection failed"))},800)}})();
 function closeCN(anim){if(cnEl.hidden)return;const fin=()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=cnEl.style.transition="";cnk.style.opacity=cnk.style.transition=""};
  if(anim!==true){fin();return}cnEl.style.transition="transform .3s cubic-bezier(.4,0,.8,.4)";cnEl.style.transform="translateY(105%)";cnk.style.transition="opacity .3s";cnk.style.opacity="0";setTimeout(fin,310)}
 $("#cnq").oninput=debounce(paintCN);$("#cnx").onclick=()=>closeCN(true);cnk.onclick=()=>closeCN(true);
 $("#cnb").onclick=()=>closeCN(true);
-function updateConnectorState(name,verified){
- if(verified)cnOn.add(name);else cnOn.delete(name);
- clearTimeout(rt);paintCN();
- toast(verified?name+" API check passed":name+" API check did not pass");
-}
 
 function cnFull(build){$("#cn").classList.add("detail");document.querySelector("#cn .cnh").hidden=false;$("#cnsr").hidden=true;$("#cnc").hidden=true;$("#cnt2").textContent=window.KRISHN_CONNECTOR_TITLE||"Connector";$("#cnb").hidden=false;$("#cnx").hidden=true;$("#cnb").onclick=cnBackToList;const l=$("#cnl");l.innerHTML="";const wrap=document.createElement("div");wrap.className="cnd";l.append(wrap);l.scrollTop=0;build(wrap)}
 function cnBackToList(){setView("all")}
@@ -2019,10 +2025,10 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
    wrap.querySelector(".cnd-back").onclick=cnBackToList;
    wrap.querySelectorAll(".cnx-perm-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();wrap.querySelectorAll(".cnx-perm-menu").forEach(m=>m.remove());const menu=document.createElement("div");menu.className="cnx-perm-menu";["Allow","Ask","Never"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="Never"?"Deny":o;b.onclick=ev=>{ev.stopPropagation();permSet(btn.dataset.p,o);btn.dataset.v=o;btn.firstChild.textContent=(o==="Never"?"Deny":o)+" ";menu.remove();window.KRISHN_UI.note("Saved")};menu.append(b)});btn.parentElement.append(menu);setTimeout(()=>document.addEventListener("click",function h(){menu.remove();document.removeEventListener("click",h)}),0)});
    const add=wrap.querySelector('[data-a="add"]');if(add)add.onclick=()=>{if(config.oauth&&config.oauthReady)oauthGo();else window.KRISHN_UI.note("Disconnect first")};
-   wrap.querySelector('[data-a="test"]').onclick=async()=>{try{const r=await window.KRISHN_API.testConnector(connectorId);window.KRISHN_UI.note(r.ok?name+" connection is working.":name+" test failed: "+(r.message||r.status))}catch(e){window.KRISHN_UI.note(e.message||"Test failed")}};
+   wrap.querySelector('[data-a="test"]').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Testing…";try{const r=await window.KRISHN_API.testConnector(connectorId);if(r.ok)window.KRISHN_UI.note(name+" connection is working.");else if(r.needsReconnect||r.providerHttpStatus===401||r.status==="needs-credentials"){window.KRISHN_UI.note(name+" token is no longer valid. Disconnect and reconnect "+name+".");loadMine()}else window.KRISHN_UI.note(name+" test failed"+(r.providerHttpStatus?" (HTTP "+r.providerHttpStatus+")":"")+": "+(r.message||r.status||"unknown error"))}catch(err){window.KRISHN_UI.note(err.message||"Test failed")}finally{b.disabled=false;b.textContent="Test connection"}};
    const disc=wrap.querySelector('[data-a="disc"]');if(disc)disc.onclick=()=>window.KRISHN_UI.ask("Disconnect "+name+"?","Your saved token will be deleted.","Disconnect",true,async()=>{
      try{const res=await window.KRISHN_API.request("/v1/connectors/"+connectorId+"/connect",{method:"DELETE"});if(!res.ok)throw new Error("Could not disconnect");
-       cnMine.delete(connectorId);cnOn.delete(name);cnBackToList();window.KRISHN_UI.note(name+" disconnected");
+       cnMine.delete(connectorId);cnBackToList();window.KRISHN_UI.note(name+" disconnected");
      }catch(e){window.KRISHN_UI.note(e.message||"Could not disconnect")}});
    return;
   }
@@ -2135,7 +2141,7 @@ window.KRISHN_SYNC_SETTINGS=async function(){
   try{localStorage.setItem(window.KRISHN_LS("v2"),JSON.stringify(X))}catch(e){}
   if(X.full){u.full=X.full;u.name=X.first||String(X.full).split(" ")[0]}if(X.handle)u.handle=X.handle;
   if(typeof applyUser==="function")applyUser();
-  const sg=$("#sg");if(sg&&X.sugg===false)sg.hidden=true;
+  const sg=$("#sg");if(sg&&X.sugg===false)sg.hidden=true;const sg0=$("#sg0");if(sg0&&X.sugg===false)sg0.hidden=true;
   return {remote,empty:false};
  }catch(e){return null}
 }; 
@@ -2342,7 +2348,7 @@ function btn(label,cls,on,icon){const b=E("button","pb "+(cls||""),(icon?sv(icon
 const card=h=>E("div","pcd",h);
 const banner=(h,w)=>E("div","bn"+(w?" w":""),h);
 const note2=t=>E("div","nt",esc(tr(t)));
-function seg(opts,cur,on){const d=E("div","seg");opts.forEach(o=>{const b=E("button",o===cur?"on":"",esc(tr(o)));b.onclick=()=>on(o);d.append(b)});return d}
+function seg(opts,cur,on){const d=E("div","seg");opts.forEach(o=>{const b=E("button",o===cur?"on":"",esc(tr(o)));b.onclick=e=>{e.stopPropagation();on(o)};d.append(b)});return d}
 function empty(k,t,act){const d=E("div","emp",sv(k||"folder")+esc(tr(t)));if(act)d.append(act);return d}
 function kv(k,v){return E("div","kv",`<span>${esc(tr(k))}</span><b>${esc(tr(v))}</b>`)}
 function pick(title,opts,cur,cb){sheet(title,b=>{opts.forEach(o=>{const lbl=Array.isArray(o)?o[0]:o,sub=Array.isArray(o)?o[1]:"";const r=E("button","row pr two"+(lbl===cur?" on":""),`<span class="rt"><b>${esc(tr(lbl))}</b>${sub?`<small>${esc(tr(sub))}</small>`:""}</span>${sv("check").replace("<svg",'<svg class="rk"')}`);r.onclick=()=>{shut();cb(lbl)};b.append(r)})})}
@@ -2387,7 +2393,7 @@ function pProfile(b){
 function pPrefs(b){
  b.append(pickRow("Language","lang",["English","हिन्दी"],"English",{icon:"web",sub:"Interface language. Chat replies always match your message language.",cb:()=>{if(window.KRISHN_APPLY_LANG)window.KRISHN_APPLY_LANG()}}));
  b.append(sl("Chat"));
- b.append(tog("Chat suggestions","Suggested prompts in project chat","sugg",true,v=>{const sg=$("#sg");if(sg)sg.hidden=!v}));
+ b.append(tog("Chat suggestions","Suggested prompts in project chat","sugg",true,v=>{const sg=$("#sg");if(sg)sg.hidden=!v;const sg0=$("#sg0");if(sg0)sg0.hidden=!v}));
  b.append(sl("Credits"));
  b.append(tog("Warn before credits run out","Ask before a build that would use your last credits","cbr",true));
  b.append(sl("Notifications & sound"));
@@ -2421,7 +2427,7 @@ function pInstr(key,who){return b=>{b.append(note2("Rules and preferences "+who+
 
 // --- Skills (account + workspace) ---
 function pSkills(key,who,admin){return(b,f)=>{const list=g(key,[]);b.append(note2("Reusable skills "+who+". KRISHN STUDIO loads a skill when it matches the task."+(admin?" Managing workspace skills needs admin or owner access.":"")));f.act=null;$("#pga").hidden=false;$("#pga").textContent="New";$("#pga").onclick=()=>edit();
- const edit=sk=>push(sk?"Edit skill":"New skill",(bb)=>{const d=sk?{...sk}:{id:rid(),name:"",desc:"",body:""};bb.append(fld("Name",d.name,{ph:"e.g. Release notes",on:v=>d.name=v}),fld("When to use it",d.desc,{ph:"One line that tells KRISHN STUDIO when to use this",on:v=>d.desc=v}),fld("Instructions",d.body,{area:1,ph:"Step-by-step instructions…",on:v=>d.body=v}));
+ const edit=sk=>push(sk?"Edit skill":"New skill",(bb)=>{const d=sk?{...sk}:{id:rid(),name:"",desc:"",body:""};bb.append(fld("Name",d.name,{ph:"e.g. Release notes",on:v=>d.name=v}),fld("When to use it",d.desc,{ph:"When should this skill be used?",on:v=>d.desc=v}),fld("Instructions",d.body,{area:1,ph:"Step-by-step instructions…",on:v=>d.body=v}));
   bb.append(btn("Save skill","w",()=>{const nm=bb.querySelectorAll(".fi")[0].value.trim();d.name=nm;d.desc=bb.querySelectorAll(".fi")[1].value.trim();d.body=bb.querySelectorAll(".fi")[2].value;if(!nm){note("Give the skill a name");return}const l2=g(key,[]),i=l2.findIndex(x=>x.id===d.id);if(i>=0)l2[i]=d;else l2.unshift(d);st(key,l2);aud((sk?"Updated":"Created")+" skill "+nm);pop();refresh()}));if(sk)bb.append(btn("Delete skill","d w",()=>ask("Delete skill?",sk.name,"Delete",true,()=>{st(key,g(key,[]).filter(x=>x.id!==sk.id));pop();refresh()})))});
  if(!list.length)b.append(empty("skl","No skills yet. Tap New to add one."));
  list.forEach(sk=>{const r=navRow("skl",sk.name,{sub:sk.desc||"No description",on:()=>edit(sk)});b.append(r)})}}
@@ -2449,7 +2455,7 @@ function pPerms(b){b.append(note2("Choose whether KRISHN STUDIO acts without ask
 const permOf=n=>g("perm_"+n,(PERMS.find(p=>p[0]===n)||[0,"Ask each time"])[1]);
 
 // map Account-settings rows to their screens
-const ACCSCR={0:["Profile",pProfile],Preferences:["Preferences",pPrefs],Security:["Security",pSecurity],Instructions:["Instructions",pInstr("ins_acc","only you")],Skills:["Skills",pSkills("skl_acc","only you can use",false)],Memory:["Memory",pMemory],Browsers:["Browsers",pBrowsers],"Channels & apps":["Channels & apps",pChannels],Permissions:["Permissions",pPerms]};
+const ACCSCR={0:["Profile",pProfile],Preferences:["Preferences",pPrefs],Security:["Security",pSecurity],Instructions:["Instructions",pInstr("ins_acc","that only you can see")],Skills:["Skills",pSkills("skl_acc","only you can use",false)],Memory:["Memory",pMemory],Browsers:["Browsers",pBrowsers],"Channels & apps":["Channels & apps",pChannels],Permissions:["Permissions",pPerms]};
 
 // ===== v2 workspace screens =====
 const pEmpty=(k,text,label,fn)=>b=>{b.append(empty(k,text,label?btn(label,"w",fn):null))};
@@ -2609,15 +2615,15 @@ function pReferral(b){
 // --- Domains (workspace + project) ---
 function pDomains(key){return b=>{const list=g(key,[]);b.append(note2("Connect a domain you own. Add the DNS records at your registrar, then check status."));
  const l=fld("Domain","",{ph:"app.example.com"});const i=l.querySelector(".fi");b.append(l,btn("Add domain","w",()=>{const v=i.value.trim().toLowerCase();if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)){note("Enter a valid domain");return}if(list.some(x=>x.d===v)){note("Already added");return}list.push({d:v,s:"Pending DNS"});st(key,list);aud("Domain added: "+v);refresh()}));
- b.append(btn("Buy a domain","g w",()=>note("Domain purchase isn't connected yet"),"web"));
+ b.append(btn("Buy a domain","g w",()=>sheet("Buy a domain",s=>{s.append(note2("Coming soon. Domain purchase is not connected yet — nothing was bought. You can add a domain you already own above and check its DNS."))}),"web"));
  b.append(sl("Domains"));if(!list.length)b.append(empty("web","No domains yet."));
  list.forEach(x=>b.append(navRow("web",x.d,{sub:x.s,on:()=>sheet(x.d,s=>{s.append(banner("Point this domain at your host with an A or CNAME record at your DNS provider, then tap Check status. Custom domains for published projects are coming soon."),navRow("check","Check status",{chev:false,on:async()=>{shut();note("Checking DNS…");try{const r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(x.d)+"&type=A");const j=await r.json();const ok=!!(j.Answer&&j.Answer.length);x.s=ok?"DNS found":"No DNS record yet";st(key,list);note(ok?x.d+" resolves in DNS":x.d+" has no DNS record yet");refresh()}catch(e){note("DNS check failed. Try again.")}}}),navRow("trash","Remove domain",{cls:"red",chev:false,on:()=>{shut();st(key,list.filter(y=>y.d!==x.d));refresh()}}))})})))}}
 
 // --- Git ---
 function pGit(key){return b=>{
  b.append(note2("KRISHN STUDIO source code lives on GitHub. Every change goes through a branch and pull request."));
- b.append(navRow("git","KRISHN-STUDIO (frontend)",{sub:"github.com/shouryepratapsing/KRISHN-STUDIO",on:()=>openLink("https://github.com/shouryepratapsing/KRISHN-STUDIO","GitHub repository")}));
- b.append(navRow("git","KRISHN-STUDIO-API (backend)",{sub:"Private repository",on:()=>openLink("https://github.com/shouryepratapsing/KRISHN-STUDIO-API","GitHub repository")}));
+ b.append(navRow("git","KRISHN-STUDIO (frontend)",{sub:"github.com/shouryepratapsing/KRISHN-STUDIO",on:()=>sheet("KRISHN-STUDIO",s=>{s.append(note2("Frontend repository. The app you are using is built from this repo."),btn("Open on GitHub","g w",()=>openLink("https://github.com/shouryepratapsing/KRISHN-STUDIO","GitHub repository"),"git"),btn("Copy repo URL","w",()=>copy("https://github.com/shouryepratapsing/KRISHN-STUDIO","Copied"),"copy"))})}));
+ b.append(navRow("git","KRISHN-STUDIO-API (backend)",{sub:"Private repository",on:()=>sheet("KRISHN-STUDIO-API",s=>{s.append(note2("Backend repository (private). The production API runs as a Cloudflare Worker from this repo."),btn("Open on GitHub","g w",()=>openLink("https://github.com/shouryepratapsing/KRISHN-STUDIO-API","GitHub repository"),"git"),btn("Copy repo URL","w",()=>copy("https://github.com/shouryepratapsing/KRISHN-STUDIO-API","Copied"),"copy"))})}));
  b.append(note2("GitLab, Bitbucket and Azure DevOps sync are not connected yet."));
 }}
 
@@ -2972,7 +2978,7 @@ async function loadInboxNews(){if(_inboxLoaded)return;_inboxLoaded=true;
 }
 const readSet=new Set(g("inbox_read",[]));
 function updInbox(){window.KRISHN_UPD_INBOX=updInbox;const n=INBOX.filter(i=>!readSet.has(i.id)).length;const r=$('#pfl [data-k="inbox"]');if(!r)return;let em=r.querySelector("em.ct");if(!n){if(em)em.remove();return}if(!em){em=E("em","ct");r.insertBefore(em,r.querySelector(".c"))}em.textContent=n}
-function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.length&&stack[stack.length-1].fn===pInbox)refresh()});b.append(seg(["Inbox","What's new"],f.tab,v=>{f.tab=v;refresh()}));
+function pInbox(b,f){f.tab=f.tab||"Inbox";loadInboxNews().then(()=>{if(stack.length&&stack[stack.length-1].fn===pInbox)refresh()});b.append(seg(["Inbox","What's new"],f.tab,v=>{f.tab=v;const t=$("#pgt");if(t)t.textContent=tr(v);refresh()}));
  if(f.tab==="Inbox"){if(!INBOX.length)b.append(empty("inbox","You're all caught up."));INBOX.forEach(i=>{const un=!readSet.has(i.id);const r=navRow(null,i.t,{sub:i.s+" · "+i.d,chev:false,on:()=>{readSet.add(i.id);st("inbox_read",[...readSet]);updInbox();if(i.go)push("Get free credits",pReferral);else refresh()}});if(un)r.insertAdjacentHTML("afterbegin",'<span class="dot"></span>');b.append(r)});if(INBOX.some(i=>!readSet.has(i.id)))b.append(btn("Mark all as read","g w",()=>{INBOX.forEach(i=>readSet.add(i.id));st("inbox_read",[...readSet]);updInbox();refresh()}))}
  else NEWS.forEach(n=>b.append(card(`<b>${esc(n[0])}</b><small>${esc(n[1])}</small>`)))}
 
@@ -2997,7 +3003,7 @@ function pAbuse(b){b.append(fld("What are you reporting?","",{ph:"Paste the URL"
 function pStatus(b){
  const api=window.KRISHN_AUTH?.apiBaseUrl||"https://krishn-studio-api.shouryepratapsingh.workers.dev";
  const rows={};["App","API","AI generation","Credits"].forEach(n=>{const r=E("div","stt");r.innerHTML="<i></i>"+n+"<span>Checking…</span>";rows[n]=r;b.append(r)});
- const set=(n,ok,label)=>{rows[n].querySelector("span").textContent=label;rows[n].querySelector("i").style.background=ok?"#8e8e93":"#ff453a"};
+ const set=(n,ok,label)=>{rows[n].querySelector("span").textContent=label;rows[n].querySelector("i").style.background=ok?"#30d158":"#ff453a"};
  set("App",true,"Operational");
  fetch(api+"/health").then(r=>{set("API",r.ok,r.ok?"Operational":"Degraded");set("AI generation",r.ok,r.ok?"Operational":"Degraded");set("Credits",r.ok,r.ok?"Operational":"Degraded")}).catch(()=>{set("API",false,"Unreachable");set("AI generation",false,"Unreachable");set("Credits",false,"Unreachable")});
 }
@@ -3005,11 +3011,11 @@ function pDocs(b){b.append(E("div","faq",DOCS.map(x=>`<details><summary>${esc(x[
 function pLegal(n){return b=>{const d=LEGAL[n]||[n,"This page is being prepared."];b.append(E("div","doc",`<h3>${esc(d[0])}</h3><p>${esc(d[1])}</p>`))}}
 const PROMPTS=[["Website","A landing page for a coffee shop with a menu, hours and a map"],["Website","A portfolio site for a photographer with a masonry gallery"],["Video","A 15 second paper-cut ad for a chai shop"],["Website","A pricing page with three tiers and a monthly/yearly toggle"],["Video","A paper-cut birthday wish video"],["Website","An online store for a clothing shop"]];
 function pPrompts(b){b.append(note2("Tap a prompt to drop it into the prompt box."));PROMPTS.forEach(([t,p])=>b.append(navRow(null,p,{sub:t,on:()=>{closePages();shut();go(0);setG(GT,t);ta.value=p;ta.focus()}})))}
-function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
+function docsSheet(){sheet("Documentation",b=>{b.append(navRow("book","Documentation",{on:()=>{shut();LINKS.docs?openLink(LINKS.docs):push("Documentation",pDocs)}}),navRow("sparkle","Prompts",{on:()=>{shut();push("Prompts",pPrompts)}}),navRow("shd","Terms & privacy",{on:()=>{shut();push("Terms & privacy",pLegal("Terms & privacy"))}}),navRow("bell","Changelog",{on:()=>{shut();push("What's new",pInbox);stack[stack.length-1].tab="What's new";refresh()}}),navRow("sec","Security",{on:()=>{shut();push("Security",pLegal("Security"))}}),navRow("flag","Platform rules",{on:()=>{shut();push("Platform rules",pLegal("Platform rules"))}}))})}
 
 // appearance: theme + dashboard background
 function setTheme(m){st("tmode",m);if(m==="system"){try{localStorage.removeItem("theme")}catch(e){}theme(matchMedia("(prefers-color-scheme:dark)").matches,false);const _ap=$("#ap");if(_ap)_ap.textContent=tr("System")}else theme(m==="dark",true)}
-function appearanceSheet(){sheet("Appearance",b=>{const m=g("tmode",tg.getAttribute("aria-checked")==="true"?"dark":"light");b.append(sl("Theme"),seg(["Light","Dark","System"],m.charAt(0).toUpperCase()+m.slice(1),v=>{setTheme(v.toLowerCase());appearanceSheet()}),sl("Dashboard background"));[["None",""],["Aurora","aurora"],["Dusk","dusk"],["Mint","mint"]].forEach(([n,k])=>{const r=E("button","row pr"+((g("bg","")===k)?" on":""),esc(n)+sv("check").replace("<svg",'<svg class="rk"'));r.onclick=()=>{st("bg",k);document.body.dataset.bg=k;appearanceSheet()};b.append(r)})})}
+function appearanceSheet(){sheet("Appearance",b=>{const m=g("tmode",tg.getAttribute("aria-checked")==="true"?"dark":"light");b.append(sl("Theme"),seg(["Light","Dark","System"],m.charAt(0).toUpperCase()+m.slice(1),v=>{setTheme(v.toLowerCase());appearanceSheet()}),sl("Dashboard background"));[["None",""],["Aurora","aurora"],["Dusk","dusk"],["Mint","mint"]].forEach(([n,k])=>{const r=E("button","row pr"+((g("bg","")===k)?" on":""),esc(n)+sv("check").replace("<svg",'<svg class="rk"'));r.onclick=e=>{e.stopPropagation();st("bg",k);document.body.dataset.bg=k;appearanceSheet()};b.append(r)})})}
 tg.addEventListener("click",()=>st("tmode",tg.getAttribute("aria-checked")==="true"?"dark":"light"));
 document.body.dataset.bg=g("bg","");
 if(g("tmode")==="system"){theme(matchMedia("(prefers-color-scheme:dark)").matches,false);const _ap=$("#ap");if(_ap)_ap.textContent=tr("System")}
@@ -3018,7 +3024,7 @@ try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{if(g
 // profile tab rows
 $("#pfl").addEventListener("click",e=>{if(e.target.closest(".ph")){push("Profile",pProfile);return}const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
  if(k==="inbox")push("Inbox",pInbox);
- else if(k==="bell"){push("Inbox",pInbox);stack[stack.length-1].tab="What's new";refresh()}
+ else if(k==="bell"){push("What's new",pInbox);stack[stack.length-1].tab="What's new";refresh()}
  else if(k==="gift")push("Get free credits",pReferral);
  else if(k==="help")supportSheet();
  else if(k==="book")docsSheet();
@@ -3030,7 +3036,7 @@ $("#pfl").addEventListener("click",e=>{const b=e.target.closest('[data-k="appear
 updInbox();
 
 // ===== v2 library: search, filters, pins, ⋯ menus, project + template demos =====
-const FLT=["All","Recents","Created by me","Shared with me"];
+const FLT=["All","Recents","Favorites","Created by me","Shared with me"];
 let flt=g("flt","All");
 const TPD=["landing","dash","portfolio"];
 const tplRemoved=()=>g("tplrm",[]);
@@ -3039,7 +3045,7 @@ const TP=()=>LB.s.map((s,i)=>({id:"t"+i,name:s[0],sub:s[1],w:s[2],demo:TPD[i]||"
 // header search button (+ stays where it was)
 {const ra=E("div","ra"),plus=$("#plus"),sb=E("button","srb");sb.setAttribute("aria-label","Search");sb.innerHTML=sv("search");plus.before(ra);ra.append(sb,plus);sb.onclick=()=>palette()}
 // filter chips under the Projects / Saved tabs
-const fl=E("div","flt");fl.id="flt";FLT.forEach(n=>{const c=E("button","chip",esc(n));c.dataset.f=n;c.onclick=()=>{flt=n;st("flt",n);paintLB()};fl.append(c)});$(".lt").after(fl);
+const fl=E("div","flt");fl.id="flt";FLT.forEach(n=>{const c=E("button","chip",esc(n));c.dataset.f=n;c.onclick=e=>{e.stopPropagation();flt=n;st("flt",n);paintLB()};fl.append(c)});$(".lt").after(fl);
 
 const cardH=(o,tpl)=>`<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[o.w]||WF[0]}</svg>${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b>${esc(o.name)}</b><small>${esc(o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`;
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
@@ -3047,7 +3053,7 @@ paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".l
   lgEl.innerHTML=chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(last?last.content:"")}</small></span><time>${when}</time></button>`}).join("");
   if(!chats.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
   lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
- else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+ else if(lt==="p"){let list=PR.slice();if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
   lgEl.innerHTML=list.map(p=>cardH(p)).join("");if(!list.length){const e=empty("folder",flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter");e.style.gridColumn="1/-1";lgEl.append(e)}lc.textContent=""}
  else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=uiLang()==="hi"?(t.length+" शुरुआती टेम्पलेट (डेमो) · प्रोजेक्ट शुरू करने के लिए रीमिक्स करो"):(t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project")}};
 
@@ -3076,9 +3082,9 @@ function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(
    navRow("star","Remove from Saved",{cls:"red",chev:false,on:()=>{shut();st("tplrm",[...tplRemoved(),t.name]);paintLB()}}))})}
 
 // search / command palette (Library search button, Ctrl/Cmd+K)
-function palette(){sheet("Search",b=>{const w=E("label","cmk",sv("search")+'<input placeholder="Search projects and pages…" autocomplete="off">');const out=E("div");b.append(w,out);const i=w.querySelector("input");
+function palette(){sheet("Search",b=>{const w=E("label","cmk",sv("search")+'<input placeholder="Search chats, projects and pages…" autocomplete="off">');const out=E("div");b.append(w,out);const i=w.querySelector("input");
  const pages=[["Pages","Account settings",()=>openSP("acc"),"gear"],["Pages","Workspace settings",()=>openSP("ws"),"ws"],["Pages","Plans",()=>push("Plans",pPlans),"plan"],["Pages","Inbox",()=>push("Inbox",pInbox),"inbox"],["Pages","Get free credits",()=>push("Get free credits",pReferral),"gift"],["Pages","Appearance",appearanceSheet,"appearance"],["Actions","New project",()=>{go(0);ta.focus()},"plus"],["Actions","Log out",askLogout,"out"]];
- const draw=()=>{const q=i.value.toLowerCase().trim();out.innerHTML="";let last="";[...PR.map(p=>["Projects",p.name,()=>openProj(p),"folder"]),...pages].filter(x=>!q||x[1].toLowerCase().includes(q)).slice(0,30).forEach(x=>{if(x[0]!==last){out.append(sl(x[0]));last=x[0]}out.append(navRow(x[3],x[1],{chev:false,on:()=>{shut();x[2]()}}))});if(!out.children.length)out.append(empty("search","No results"))};i.oninput=draw;draw();setTimeout(()=>i.focus(),60)})}
+ const draw=()=>{const q=i.value.toLowerCase().trim();out.innerHTML="";let last="";let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}const chatRows=chats.map(c=>{const lastMsg=c.messages&&c.messages[c.messages.length-1];return["Chats",c.title||"Untitled chat",()=>{if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(c.id)},"chat",(c.title||"")+" "+(lastMsg?lastMsg.content:"")]});[...chatRows,...PR.map(p=>["Projects",p.name,()=>openProj(p),"folder",p.name]),...pages.map(x=>[...x,x[1]])].filter(x=>!q||String(x[4]||x[1]).toLowerCase().includes(q)).slice(0,30).forEach(x=>{if(x[0]!==last){out.append(sl(x[0]));last=x[0]}out.append(navRow(x[3],x[1],{chev:false,on:()=>{shut();x[2]()}}))});if(!out.children.length)out.append(empty("search","No results"))};i.oninput=draw;draw();setTimeout(()=>i.focus(),60)})}
 
 // shortcuts + Escape closes the top-most v2 layer first
 addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerCase()==="k"){e.preventDefault();palette();return}if(m&&e.key==="."){e.preventDefault();openSP("acc");return}
