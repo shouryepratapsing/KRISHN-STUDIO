@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-28.11",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-28.14",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -20,13 +20,13 @@
   fetch(location.pathname+"?krishn-check="+now,{cache:"no-store",headers:{"Cache-Control":"no-cache"}}).then(function(r){return r.text()}).then(function(t){
    var m=t.match(/krishn-build:([0-9.\-]+)/);if(!m)return;
    var latest=m[1],ld=latest.replace(/[^0-9]/g,"");
-   if(latest!==BUILD){
+   if(latest>BUILD){
     if(v!==ld)go(ld);
     else{var r0=Number(params().get("krishn-r")||0);if(!r0||now-r0>60000)go(ld,String(now))} // CDN served old HTML for latest v: bust, retry at most once a minute
     return;
    }
    var p=params();
-   if(v&&v!==DIGITS){p.set("v",DIGITS);p.delete("krishn-r");rewrite(p)}
+   if(v&&v!==DIGITS&&v<DIGITS){p.set("v",DIGITS);p.delete("krishn-r");rewrite(p)}
    else if(p.get("krishn-r")){p.delete("krishn-r");rewrite(p)}
   }).catch(function(){}).then(function(){busy=false});
  };
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.11 -->
+<!-- krishn-build:2026-12-28.14 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -4042,15 +4042,18 @@ function previewSafeHtml(html,project){
  // scroll offset, and swap known wrong-shop photos for verified car ones
  // on car projects — no rebuild needed to see the fix.
  const _pname=String((project&&(project.name||project.businessName))||"")+" "+String((project&&project.prompt)||"");
+ text=text.replace(/>([^<]*?)\b(?:KARO|KAR DO|BANAO|RAKHO|LIKHO|BADLO)\b\.?\s*</gi,(m,a)=>">"+a.replace(/\s+$/,"")+"<");
  text=text.replace(/<(a|button|span|p|div|li)\b[^>]*>\s*(?:ask for price|price on request|call for price)\s*(?:→|->)?\s*<\/\1>/gi,'<a href="#booking" style="font-weight:700;text-decoration:none">Book \u2192</a>').replace(/ask for price|price on request|call for price/gi,"Book now");
- if(/\bcar\b|garage|wash|detailing/i.test(_pname)){
+ const _isCar=/\bcar\b|garage|wash|detailing/i.test(_pname)||/car wash|detailing|foam wash/i.test(text.slice(0,20000));
+ {
    // Diverse verified car photos (Pexels curl-verified) + dedupe rotation:
    // same pic repeated was owner screenshot; allowed duplicates now rotate.
    const _car=["https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872152/pexels-photo-6872152.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872591/pexels-photo-6872591.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872601/pexels-photo-6872601.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6873189/pexels-photo-6873189.jpeg?auto=compress&cs=tinysrgb&w=1600"];
    const _key=u=>{const m=String(u).match(/(?:photo-[a-z0-9-]+|photos\/(\d+)\/)/i);return m?(m[1]?"pexels-"+m[1]:m[0]):u};
-   const _allowed=new Set(_car.map(_key));const _seen=new Set();let _cur=0;
-   const _next=()=>{for(let k=0;k<_car.length;k++){const c=_car[(_cur+k)%_car.length];if(!_seen.has(_key(c))){_cur=(_cur+k+1)%_car.length;_seen.add(_key(c));return c}}return _car[_cur++%_car.length]};
-   text=text.replace(/https?:\/\/(?:images\.unsplash\.com\/photo-[a-z0-9-]+[^"'\s)]*|images\.pexels\.com\/photos\/\d+\/[^"'\s)]+|picsum\.photos\/[^"'\s)]+|source\.unsplash\.com\/[^"'\s)]+)/gi,m=>{const k=_key(m);if(_allowed.has(k)&&!_seen.has(k)){_seen.add(k);return m}return _next()});
+   const _pool=_isCar?_car:[...new Set([...text.matchAll(/https?:\/\/(?:images\.unsplash\.com\/photo-[a-z0-9-]+[^"'\s)]*|images\.pexels\.com\/photos\/\d+\/[^"'\s)]+)/gi)].map(m=>m[0]))];
+   const _allowed=new Set(_pool.map(_key));const _seen=new Set();let _cur=0;
+   const _next=()=>{for(let k=0;k<_pool.length;k++){const c=_pool[(_cur+k)%_pool.length];if(!_seen.has(_key(c))){_cur=(_cur+k+1)%_pool.length;_seen.add(_key(c));return c}}return _pool.length?_pool[_cur++%_pool.length]:null};
+   text=text.replace(/https?:\/\/(?:images\.unsplash\.com\/photo-[a-z0-9-]+[^"'\s)]*|images\.pexels\.com\/photos\/\d+\/[^"'\s)]+|picsum\.photos\/[^"'\s)]+|source\.unsplash\.com\/[^"'\s)]+)/gi,m=>{const k=_key(m);if(_allowed.has(k)&&!_seen.has(k)){_seen.add(k);return m}return _next()||m});
    text=text.replace(/add your phone number here|your phone number here/gi,"Book online — we will confirm your slot").replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi,"");
  }
  // Pill DOM repair (was CSS-only: hamburger-only stored header stayed
@@ -4064,12 +4067,12 @@ function previewSafeHtml(html,project){
    else if(/<nav\b[\s\S]*?<\/nav>/i.test(text)){let _done=false;text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>{if(_done)return "";_done=true;return _pill})}
    else if(/<body[^>]*>/i.test(text))text=text.replace(/<body[^>]*>/i,m=>m+_pill);
  })();
- if(/\bcar\b|garage|wash|detailing/i.test(_pname)&&!/krishn-hero-media/.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#123,#2563eb)"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop&crop=entropy" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block"></div>')}
+ if(_isCar&&!/krishn-hero-media/.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){const _heroPool=["https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600"];const _heroSrc=_heroPool.find(u=>!text.includes(u.split("?")[0]))||_heroPool[0];text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#101318,#2563eb)"><img src="'+_heroSrc+'" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block;opacity:1;visibility:visible"></div>')}
  const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
  +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
  +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
  +'header a,nav a{white-space:nowrap;font-size:14px}.krishn-pill-book{background:#fff!important;color:#111!important}.krishn-pill-brand,.krishn-pill-links a{color:#fff!important}img{max-width:100%;object-fit:cover}'
- +'.krishn-pill-brand,.krishn-pill-book{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center}#krishn-pill button{display:none!important}section{padding-block:clamp(36px,6vw,60px)!important;margin-block:0!important}section:not(.hero):not([class*="hero"]){min-height:0!important}.krishn-library-component{padding-block:clamp(28px,5vw,44px)!important;margin:0 auto!important;min-height:0!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
+ +'.hero,[class*="hero"],section:first-of-type{opacity:1!important;transform:none!important;visibility:visible!important}.krishn-hero-media{background:linear-gradient(135deg,#101318,#2563eb)!important}.krishn-hero-media img{opacity:1!important;visibility:visible!important;display:block!important;min-height:280px}.krishn-pill-brand,.krishn-pill-book{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center}#krishn-pill button{display:none!important}section{padding-block:clamp(36px,6vw,60px)!important;margin-block:0!important}section:not(.hero):not([class*="hero"]){min-height:0!important}.krishn-library-component{padding-block:clamp(28px,5vw,44px)!important;margin:0 auto!important;min-height:0!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
  +'</style>';
  text=text.replace(/<style id="krishn-preview-chrome-fix">[\s\S]*?<\/style>/i,"");
  text=/<\/head>/i.test(text)?text.replace(/<\/head>/i,_chromeFix+"</head>"):_chromeFix+text;
