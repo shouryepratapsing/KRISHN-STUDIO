@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.07 -->
+<!-- krishn-build:2026-12-28.08 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.07";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.08";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -3914,6 +3914,24 @@ window.addEventListener("krishn:project-edit-request",async event=>{
 // and booking date/time must be usable text/select, not native pickers.
 function previewSafeHtml(html,project){
  let text=String(html||"").replace(/<base\b[^>]*>/gi,"");
+ // Existing-project preview repair (owner screenshot 2026-12-28): huge
+ // oval floating header overlapped Services and a clothes-shop/OPEN-sign
+ // photo sat on a car site. Override chrome to a small one-row pill with
+ // scroll offset, and swap known wrong-shop photos for verified car ones
+ // on car projects — no rebuild needed to see the fix.
+ const _pname=String((project&&(project.name||project.businessName))||"")+" "+String((project&&project.prompt)||"");
+ if(/\bcar\b|garage|wash|detailing/i.test(_pname)){
+   const _car=["photo-1607860108855-64acf2078ed9","photo-1520340356584-f9917d1eea6f","photo-1552519507-da3b142c6e3d","photo-1503376780353-7e6692767b70","photo-1494976388531-d1058494cdd8","photo-1583121274602-3e2820c69888"];
+   let _i=0;text=text.replace(/images\.unsplash\.com\/(photo-[a-z0-9-]+)/gi,(m,id)=>_car.includes(id)?m:"images.unsplash.com/"+_car[_i++%_car.length]);
+ }
+ const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
+ +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
+ +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
+ +'header a,nav a{white-space:nowrap;font-size:14px}img{max-width:100%;object-fit:cover}'
+ +'@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}header nav a:not(:last-child),body>nav>a:not(:first-child):not(:last-child){display:none!important}}'
+ +'</style>';
+ text=text.replace(/<style id="krishn-preview-chrome-fix">[\s\S]*?<\/style>/i,"");
+ text=/<\/head>/i.test(text)?text.replace(/<\/head>/i,_chromeFix+"</head>"):_chromeFix+text;
  if(text.includes("krishn-preview-bridge"))return text;
  const pid=project?(project.serverProjectId||project.id||""):"";
  // Injected into the sandboxed preview iframe. Root cause of the QA
