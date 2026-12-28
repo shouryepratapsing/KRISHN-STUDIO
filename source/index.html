@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.06 -->
+<!-- krishn-build:2026-12-28.07 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1067,7 +1067,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.06";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.07";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1222,7 +1222,7 @@ window.KRISHN_APPLY_LANG=applyLang;
 window.KRISHN_CLEAR_LOCAL=all=>{try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k==="v2"||k.startsWith("v2:")||k==="krishn-chats"||k.startsWith("krishn-chats:")))keys.push(k)}keys.forEach(k=>{if(all||k===window.KRISHN_LS("v2")||k===window.KRISHN_LS("krishn-chats"))localStorage.removeItem(k)});if(all){localStorage.removeItem("theme");localStorage.removeItem("krishn-last-user")}}catch(e){}};
 // Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
 // for a newer build and reloads itself once instead of running old code.
-try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.reload()}}).catch(()=>{})}catch(e){}
+try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.replace(location.pathname+"?v="+m[1].replace(/[^0-9]/g,""))}}).catch(()=>{})}catch(e){}
 // Demo user: replace with the logged-in user's name, handle, avatar and credits.
 const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
@@ -1684,7 +1684,7 @@ function showWebsiteQuestions(prompt,model,mode,dimension){
  askNext();
 }
 window.KRISHN_WEBSITE_QUESTIONS=websiteQuestions;
-// ---- Video pipeline (build 2026-12-28.06) ----
+// ---- Video pipeline (build 2026-12-28.07) ----
 // Contract: API data.videoSpec={version:1,title,durationSec,aspect,template,
 // source,scenes:[{start,end,headline,sub,caption,bg,accent,shape,transition}],
 // audio:{style,tempo},edit:{trimStart,trimEnd,filter,overlayText},
@@ -2318,7 +2318,7 @@ window.KRISHN_JOB_RECORDS=loadJobRegistry;
 function paintJobStage(stage,events){
  const rows=document.querySelectorAll(".ai-pending .gen-step");if(!rows.length)return;
  const isVideo=document.querySelector(".ai-pending")?.dataset.mode==="Video";
- const map=isVideo?{queued:0,understanding:0,memory:0,plan:1,"video-plan":1,script:1,scenes:2,workers:2,generating:2,captions:2,audio:2,judges:3,quality:3,repair:3,testers:4,generated:5,rendering:5,"video-spec":5,"preview-ready":6}:{queued:0,understanding:0,memory:0,plan:1,skills:2,components:3,generating:4,generated:5,quality:5,repair:5,"preview-ready":6};
+ const map=isVideo?{queued:0,understanding:0,memory:0,plan:1,"video-plan":1,script:1,scenes:2,workers:2,generating:2,captions:2,audio:2,judges:3,quality:3,repair:3,testers:4,generated:5,rendering:5,"video-spec":5,"preview-ready":6}:{queued:0,understanding:0,memory:0,plan:1,components:2,skills:3,generating:4,generated:5,quality:5,repair:5,"preview-ready":6};
  // Monotonic: server stage is truth, highlight never moves backwards
  // (skills/components event order used to make it lag Library status).
  const card=document.querySelector(".ai-pending");
@@ -2408,11 +2408,12 @@ function deliverJobResult(rec,job){
 function appendJobRetryButton(jobId){
  if(hasJobRetryButton(jobId))return null;
  const wrap=el("div","ca");wrap.dataset.jobRetry=jobId;const b=el("button","clarify-submit","Retry build");b.type="button";
- b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";add("a","Retry failed: "+(e.message||"unknown error"))}};
+ b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";if(e?.stillRunning||e?.name==="AbortError"){b.textContent="Building… check Library";ensureJobPoller()}else if(!chatHistory.some(m=>m.role==="assistant"&&(m.content||"").includes(e.message||"\0")))add("a","Retry failed: "+(e.message||"unknown error"))}};
  wrap.append(b);cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;return wrap;
 }
 function addJobRetryMessage(jobId,message){
  if(hasJobRetryButton(jobId))return;
+ if(chatHistory.some(m=>m.role==="assistant"&&(m.content||"").startsWith(message))){appendJobRetryButton(jobId);return}
  add("a",message+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).");
  appendJobRetryButton(jobId);
 }
@@ -2433,6 +2434,9 @@ function ensureJobPoller(){
  _jobPollTimer=setInterval(()=>{const pending=loadJobRegistry().some(x=>!x.delivered&&["queued","running"].includes(x.status));
   if(pending)window.KRISHN_CHECK_PENDING_JOBS();else{clearInterval(_jobPollTimer);_jobPollTimer=null}},5000);
 }
+// App band karke wapas kholna / net wapas aana: turant resume check.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()});
+addEventListener("online",()=>{if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()});
 window.KRISHN_CHECK_PENDING_JOBS=async function(){
  if(_jobChecking||!window.KRISHN_API?.listJobs||!window.KRISHN_AUTH?.clerk?.session)return;
  _jobChecking=true;
@@ -2449,7 +2453,7 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
    window.KRISHN_JOB_UPDATE(job);
    if((job.status==="queued"||job.stale)&&window.KRISHN_API.advanceJob&&!window._krishnDriving?.has(rec.jobId)){
     window._krishnDriving=window._krishnDriving||new Set();window._krishnDriving.add(rec.jobId);
-    window.KRISHN_API._driveJob(rec.jobId,null).then(j=>{const r=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;deliverJobResult(r,j)}).catch(e=>{if(e?.jobId){upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(e.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});clearRestoredJobCard(rec.jobId);const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build failed: "+(e.message||"The generation request failed."))}}).finally(()=>{window._krishnDriving.delete(rec.jobId);if(typeof paintLB==="function")paintLB()});
+    window.KRISHN_API._driveJob(rec.jobId,null).then(j=>{const r=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;deliverJobResult(r,j)}).catch(e=>{if(e?.stillRunning||e?.name==="AbortError"){ensureJobPoller()}else if(e?.jobId){upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(e.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});clearRestoredJobCard(rec.jobId);const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build failed: "+(e.message||"The generation request failed."))}}).finally(()=>{window._krishnDriving.delete(rec.jobId);if(typeof paintLB==="function")paintLB()});
     continue;
    }
    if(job.status==="done")deliverJobResult(rec,job);
@@ -4339,18 +4343,30 @@ applyLang();
      await Promise.race([drive,new Promise(r=>setTimeout(r,1200))]);
     }
     await drive.catch(()=>{});
-    const job=finalJob||await this.getJob(jobId).catch(()=>null);
+    let job=finalJob||await this.getJob(jobId).catch(()=>null);
+    // Phone sleep/network drop kills the long advance fetch (Failed to
+    // fetch) while the server job keeps running. Never call that failed:
+    // keep polling, and re-advance once if it goes stale.
+    let reAdvanced=false;
+    while((!job||["queued","running"].includes(job.status))&&Date.now()<deadline){
+     if(signal?.aborted)break;
+     if(job?.stale&&!reAdvanced){reAdvanced=true;this.advanceJob(jobId).then(j=>{finalJob=j}).catch(()=>{})}
+     await new Promise(r=>setTimeout(r,2500));
+     job=finalJob||await this.getJob(jobId).catch(()=>job);
+     if(job&&window.KRISHN_JOB_UPDATE)window.KRISHN_JOB_UPDATE(job);
+    }
     if(job&&window.KRISHN_JOB_UPDATE)window.KRISHN_JOB_UPDATE(job);
     if(job?.status==="done"){const r=job.result||{};if(!r.videoSpec&&(typeof r.html!=="string"||!r.html.includes("</html>")))throw new Error("Build API returned invalid result. Nothing was saved.");return job}
     if(job?.status==="failed"){const e=new Error(job.error?.message||"Build failed.");e.code=job.error?.code;e.jobId=jobId;throw e}
-    if(driveError)throw driveError;
+    if(driveError&&job&&["queued","running"].includes(job.status)){const e=new Error("Build is still running in the background. It will appear in Library when ready — no need to retry.");e.name="AbortError";e.jobId=jobId;e.stillRunning=true;throw e}
+    if(driveError&&!job)throw driveError;
     const e=new Error("Build is still running in the background. Reopen the app or check Library for progress.");e.name="AbortError";e.jobId=jobId;throw e},
    async _pollJob(jobId,signal){return this._driveJob(jobId,signal)},
    async retryJob(jobId){return this._driveJob(jobId,null,async()=>{const response=await this.request("/v1/jobs/"+encodeURIComponent(jobId)+"/retry",{method:"POST",body:"{}"});const payload=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(payload.error?.message||("Retry failed with HTTP "+response.status));e.code=payload.error?.code;e.jobId=jobId;throw e}return payload.data})},
    async generate(input,signal){
     // Background job first: POST creates the KV job, phone polls. Closing
     // the app no longer kills the build; reopening restores it.
-    const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal});
+    let response;try{response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal})}catch(e){if(e?.name==="AbortError")throw e;await new Promise(r=>setTimeout(r,2000));response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal})}
     const payload=await response.json().catch(()=>({}));
     if(payload.data?.html||payload.data?.videoSpec){if(payload.data.html&&!payload.data.html.includes("</html>")&&!payload.data.videoSpec)throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data}
     if(!response.ok||!payload.data?.jobId){const e=new Error((payload.error?.message||("Build API failed with HTTP "+response.status))+(payload.error?.code?" ["+payload.error.code+"]":""));e.code=payload.error?.code;e.category=payload.error?.category;e.status=response.status;throw e}
