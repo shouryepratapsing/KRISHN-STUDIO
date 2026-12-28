@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-28.14",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-28.15",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.14 -->
+<!-- krishn-build:2026-12-28.15 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1106,7 +1106,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.14";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.15";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -4067,10 +4067,13 @@ function previewSafeHtml(html,project){
    else if(/<nav\b[\s\S]*?<\/nav>/i.test(text)){let _done=false;text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>{if(_done)return "";_done=true;return _pill})}
    else if(/<body[^>]*>/i.test(text))text=text.replace(/<body[^>]*>/i,m=>m+_pill);
  })();
- if(_isCar&&!/krishn-hero-media/.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){const _heroPool=["https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600"];const _heroSrc=_heroPool.find(u=>!text.includes(u.split("?")[0]))||_heroPool[0];text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#101318,#2563eb)"><img src="'+_heroSrc+'" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block;opacity:1;visibility:visible"></div>')}
- const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
+ if(_isCar){text=text.replace(/featured vehicles|our vehicles|vehicle inventory|cars for sale|buy a car/gi,"Our Services").replace(/test drive/gi,"Book a wash")}
+ if(_isCar&&!/<h1\b/i.test(text)){const _b=String((project&&(project.name||project.businessName))||"Krishn Car Shop");text=text.replace(/<\/header>/i,'</header><section class="hero" id="top" style="padding:28px 20px 36px;max-width:1120px;margin:0 auto"><p class="krishn-hero-brand" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px">'+_b+'</p><h1 style="margin:0 0 14px">A cleaner car, without the wait</h1><p style="max-width:680px;line-height:1.65;margin:0 0 20px">Foam wash, polishing, detailing and interior cleaning done carefully, with simple online booking.</p><a href="#booking" style="display:inline-block;background:#111;color:#fff;padding:14px 24px;border-radius:999px;font-weight:800;text-decoration:none">Book now</a></section>')}
+ if(_isCar&&!/<h1\b[\s\S]*?<\/h1>\s*(?:<p[^>]*>[\s\S]*?<\/p>\s*)?<div class="krishn-hero-media"/i.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){const _heroPool=["https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600"];const _heroSrc=_heroPool.find(u=>!text.includes(u.split("?")[0]))||_heroPool[0];text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#101318,#2563eb)"><img src="'+_heroSrc+'" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block;opacity:1;visibility:visible"></div>')}
+ const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:104px}section,footer,div[id],h1[id],h2[id]{scroll-margin-top:104px}main{padding-top:8px}.krishn-library-component>*{margin-block:12px!important}section:empty{display:none!important}h1,h2,h3{color:inherit}'
  +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
  +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
+ +(/background(?:-color)?\s*:\s*(?:#fff|#f[0-9a-f]{5}|white|cream)/i.test(text)&&!/background(?:-color)?\s*:\s*(?:#0[0-9a-f]{5}|#1[0-9a-f]{5})/i.test(text)?'h1,h2,h3,h4{color:#14171d!important}':'')
  +'header a,nav a{white-space:nowrap;font-size:14px}.krishn-pill-book{background:#fff!important;color:#111!important}.krishn-pill-brand,.krishn-pill-links a{color:#fff!important}img{max-width:100%;object-fit:cover}'
  +'.hero,[class*="hero"],section:first-of-type{opacity:1!important;transform:none!important;visibility:visible!important}.krishn-hero-media{background:linear-gradient(135deg,#101318,#2563eb)!important}.krishn-hero-media img{opacity:1!important;visibility:visible!important;display:block!important;min-height:280px}.krishn-pill-brand,.krishn-pill-book{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center}#krishn-pill button{display:none!important}section{padding-block:clamp(36px,6vw,60px)!important;margin-block:0!important}section:not(.hero):not([class*="hero"]){min-height:0!important}.krishn-library-component{padding-block:clamp(28px,5vw,44px)!important;margin:0 auto!important;min-height:0!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
  +'</style>';
