@@ -244,6 +244,11 @@ textarea.fi{height:150px;padding:12px 14px;resize:none;line-height:1.4}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;font-size:15px}.kv span{color:var(--ink3)}.kv b{font-weight:600;word-break:break-all;text-align:right}
 .cod{margin:10px 8px;padding:14px;border-radius:16px;background:rgba(127,127,127,.1);box-shadow:0 0 0 1px var(--line);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:56vh;overflow:auto;user-select:text}
 .pvf{display:block;border:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--line);margin:10px auto;height:min(64vh,620px)}
+.pvfs{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column}
+.pvfs-bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(16,18,24,.92);color:#fff}
+.pvfs-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pvfs-close{flex:none;min-width:44px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#111;font-weight:700;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pvfs iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
 .shk{position:absolute;inset:0;z-index:100;background:rgba(0,0,0,.4);animation:fd .25s}
 .shs{position:absolute;left:0;right:0;bottom:0;z-index:101;max-height:82%;display:flex;flex-direction:column;border-radius:32px 32px 0 0;background:#262626;box-shadow:0 0 0 1px var(--line),0 -20px 50px -20px rgba(0,0,0,.6);padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));animation:sh .42s cubic-bezier(.2,.9,.3,1)}
 :root[data-theme="light"] .shs{background:#fff}
@@ -1101,7 +1106,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.11";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.12";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -4046,7 +4051,7 @@ function previewSafeHtml(html,project){
  const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
  +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
  +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
- +'header a,nav a{white-space:nowrap;font-size:14px}img{max-width:100%;object-fit:cover}'
+ +'header a,nav a{white-space:nowrap;font-size:14px}.krishn-pill-book{background:#fff!important;color:#111!important}.krishn-pill-brand,.krishn-pill-links a{color:#fff!important}img{max-width:100%;object-fit:cover}'
  +'section{padding-block:clamp(44px,7vw,84px)!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
  +'</style>';
  text=text.replace(/<style id="krishn-preview-chrome-fix">[\s\S]*?<\/style>/i,"");
@@ -4162,6 +4167,21 @@ window.KRISHN_OPEN_PROJECT_CHAT=function(p){
  const ci=$("#ci");ci.placeholder="Ask or edit "+p.name+"…";updateSendState();ci.focus();
 };
 function openProj(p){cur=p;push(()=>p.name,pProject)}
+function openFullPreview(html,project){
+ document.querySelectorAll(".pvfs").forEach(el=>el.remove());
+ const ov=E("div","pvfs");ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Full screen preview");
+ const bar=E("div","pvfs-bar");bar.append(E("b","",esc((project&&project.name)||"Preview")));
+ const close=E("button","pvfs-close","Close \u2715");close.setAttribute("aria-label","Close full screen preview");
+ const fr=E("iframe","");fr.setAttribute("sandbox","allow-scripts");fr.title="Full screen preview";fr.srcdoc=previewSafeHtml(html,project);
+ const prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
+ const done=()=>{ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",onKey);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+ const onKey=e=>{if(e.key==="Escape")done()};
+ close.onclick=done;document.addEventListener("keydown",onKey);
+ bar.append(close);ov.append(bar,fr);document.body.append(ov);
+ if(ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});
+ close.focus();
+}
+window.KRISHN_OPEN_FULL_PREVIEW=openFullPreview;
 function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Data","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
@@ -4180,7 +4200,7 @@ function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
   const chatB=btn(p.chatId?"Open linked chat":"Chat about this project","g w",()=>window.KRISHN_OPEN_PROJECT_CHAT(p),"chat");
   row.append(ta3,sendB);box.append(head,sub,row,status,chatB);b.append(box)}
  if(f.tab==="Preview"&&isVideo){b.append(createVideoPlayer(p));b.append(note2("Preview plays the real scenes on this device. Render & Download makes a real WebM file here — nothing is uploaded."))}
- else if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=previewSafeHtml(html,p);b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it — booking forms save to the Data tab.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ else if(f.tab==="Preview"){b.append(btn("Full screen","w",()=>openFullPreview(html,p),"eye"));const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=previewSafeHtml(html,p);b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it — booking forms save to the Data tab.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
  else if(f.tab==="Data"&&isVideo){b.append(note2("Video projects have no database. Scenes, captions and quality live in the video spec — see Code tab."))}
  else if(f.tab==="Data"){pData(b,f)}
  else if(f.tab==="Files"&&isVideo){const specJson=JSON.stringify(videoSpecForProject(p),null,2);
