@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-28.10",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-28.11",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.10 -->
+<!-- krishn-build:2026-12-28.11 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1101,7 +1101,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.10";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.11";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -4037,10 +4037,12 @@ function previewSafeHtml(html,project){
  // scroll offset, and swap known wrong-shop photos for verified car ones
  // on car projects — no rebuild needed to see the fix.
  const _pname=String((project&&(project.name||project.businessName))||"")+" "+String((project&&project.prompt)||"");
+ text=text.replace(/<(a|button|span|p|div|li)\b[^>]*>\s*(?:ask for price|price on request|call for price)\s*(?:→|->)?\s*<\/\1>/gi,'<a href="#booking" style="font-weight:700;text-decoration:none">Book \u2192</a>').replace(/ask for price|price on request|call for price/gi,"Book now");
  if(/\bcar\b|garage|wash|detailing/i.test(_pname)){
    const _car=["photo-1607860108855-64acf2078ed9","photo-1520340356584-f9917d1eea6f"];
    let _i=0;text=text.replace(/images\.unsplash\.com\/(photo-[a-z0-9-]+)/gi,(m,id)=>_car.includes(id)?m:"images.unsplash.com/"+_car[_i++%_car.length]);text=text.replace(/add your phone number here|your phone number here/gi,"Book online — we will confirm your slot").replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi,"");
  }
+ if(/\bcar\b|garage|wash|detailing/i.test(_pname)&&!/krishn-hero-media/.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#123,#2563eb)"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop&crop=entropy" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block"></div>')}
  const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
  +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
  +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
