@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-28.15",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-28.16",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.15 -->
+<!-- krishn-build:2026-12-28.16 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1106,7 +1106,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.15";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.16";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1666,25 +1666,57 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
 // Website pipeline questions: dynamic 5-7 type-specific cards, one at a
 // time, each skippable, already-answered questions skipped. Answers go to
 // the API as structured data; the model must not invent what was skipped.
+function siteTypeGuess(prompt){
+ const t=String(prompt||"").toLowerCase();
+ if(/admin|dashboard|control panel|crm|erp/.test(t))return "admin";
+ if(/chat\s*(bot|ai|app|ui)?|ai chat|chatbot|ai assistant/.test(t))return "chat-ai";
+ if(/\bcar\b/.test(t)&&/wash|detail|shop|service/.test(t))return "booking-service";
+ if(/shopping|e-?commerce|online (shop|store)|shop(ping)? (website|site|app)|store (website|site)|sell|cart|checkout|dukaan/.test(t))return "commerce";
+ if(/book|appointment|salon|clinic|restaurant|cafe|hotel|gym|car wash|spa|coaching/.test(t))return "booking-service";
+ return "generic";
+}
 function websiteQuestions(prompt){
  const t=String(prompt||"").toLowerCase();
+ const type=siteTypeGuess(prompt);
  const has={
-  subject:!isVagueBuild(prompt),
   businessName:/naam|name is|called|named/.test(t),
-  services:/service|menu|wash|cut|treatment|product|package|class|course/.test(t)&&t.length>60,
   prices:/₹|rs\.?\s?\d|price|daam|rate/.test(t),
   photos:/photo|image|logo|tasveer/.test(t),
   colours:/colou?r|rang|dark|light|blue|green|red|black|white|neela|hara|kala/.test(t),
   booking:/whatsapp|phone|call|booking|appointment|number|contact|\d{10}/.test(t)
  };
- const all=[
-  {key:"subject",q:"What is this website about?",options:[["Shop / Store","Sell products or services"],["Restaurant / Cafe","Menu and booking"],["Portfolio","Showcase work"],["Something else","Write your own"]],answered:has.subject},
-  {key:"businessName",q:"Business ka naam kya hai?",options:[["Skip for now","No name will be invented"]],input:"e.g. Krishn Car Shop",answered:has.businessName},
+ const nameQ={key:"businessName",q:type==="admin"?"Panel ka naam kya hai?":type==="chat-ai"?"Chat AI ka naam kya hai?":type==="commerce"?"Store ka naam kya hai?":"Business ka naam kya hai?",options:[["Skip for now","No name will be invented"]],input:"e.g. Krishn Store",answered:has.businessName};
+ const colourQ={key:"colours",q:"Colour aur style kaisa ho?",options:[["Dark premium","Dark background, one accent"],["Light clean","White background, soft accent"],["Bright","Bold colours, energetic"]],input:"Or write your colours",answered:has.colours};
+ let all;
+ if(type==="chat-ai")all=[
+  nameQ,
+  {key:"features",q:"Chat AI kya-kya karega?",options:[["Customer support","Sawaalon ke jawab, help"],["Study / work help","Padhai, likhna, ideas"],["Sales assistant","Product samjhana, lead lena"],["Something else","Write your own"]],input:"e.g. Hindi mein jawab de"},
+  {key:"subject",q:"Chat demo mein kya dikhe?",options:[["Sample conversation","Ready chat bubbles + try karne ka input"],["Suggestion chips","Tap karke sawaal bhejna"],["Both","Conversation + chips"]]},
+  colourQ,
+  {key:"prices",q:"Plans/prices dikhane hain?",options:[["No prices","Koi amount nahi dikhega"]],input:"e.g. Pro ₹499/month",answered:has.prices}
+ ];
+ else if(type==="admin")all=[
+  nameQ,
+  {key:"features",q:"Panel mein kya manage hoga?",options:[["Orders","Orders, status, customers"],["Users","Users aur unka data"],["Products","Products / inventory"],["Something else","Write your own"]],input:"e.g. bookings aur payments"},
+  {key:"subject",q:"Dashboard par pehle kya dikhe?",options:[["KPI + chart + table","Numbers, graph, records"],["Table first","Records sabse upar"],["Cards first","Stat cards sabse upar"]]},
+  colourQ
+ ];
+ else if(type==="commerce")all=[
+  nameQ,
+  {key:"services",q:"Kya bechna hai?",options:[["Clothes / fashion","Kapde, style items"],["Electronics","Gadgets, accessories"],["Grocery / daily","Roz ka samaan"],["Something else","Write your own"]],input:"e.g. shoes aur watches"},
+  {key:"prices",q:"Product prices kya rakhein?",options:[["No prices","Koi amount nahi dikhega"]],input:"e.g. shoes ₹999, watch ₹1499",answered:has.prices},
+  {key:"booking",q:"Order kaise milega?",options:[["Form only","Order enquiry Data tab mein save hogi"],["WhatsApp / Call","Needs your number, write it below"]],input:"Phone / WhatsApp number (optional)",answered:has.booking},
+  {key:"photos",q:"Product photos kahan se aayein?",options:[["AI / stock photos","Product se milti photos"],["I will upload","Attach photos with the next message"]],answered:has.photos},
+  colourQ
+ ];
+ else all=[
+  {key:"subject",q:"What is this website about?",options:[["Shop / Store","Sell products or services"],["Restaurant / Cafe","Menu and booking"],["Portfolio","Showcase work"],["Something else","Write your own"]],answered:!isVagueBuild(prompt)},
+  nameQ,
   {key:"location",q:"City kaun si hai?",options:[["Skip for now","City will not be invented"]],input:"e.g. Bahraich",answered:/\b(city|mein hai|in [A-Z][a-z]+)\b/.test(t)&&has.businessName},
-  {key:"services",q:"Kaun-kaun si services dikhani hain?",options:[["Main services","4-6 common services for this business"]],input:"e.g. basic wash, premium wash, polishing",answered:has.services},
-  {key:"prices",q:"Prices kya rakhein?",options:[["No prices","Site will say Ask for price — no invented prices"]],input:"e.g. basic ₹299, premium ₹799",answered:has.prices},
+  {key:"services",q:"Kaun-kaun si services dikhani hain?",options:[["Main services","4-6 common services for this business"]],input:"e.g. basic wash, premium wash, polishing",answered:/service|menu|wash|cut|treatment|product|package|class|course/.test(t)&&t.length>60},
+  {key:"prices",q:"Prices kya rakhein?",options:[["No prices","Koi amount nahi dikhega — no invented prices"]],input:"e.g. basic ₹299, premium ₹799",answered:has.prices},
   {key:"photos",q:"Photos kahan se aayein?",options:[["AI / stock photos","Keyword photos matching the business"],["I will upload","Attach photos with the next message"]],answered:has.photos},
-  {key:"colours",q:"Colour aur style kaisa ho?",options:[["Dark premium","Dark background, one accent"],["Light clean","White background, soft accent"],["Bright","Bold colours, energetic"]],input:"Or write your colours",answered:has.colours},
+  colourQ,
   {key:"booking",q:"Customer booking kaise karega?",options:[["WhatsApp / Call","Needs your number, write it below"],["Form only","Bookings save to your KRISHN STUDIO Data tab"]],input:"Phone / WhatsApp number (optional)",answered:has.booking}
  ];
  return all.filter(q=>!q.answered).slice(0,7);
