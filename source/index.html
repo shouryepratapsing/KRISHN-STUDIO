@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-28.22",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-28.23",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.22 -->
+<!-- krishn-build:2026-12-28.23 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.22";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.23";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -2636,6 +2636,7 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
 };
 
 async function runBuildPrompt(prompt,options={}){
+ if(window.KRISHN_CLOSE_PAGES)window.KRISHN_CLOSE_PAGES();
  const model=options.model||selectedBuildModel();let mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
  if(mode==="Ads")mode="Video";
  beginThinking("generate",mode);
@@ -3447,7 +3448,7 @@ function render(){const f=stack[stack.length-1],b=$("#pgb");b.innerHTML="";$("#p
 function push(title,build,act){if(stack.length)stack[stack.length-1].sc=$("#pgb").scrollTop;stack.push({title,build,act});pg.hidden=false;render()}
 function pop(){stack.pop();if(!stack.length){pg.hidden=true;$("#pgb").innerHTML="";return}render()}
 function refresh(){if(stack.length){stack[stack.length-1].sc=$("#pgb").scrollTop;render()}}
-function closePages(){stack.length=0;pg.hidden=true}
+function closePages(){stack.length=0;pg.hidden=true}window.KRISHN_CLOSE_PAGES=closePages;
 $("#pgx").onclick=pop;
 
 // ---- bottom sheet ----
@@ -4237,7 +4238,7 @@ window.KRISHN_OPEN_PROJECT_CHAT=function(p){
  add("a","Ye chat “"+p.name+"” project se linked hai. Edit likho — jaise “hero blue karo” — change sach mein project mein lagega.");
  const ci=$("#ci");ci.placeholder="Ask or edit "+p.name+"…";updateSendState();ci.focus();
 };
-function openProj(p){cur=p;push(()=>p.name,pProject)}
+function openProj(p){cur=p;push(()=>p.name,(b,f)=>{f.project=p;cur=p;pProject(b,f)})}
 function openFullPreview(html,project){
  document.querySelectorAll(".pvfs").forEach(el=>el.remove());
  const ov=E("div","pvfs");ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Full screen preview");
@@ -4253,7 +4254,7 @@ function openFullPreview(html,project){
  close.focus();
 }
 window.KRISHN_OPEN_FULL_PREVIEW=openFullPreview;
-function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
+function pProject(b,f){const p=(f&&f.project)||cur;if(p)cur=p;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Data","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
  const isVideo=!!p.videoSpec||(p.buildMode==="Video"&&!p.generatedHtml);
@@ -4350,7 +4351,7 @@ function pData(b,f){
 }
 function pDatabase(b){const p=P();if(!p||!p.generatedHtml){b.append(empty("db","Build a website first — its database (bookings, messages, services, reviews) is created automatically."));return}
  b.append(card("<b>Database — live</b><small>Collections: bookings, messages, leads, services, reviews. Visitor forms save here; only you can read them.</small>"));
- b.append(btn("Open Data tab","w",()=>{closePages();cur=p;push(()=>p.name,(bb,f)=>{f.tab="Data";pProject(bb,f)})},"db"))}
+ b.append(btn("Open Data tab","w",()=>{closePages();cur=p;push(()=>p.name,(bb,f)=>{f.project=p;f.tab="Data";pProject(bb,f)})},"db"))}
 function pUsers(b){b.append(empty("people","App users is coming soon. Sign-in for your published app is not connected yet, so nobody can sign up to this project today."))}
 function pStorage(b){const p=P();b.append(card("<b>Storage — coming soon</b><small>File buckets are not connected yet. No files are uploaded or stored for this project today.</small>"));
  if(p&&p.buckets&&p.buckets.length)b.append(note2("Bucket names saved locally by an older version: "+p.buckets.map(k=>k.n).join(", ")+". They hold no files."))}
