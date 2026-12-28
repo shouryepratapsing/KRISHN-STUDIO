@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.04 -->
+<!-- krishn-build:2026-12-28.05 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1045,7 +1045,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.04";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.05";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -3245,7 +3245,7 @@ window.addEventListener("krishn:job-edit-done",event=>{
  project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
  project.hist=project.hist||[];project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+String(prompt||"").slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});
- touch(project);paintLB();cw.hidden=true;openProj(project);
+ touch(project);paintLB();cw.hidden=true;openProj(project);note("Edit done — preview updated");
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
@@ -3273,8 +3273,8 @@ window.addEventListener("krishn:project-edit-request",async event=>{
   project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});if(existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:result.quality||null};
   touch(project);refresh();note("Edit done — preview updated");
- }catch(error){note("Edit failed — project unchanged");if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit failed: "+(error.message||"Generation failed. The current project was not changed."));else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
- finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
+ }catch(error){if(error?.jobId&&(error?.name==="AbortError"||error?.background))note("Edit chal raha hai — ready hote hi preview update hoga");else note("Edit failed — project unchanged");if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit failed: "+(error.message||"Generation failed. The current project was not changed."));else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
+ finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS();try{if(stack.length&&stack[stack.length-1].tab)refresh()}catch(e){}}
 });
 
 
@@ -3309,21 +3309,43 @@ function previewSafeHtml(html,project){
  +"if(href&&href!=='#'&&!/^javascript:/i.test(href)){var slug=href.replace(/^.*\\//,'').replace(/\\.html?$/i,'');if(go(findTarget('#'+slug,a.textContent)))return}"
  +"try{parent.postMessage({type:'krishn-preview-link',href:'',label:(a.textContent||'').trim().slice(0,60)},'*')}catch(err){}},true);"
  +"function collFor(form){var h=((form.getAttribute('data-collection')||form.getAttribute('data-krishn-collection')||'')+' '+(form.id||'')+' '+(form.className||'')+' '+(form.getAttribute('action')||'')).toLowerCase();"
- +"if(/review|rating|feedback/.test(h))return 'reviews';if(/lead|newsletter|subscribe|callback/.test(h))return 'leads';if(/message|contact|enquiry|inquiry/.test(h))return 'messages';return 'bookings'}"
- +"function fieldsOf(form){var out={};form.querySelectorAll('input,select,textarea').forEach(function(el){if(!el.name&&!el.id)return;var k=(el.name||el.id||'').toLowerCase();if(/honeypot|captcha|password/.test(k))return;if((el.type==='checkbox'||el.type==='radio')&&!el.checked)return;out[el.name||el.id]=String(el.value||'').trim()});return out}"
+ +"var keys='';form.querySelectorAll('input,select,textarea').forEach(function(el){keys+=' '+((el.name||'')+' '+(el.id||'')+' '+(el.placeholder||'')).toLowerCase()});"
+ +"var hasBooking=/service|package|treatment/.test(keys)&&(/date/.test(keys)||/time|slot/.test(keys));"
+ +"if(/review|rating|feedback/.test(h))return 'reviews';if(/lead|newsletter|subscribe|callback/.test(h))return 'leads';if(/book|appointment|reserve|slot/.test(h)||hasBooking)return 'bookings';if(/message|contact|enquiry|inquiry/.test(h))return 'messages';return 'bookings'}"
+ +"function labelOf(el){var t='';try{if(el.id){var l=document.querySelector('label[for=\"'+el.id+'\"]');if(l)t+=l.textContent+' '}var par=el.closest&&el.closest('label');if(par)t+=par.textContent+' ';var prev=el.previousElementSibling;if(prev&&/^(LABEL|SPAN|P|DIV)$/.test(prev.tagName))t+=prev.textContent+' ';t+=(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('data-label')||'')}catch(e){}return t}"
+ +"function fieldsOf(form){var out={},coll=collFor(form);form.querySelectorAll('input,select,textarea').forEach(function(el){var v=String(el.value||'').trim();if(!v)return;if((el.type==='checkbox'||el.type==='radio')&&!el.checked)return;var k=((el.name||'')+' '+(el.id||'')+' '+(el.placeholder||'')+' '+labelOf(el)).toLowerCase();if(/honeypot|captcha|password/.test(k))return;var opts=el.tagName==='SELECT'?[].slice.call(el.options).map(function(o){return o.textContent}).join(' ').toLowerCase():'';"
+ +"if(el.type==='tel'||/phone|mobile|whatsapp|contact number/.test(k))out.phone=v;"
+ +"else if(el.type==='email'||/e-?mail/.test(k))out.email=v;"
+ +"else if(el.type==='date'||/\\bdate\\b|dd\\/mm|preferred day/.test(k)||/^\\d{1,2}[\\/\\-]\\d{1,2}[\\/\\-]\\d{4}$/.test(v)||/^\\d{4}-\\d{2}-\\d{2}$/.test(v))out.date=v;"
+ +"else if(el.type==='time'||/\\btime\\b|slot/.test(k)||(el.tagName==='SELECT'&&/\\d{1,2}:\\d{2}\\s*(am|pm)/.test(opts)))out.time=v;"
+ +"else if(/service|package|treatment|wash type|plan/.test(k)||el.tagName==='SELECT')out.service=(el.tagName==='SELECT'&&el.selectedIndex>=0)?(el.options[el.selectedIndex].textContent||v).trim():v;"
+ +"else if(/rating|star/.test(k))out.rating=v;"
+ +"else if(/message|note|detail|comment|address/.test(k)||el.tagName==='TEXTAREA'){if(coll==='bookings'||coll==='leads')out.note=v;else out.message=v}"
+ +"else if(/name/.test(k)||(el.type==='text'&&!out.name))out.name=v;"
+ +"else if(el.name||el.id)out[el.name||el.id]=v;else if(!out.note)out.note=v});return out}"
  +"var pending={};"
  +"window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='krishn-form-result'||!pending[d.requestId])return;var p=pending[d.requestId];delete pending[d.requestId];clearTimeout(p.timer);"
- +"p.btn.disabled=false;p.btn.textContent=p.label;"
+ +"p.btn.disabled=false;p.btn.textContent=p.label;p.form.__krishnSending=false;try{p.status.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}"
  +"if(d.ok){p.status.textContent=d.message||'Received. We will contact you soon.';p.status.style.background='#e7f7ec';p.status.style.color='#14632e';p.form.reset()}"
  +"else{p.status.textContent=d.message||'Could not send. Please try again.';p.status.style.background='#fdecec';p.status.style.color='#8c1d18'}});"
- +"document.addEventListener('submit',function(e){var form=e.target;if(!form||form.tagName!=='FORM')return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();"
- +"if(form.checkValidity&&!form.checkValidity()){if(form.reportValidity)form.reportValidity();return}"
+ +"function handleForm(form){if(!form||form.__krishnSending)return;form.__krishnSending=true;setTimeout(function(){form.__krishnSending=false},3000);"
+ +"var fields=fieldsOf(form),coll=collFor(form);"
+ +"var status0=form.querySelector('[data-krishn-status]');if(!status0){status0=document.createElement('div');status0.setAttribute('data-krishn-status','');status0.setAttribute('role','status');status0.style.cssText='margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600';form.appendChild(status0)}"
+ +"function bad(msg){status0.textContent=msg;status0.style.background='#fdecec';status0.style.color='#8c1d18';try{status0.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}form.__krishnSending=false}"
+ +"if(!fields.name){bad('Please enter your name.');return}"
+ +"if(!fields.phone||fields.phone.replace(/\\D/g,'').length<10){bad('Please enter a valid 10-digit phone number.');return}"
+ +"if(coll==='bookings'&&!fields.service){bad('Please choose a service.');return}"
+ +"if(coll==='bookings'&&!fields.date){bad('Please choose a date (DD/MM/YYYY).');return}"
+ +"if(coll==='bookings'&&!fields.time){bad('Please choose a time.');return}"
+ +"if(coll==='messages'&&!fields.message){bad('Please write your message.');return}"
  +"var btn=form.querySelector('button[type=submit],input[type=submit],button')||document.createElement('button');"
- +"var status=form.querySelector('[data-krishn-status]');if(!status){status=document.createElement('div');status.setAttribute('data-krishn-status','');status.setAttribute('role','status');status.style.cssText='margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600';form.appendChild(status)}"
+ +"var status=status0;"
  +"var label=btn.textContent||'Submit';btn.disabled=true;btn.textContent='Sending…';status.textContent='Sending…';status.style.background='#eef2ff';status.style.color='#26336b';"
  +"var requestId='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);"
  +"pending[requestId]={form:form,btn:btn,label:label,status:status,timer:setTimeout(function(){if(!pending[requestId])return;delete pending[requestId];btn.disabled=false;btn.textContent=label;status.textContent='No response — check connection and try again.';status.style.background='#fdecec';status.style.color='#8c1d18'},20000)};"
- +"try{parent.postMessage({type:'krishn-form-submit',requestId:requestId,projectId:PID,collection:collFor(form),fields:fieldsOf(form)},'*')}catch(err){status.textContent='Could not send from preview.'}},true);"
+ +"try{parent.postMessage({type:'krishn-form-submit',requestId:requestId,projectId:PID,collection:coll,fields:fields},'*')}catch(err){status.textContent='Could not send from preview.'}}"
+ +"document.addEventListener('submit',function(e){var form=e.target;if(!form||form.tagName!=='FORM')return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();handleForm(form)},true);"
+ +"document.addEventListener('click',function(e){var btn=e.target&&e.target.closest?e.target.closest('button,input[type=submit],input[type=button]'):null;if(!btn)return;var form=btn.closest&&btn.closest('form');if(!form)return;var t=((btn.textContent||btn.value||'')+' '+(btn.className||'')).toLowerCase();if(btn.type==='submit'||/book|submit|send|confirm|reserve|appointment|enquir|request/.test(t)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();handleForm(form)}},true);"
  +"}catch(e){}})();";
  const script='<script id="krishn-preview-bridge">'+bridge+'<\/script>';
  return /<\/body>/i.test(text)?text.replace(/<\/body>/i,script+"</body>"):text+script;
