@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.05 -->
+<!-- krishn-build:2026-12-28.06 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -987,6 +987,27 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 .proj-edit button{flex:none;height:44px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700}
 .proj-edit button:disabled{opacity:.35}
 </style>
+<style id="video-2026-12-28-06">
+/* Video player/quality: plain list, monochrome, no card-on-card, no blue tap. */
+.vid-wrap{margin:12px 8px;-webkit-tap-highlight-color:transparent}
+.vid-canvas{display:block;width:100%;height:auto;margin:0 auto;border-radius:18px;background:#111}
+.vid-note{color:var(--ink3);font-size:13px;line-height:1.45;margin:10px 2px}
+.vid-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px}
+.vid-btn{border:0;border-radius:99px;padding:10px 18px;background:var(--ink);color:var(--bg);font:inherit;font-weight:650;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vid-btn.ghost{background:rgba(127,127,140,.16);color:var(--ink)}
+.vid-btn:disabled{opacity:.35;cursor:default}
+.vid-btn:focus-visible,.vid-seek:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vid-seek{flex:1;min-width:110px;accent-color:var(--ink);-webkit-tap-highlight-color:transparent}
+.vid-time{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.vid-quality{margin:18px 2px 6px}
+.vid-h{font-size:16px;margin:0 0 4px}
+.vid-sub{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin:14px 0 2px}
+.vid-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vid-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vid-row b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.gen-events{margin:8px 0 0 31px;font-size:13px;color:var(--ink3);line-height:1.5}
+.gen-events div{overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div id="boot" role="status" aria-label="Loading KRISHN STUDIO"><style>#boot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg,#000);color:var(--ink,#fff);transition:opacity .35s}#boot.gone,html:not(.auth-pending) #boot{opacity:0;visibility:hidden;pointer-events:none}#boot svg{width:54px;height:54px}#boot b{font-size:17px;letter-spacing:.14em}#boot i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:currentColor;animation:bootspin .8s linear infinite}@keyframes bootspin{to{transform:rotate(360deg)}}</style><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8c-6.5.6-12.4 4.9-14.9 11.1L3 21l6.1-2.3C15.3 16.2 19.6 10.3 20.2 3.8Z"/><path d="M5.5 18.5C8 13 12.5 8.5 18 6"/></svg><b>KRISHN STUDIO</b><i></i></div>
@@ -1045,7 +1066,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.05";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.06";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1326,15 +1347,18 @@ function add(r,t,ts){if(r==="u"&&!window.__krishnChatStarted){window.__krishnCha
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
-function aiPending(kind){
+function aiPending(kind,mode){
  const d=el("div","ca ai-pending");d.setAttribute("role","status");d.setAttribute("aria-live","polite");
  let timer=null;
  if(kind==="generate"){
+  const isVideo=mode==="Video"||(typeof selectedBuildMode==="function"&&selectedBuildMode()==="Video");
+  d.dataset.mode=isVideo?"Video":"Website";
   // Website bante waqt Antigravity jaisi step list: har step checkmark ke
   // saath aage badhta hai, aakhri step asli jawab aane tak active rukta hai.
-  const labels=["Understanding requirements","Creating website plan","Selecting components","Loading website skills","Generating website","Quality testing","Preview ready"];
+  const labels=isVideo?["Understanding your video","Planning video scenes","Workers building scenes (4)","Judges checking quality (2)","Testers checking playback (2)","Preparing final video spec","Preview ready"]:["Understanding requirements","Creating website plan","Selecting components","Loading website skills","Generating website","Quality testing","Preview ready"];
   const box=el("div","gen-steps"),rows=labels.map(label=>{const row=el("div","gen-step todo"),ic=el("span","gs-ic");ic.setAttribute("aria-hidden","true");row.append(ic,el("span","gs-label",label));box.append(row);return row});
-  d.append(box);
+  const eventsBox=el("div","gen-events");eventsBox.setAttribute("aria-label","Build stage details");
+  d.append(box,eventsBox);
   let index=0;
   const paint=()=>rows.forEach((row,i)=>{const state=i<index?"done":i===index?"active":"todo";row.className="gen-step "+state;row.querySelector(".gs-ic").innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':"";if(state==="active")row.setAttribute("aria-current","step");else row.removeAttribute("aria-current")});
   paint();
@@ -1354,7 +1378,7 @@ function aiPending(kind){
  return ()=>{if(cleared)return;cleared=true;if(timer)clearInterval(timer);d.remove()};
 }
 let activeThinkingClear=null;
-function beginThinking(kind){if(!activeThinkingClear)activeThinkingClear=aiPending(kind);return activeThinkingClear}
+function beginThinking(kind,mode){if(!activeThinkingClear)activeThinkingClear=aiPending(kind,mode);return activeThinkingClear}
 function endThinking(){const clear=activeThinkingClear;activeThinkingClear=null;if(clear)clear()}
 function selectedBuildModel(surface="home"){return "auto"}
 function userContext(){
@@ -1659,6 +1683,569 @@ function showWebsiteQuestions(prompt,model,mode,dimension){
  askNext();
 }
 window.KRISHN_WEBSITE_QUESTIONS=websiteQuestions;
+// ---- Video pipeline (build 2026-12-28.06) ----
+// Contract: API data.videoSpec={version:1,title,durationSec,aspect,template,
+// source,scenes:[{start,end,headline,sub,caption,bg,accent,shape,transition}],
+// audio:{style,tempo},edit:{trimStart,trimEnd,filter,overlayText},
+// quality:{workers[4],judges[2],testers[2],score,repairs}} + events stages.
+// Preview/render happen on this device with canvas; an uploaded video file
+// stays on this device (memory + IndexedDB) and is edited here — only one
+// frame + file details are sent to the AI, never the full file.
+const VIDEO_ASPECTS=["9:16","16:9","1:1"];
+const VIDEO_STAGE_LABELS={queued:"Queued on server",understanding:"Understanding your video",memory:"Loading project memory",plan:"Planning video scenes","video-plan":"Planning video scenes",script:"Writing video script",scenes:"Workers building scenes",workers:"Workers building scenes (4)",generating:"Workers building scenes (4)",captions:"Adding captions",audio:"Choosing audio style",judges:"Judges checking quality (2)",quality:"Judges checking quality (2)",testers:"Testers checking playback (2)",repair:"Fixing quality issues (one repair, no extra credits)",rendering:"Preparing final video spec","video-spec":"Final video spec ready",generated:"Generated — checking quality","preview-ready":"Preview ready",failed:"Build failed"};
+function videoQuestions(prompt){
+ const up=(typeof getKrishnVideoUpload==="function")?getKrishnVideoUpload():null;
+ return [
+  {key:"purpose",q:"Video kis liye hai?",options:[["Product / shop promo","Sell a product or promote a shop"],["Birthday / wish","Wish someone, paper-cut style"],["Reel / social post","Made to post and share"],["Something else","Write your own"]],input:"e.g. chai shop ka ad, Diwali offer"},
+  {key:"duration",q:"Kitni lambi video ho?",options:[["15 seconds","Short and punchy"],["30 seconds","Room for a small story"],["60 seconds","Full story, more scenes"]],input:"Or write seconds"},
+  {key:"aspect",q:"Video ka size kaisa ho?",options:[["9:16","Reels, Shorts, status — full phone screen"],["16:9","YouTube and TV — wide"],["1:1","Square post"]]},
+  {key:"style",q:"Style / template kaisa ho?",options:[["Paper-cut layers","Layered paper shapes, playful"],["Bold shapes","Big shapes and big text"],["Clean gradient","Smooth colours, premium feel"],["Something else","Write your own style"]],input:"Or write your style"},
+  {key:"captions",q:"Captions kis language mein hon?",options:[["Hinglish captions","Hindi words, English letters"],["Hindi captions","देवनागरी captions"],["English captions","English text on screen"],["No captions","Clean video, no text lines"]]},
+  {key:"source",q:"Video kahan se bane?",options:[["From scratch","AI builds every scene new"],["My video — edit my upload",up?("Edit “"+up.name+"” on this device"):"Attach your video with + first, it is edited on this device"]]}
+ ];
+}
+function normalizeVideoAnswers(answers){
+ const a={...(answers||{})};
+ const dur=parseInt(String(a.duration||a.durationSec||"").replace(/[^\d]/g,""),10);
+ if([15,30,60].includes(dur))a.durationSec=dur;else if(dur>0)a.durationSec=Math.min(120,Math.max(3,dur));
+ const asp=String(a.aspect||"").match(/9:16|16:9|1:1/);
+ if(asp){a.aspectLabel=a.aspect;a.aspect=asp[0]}
+ if(a.style&&!a.template)a.template=a.style;
+ if(a.template&&!a.style)a.style=a.template;
+ if(a.captions&&!a.captionsLanguage)a.captionsLanguage=a.captions;
+ const src=String(a.source||"").toLowerCase();
+ if(/my video|upload|meri video/.test(src))a.source="upload";
+ else if(/scratch|new|nayi/.test(src))a.source="scratch";
+ const up=(typeof getKrishnVideoUpload==="function")?getKrishnVideoUpload():null;
+ if(up&&a.source!=="scratch"){
+  a.source="upload";a.uploadName=up.name;
+  if(up.durationSec)a.uploadDurationSec=up.durationSec;
+  if(up.size)a.uploadSizeBytes=up.size;
+ }
+ return a;
+}
+function showVideoQuestions(prompt,model,mode,dimension){
+ const questions=videoQuestions(prompt);
+ const answers={};let qi=0;
+ const askNext=()=>{
+  if(qi>=questions.length){if(/My video/.test(answers.source||"")&&!getKrishnVideoUpload())answers.source="From scratch";runBuildPrompt(prompt,{model,mode:"Video",dimension,answers:normalizeVideoAnswers(answers)});return}
+  const q=questions[qi];
+  const wrap=el("div","ca");const card=el("div","clarify-card");
+  card.append(el("div","clarify-progress","Question "+(qi+1)+" of "+questions.length));
+  card.append(el("div","clarify-q",q.q));
+  if(qi===0){const est=el("div","clarify-est");est.style.cssText="font-size:13px;opacity:.65;margin:-6px 0 12px";est.textContent="Video builds use 5–12 credits by size — final credits follow the size built. Every question can be skipped. Your own video stays on this device and is edited here; only one frame and its details go to the AI.";card.append(est)}
+  let selected=null;
+  const input=el("input","clarify-input");input.placeholder=q.input||tr("Write your own…");
+  (q.options||[]).forEach(([name,desc])=>{
+   const b=el("button","clarify-opt");b.type="button";
+   const radio=el("span","radio");const text=el("span");text.append(el("b","",name),el("small","",desc));
+   b.append(radio,text);
+   b.onclick=()=>{selected=name;card.querySelectorAll(".clarify-opt").forEach(x=>x.classList.toggle("on",x===b));if(name!=="Something else")input.value="";else input.focus()};
+   card.append(b);
+  });
+  card.append(input);
+  const actions=el("div","clarify-actions");
+  const skip=el("button","clarify-skip",tr("Skip"));skip.type="button";
+  const next=el("button","clarify-submit",qi===questions.length-1?"Build video":"Next");next.type="button";
+  const advance=value=>{if(value)answers[q.key]=value;wrap.remove();qi++;askNext()};
+  skip.onclick=()=>advance(null);
+  next.onclick=()=>{
+   const typed=input.value.trim(),sel=selected&&selected!=="Something else"?selected:null;
+   if(q.key==="source"&&sel&&/My video/.test(sel)&&!(typeof getKrishnVideoUpload==="function"&&getKrishnVideoUpload()))toast("Pehle + se apni video attach karo — tab tak scratch scenes banenge, baad mein video jod sakte ho");
+   advance(typed&&sel&&!typed.toLowerCase().includes(sel.toLowerCase())?sel+" — "+typed:(typed||sel));
+  };
+  actions.append(skip,next);card.append(actions);wrap.append(card);
+  cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;
+ };
+ askNext();
+}
+window.KRISHN_VIDEO_QUESTIONS=videoQuestions;
+window.KRISHN_SHOW_VIDEO_QUESTIONS=showVideoQuestions;
+window.KRISHN_NORMALIZE_VIDEO_ANSWERS=normalizeVideoAnswers;
+
+// Uploaded video: actual File kept in memory + IndexedDB (this device only).
+let krishnVideoUpload=null;
+function videoUploadMeta(up){return up?{name:up.name,durationSec:up.durationSec||null,size:up.size||null,type:up.type||""}:null}
+function getKrishnVideoUpload(){return krishnVideoUpload}
+function videoIdbOpen(){
+ return new Promise((resolve,reject)=>{
+  if(typeof indexedDB==="undefined"){reject(new Error("IndexedDB unavailable"));return}
+  const req=indexedDB.open("krishn-video-uploads",1);
+  req.onupgradeneeded=()=>{try{req.result.createObjectStore("files")}catch(e){}};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("IndexedDB error"));
+ });
+}
+async function videoIdbPut(key,record){
+ try{const db=await videoIdbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(record,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();return true}catch(e){return false}
+}
+async function videoIdbGet(key){
+ try{const db=await videoIdbOpen();const out=await new Promise((resolve,reject)=>{const req=db.transaction("files","readonly").objectStore("files").get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close();return out}catch(e){return null}
+}
+function setKrishnVideoUpload(file,meta){
+ if(!file)return null;
+ krishnVideoUpload={file,name:file.name||(meta&&meta.name)||"my-video",durationSec:(meta&&meta.durationSec)||null,size:file.size||(meta&&meta.size)||null,type:file.type||(meta&&meta.type)||"",projectId:(meta&&meta.projectId)||null};
+ window.KRISHN_VIDEO_UPLOAD=videoUploadMeta(krishnVideoUpload);
+ videoIdbPut("latest",{file,name:krishnVideoUpload.name,durationSec:krishnVideoUpload.durationSec,size:krishnVideoUpload.size,type:krishnVideoUpload.type,at:Date.now()});
+ if(krishnVideoUpload.projectId)videoIdbPut(String(krishnVideoUpload.projectId),{file,name:krishnVideoUpload.name,durationSec:krishnVideoUpload.durationSec,size:krishnVideoUpload.size,type:krishnVideoUpload.type,at:Date.now()});
+ return krishnVideoUpload;
+}
+function clearKrishnVideoUpload(){krishnVideoUpload=null;window.KRISHN_VIDEO_UPLOAD=null}
+async function restoreVideoUpload(project){
+ const meta=project&&project.videoUpload;
+ if(krishnVideoUpload&&(!meta||krishnVideoUpload.name===meta.name))return krishnVideoUpload;
+ const keys=[project&&project.serverProjectId,project&&project.id,"latest"].filter(Boolean);
+ for(const key of keys){
+  const rec=await videoIdbGet(String(key));
+  if(rec&&rec.file&&(!meta||rec.name===meta.name)){
+   krishnVideoUpload={file:rec.file,name:rec.name,durationSec:rec.durationSec||null,size:rec.size||null,type:rec.type||"",projectId:project&&(project.serverProjectId||project.id)||null};
+   window.KRISHN_VIDEO_UPLOAD=videoUploadMeta(krishnVideoUpload);
+   return krishnVideoUpload;
+  }
+ }
+ return null;
+}
+window.KRISHN_SET_VIDEO_UPLOAD=setKrishnVideoUpload;
+window.KRISHN_GET_VIDEO_UPLOAD=getKrishnVideoUpload;
+window.KRISHN_CLEAR_VIDEO_UPLOAD=clearKrishnVideoUpload;
+window.KRISHN_RESTORE_VIDEO_UPLOAD=restoreVideoUpload;
+window.KRISHN_VIDEO_IDB_PUT=videoIdbPut;
+
+function normalizeVideoQuality(raw){
+ const q=(raw&&typeof raw==="object")?raw:{};
+ const slots=(list,n,fallback)=>{
+  const arr=Array.isArray(list)?list:[];
+  return Array.from({length:n},(_,i)=>{
+   const e=arr[i];
+   if(e==null)return{name:fallback+" "+(i+1),status:"Not reported",score:null,detail:""};
+   if(typeof e==="string")return{name:fallback+" "+(i+1),status:e,score:null,detail:""};
+   return{name:String(e.name||e.role||e.title||(fallback+" "+(i+1))),status:String(e.status||e.state||e.result||(e.ok===true?"Passed":e.ok===false?"Needs fix":"Done")),score:(typeof e.score==="number"?e.score:null),detail:String(e.detail||e.note||e.message||"")};
+  });
+ };
+ return{workers:slots(q.workers,4,"Worker"),judges:slots(q.judges,2,"Judge"),testers:slots(q.testers,2,"Tester"),
+  score:(typeof q.score==="number"?q.score:null),
+  repairs:Array.isArray(q.repairs)?q.repairs:(typeof q.repairs==="number"?q.repairs:0)};
+}
+function normalizeVideoSpec(raw,fallbackTitle){
+ const s=(raw&&typeof raw==="object")?raw:{};
+ const durationSec=Math.min(120,Math.max(3,Number(s.durationSec)||15));
+ const aspect=VIDEO_ASPECTS.includes(s.aspect)?s.aspect:"9:16";
+ let scenes=(Array.isArray(s.scenes)?s.scenes:[]).map((sc,i)=>{
+  const start=Math.max(0,Number(sc&&sc.start)||0);
+  let end=Number(sc&&sc.end)||0;if(end<=start)end=start+Math.max(1,durationSec/Math.max(1,(s.scenes||[]).length||1));
+  return{start,end:Math.min(durationSec+5,end),headline:String((sc&&sc.headline)||""),sub:String((sc&&sc.sub)||""),caption:String((sc&&sc.caption)||""),bg:String((sc&&sc.bg)||""),accent:String((sc&&sc.accent)||""),shape:String((sc&&sc.shape)||""),transition:String((sc&&sc.transition)||"fade")};
+ }).sort((a,b)=>a.start-b.start);
+ if(!scenes.length){
+  const title=String(s.title||fallbackTitle||"My video");
+  scenes=[{start:0,end:durationSec/3,headline:title,sub:"",caption:"",bg:"",accent:"",shape:"circle",transition:"fade"},
+   {start:durationSec/3,end:durationSec*2/3,headline:"Made with KRISHN STUDIO",sub:"",caption:"",bg:"",accent:"",shape:"wave",transition:"slide"},
+   {start:durationSec*2/3,end:durationSec,headline:"Thank you",sub:"",caption:"",bg:"",accent:"",shape:"arch",transition:"zoom"}];
+ }
+ const edit=(s.edit&&typeof s.edit==="object")?s.edit:{};
+ const audio=(s.audio&&typeof s.audio==="object")?s.audio:{};
+ return{version:1,title:String(s.title||fallbackTitle||"My video"),durationSec,aspect,
+  template:String(s.template||"paper-cut"),source:s.source==="upload"?"upload":"scratch",scenes,
+  audio:{style:String(audio.style||"upbeat"),tempo:Math.min(180,Math.max(50,Number(audio.tempo)||100))},
+  edit:{trimStart:Math.max(0,Number(edit.trimStart)||0),trimEnd:(Number(edit.trimEnd)>0?Number(edit.trimEnd):null),filter:String(edit.filter||"none"),overlayText:String(edit.overlayText||"")},
+  quality:normalizeVideoQuality(s.quality),specMissing:!raw};
+}
+function videoSpecForProject(project){
+ if(project&&project.videoSpec)return normalizeVideoSpec(project.videoSpec,project.name);
+ return normalizeVideoSpec(null,project&&project.name);
+}
+function videoAspectSize(aspect){
+ if(aspect==="16:9")return{w:960,h:540};
+ if(aspect==="1:1")return{w:720,h:720};
+ return{w:540,h:960};
+}
+function videoSceneAt(spec,t){
+ const scenes=spec.scenes||[];
+ return scenes.find(sc=>t>=sc.start&&t<sc.end)||scenes[scenes.length-1]||{start:0,end:spec.durationSec,headline:spec.title,sub:"",caption:"",bg:"",accent:"",shape:"circle",transition:"fade"};
+}
+const VIDEO_PALETTES=[["#17171c","#f5c518"],["#0f2e2b","#2dd4bf"],["#2b1608","#fb923c"],["#1e1b4b","#a78bfa"],["#3b0a1e","#fb7185"],["#10233f","#60a5fa"]];
+function videoColor(value,fallback){return/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(String(value||"").trim())?String(value).trim():fallback}
+function videoShade(hex,amt){
+ const m=String(hex).match(/^#([0-9a-f]{6})$/i);if(!m)return hex;
+ const n=parseInt(m[1],16);let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+ r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+ return"#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+function videoTextOn(hex){
+ const m=String(hex).match(/^#([0-9a-f]{6})$/i);if(!m)return"#ffffff";
+ const n=parseInt(m[1],16),lum=(0.2126*(n>>16)+0.7152*((n>>8)&255)+0.0722*(n&255))/255;
+ return lum>0.62?"#17171c":"#ffffff";
+}
+function videoWrap(ctx,text,maxWidth,maxLines){
+ const words=String(text||"").split(/\s+/).filter(Boolean);const lines=[];let line="";
+ for(const word of words){
+  const test=line?line+" "+word:word;
+  if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length===maxLines)break}
+  else line=test;
+ }
+ if(line&&lines.length<maxLines)lines.push(line);
+ return lines;
+}
+function videoRoundRect(ctx,x,y,w,h,r){
+ r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function videoFilterCss(filter){
+ const f=String(filter||"none").toLowerCase();
+ if(f.includes("("))return filter;
+ return{none:"none",warm:"sepia(.35) saturate(1.25) hue-rotate(-8deg)",cool:"saturate(1.1) hue-rotate(12deg) brightness(1.03)",mono:"grayscale(1) contrast(1.08)","black-and-white":"grayscale(1) contrast(1.08)",vivid:"saturate(1.55) contrast(1.08)",vintage:"sepia(.55) contrast(.95) brightness(1.02)",bright:"brightness(1.14) saturate(1.15)",dark:"brightness(.82) contrast(1.1)"}[f]||"none";
+}
+function drawVideoShape(ctx,shape,cx,cy,size,accent,t,alpha){
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=accent;ctx.strokeStyle=accent;
+ const bob=Math.sin(t*1.6)*size*0.05,rot=Math.sin(t*0.7)*0.08;
+ ctx.translate(cx,cy+bob);ctx.rotate(rot);
+ const s=String(shape||"circle").toLowerCase();
+ if(s.includes("triangle")){ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*0.9,size*0.75);ctx.lineTo(-size*0.9,size*0.75);ctx.closePath();ctx.fill()}
+ else if(s.includes("arch")){ctx.beginPath();ctx.moveTo(-size*0.75,size);ctx.lineTo(-size*0.75,-size*0.2);ctx.arc(0,-size*0.2,size*0.75,Math.PI,0);ctx.lineTo(size*0.75,size);ctx.closePath();ctx.fill()}
+ else if(s.includes("bar")){for(let i=0;i<5;i++){const bh=size*(0.7+0.55*Math.abs(Math.sin(t*2.2+i)));videoRoundRect(ctx,-size+i*size*0.42,size-bh,size*0.26,bh,size*0.1);ctx.fill()}}
+ else if(s.includes("star")){ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?size*0.45:size,a=-Math.PI/2+i*Math.PI/5;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
+ else if(s.includes("heart")){ctx.beginPath();ctx.moveTo(0,size*0.85);ctx.bezierCurveTo(-size*1.25,size*0.05,-size*0.7,-size*0.95,0,-size*0.3);ctx.bezierCurveTo(size*0.7,-size*0.95,size*1.25,size*0.05,0,size*0.85);ctx.fill()}
+ else if(s.includes("wave")){ctx.lineWidth=size*0.16;ctx.lineCap="round";for(let row=0;row<3;row++){ctx.beginPath();for(let x=-size;x<=size;x+=8){const y=row*size*0.42-size*0.4+Math.sin(x/size*3+t*2.4+row)*size*0.14;x===-size?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}}
+ else if(s.includes("ring")||s.includes("donut")){ctx.lineWidth=size*0.34;ctx.beginPath();ctx.arc(0,0,size*0.72,0,Math.PI*2);ctx.stroke()}
+ else{ctx.beginPath();ctx.arc(0,0,size*(0.82+0.08*Math.sin(t*2)),0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+}
+function drawVideoCaption(ctx,spec,scene,w,h,ink){
+ const caption=String(scene.caption||"").trim();if(!caption)return;
+ const pad=w*0.08,safeBottom=h-Math.max(56,h*0.085);
+ ctx.save();ctx.font="600 "+Math.round(Math.min(30,Math.max(19,w*0.042)))+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ const lines=videoWrap(ctx,caption,w-pad*2-36,2);if(!lines.length){ctx.restore();return}
+ const lh=Math.min(38,Math.max(25,w*0.055)),boxH=lines.length*lh+18;
+ const boxW=Math.min(w-pad*2,Math.max(...lines.map(l=>ctx.measureText(l).width))+40);
+ ctx.fillStyle="rgba(10,10,12,.62)";videoRoundRect(ctx,(w-boxW)/2,safeBottom-boxH,boxW,boxH,16);ctx.fill();
+ ctx.fillStyle="#ffffff";lines.forEach((line,i)=>ctx.fillText(line,w/2,safeBottom-boxH+9+lh*(i+0.5)));
+ ctx.restore();
+}
+function drawVideoOverlayText(ctx,text,w,h){
+ const value=String(text||"").trim();if(!value)return;
+ ctx.save();ctx.font="700 "+Math.round(Math.min(34,Math.max(21,w*0.05)))+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ const lines=videoWrap(ctx,value,w*0.8,2),lh=Math.min(42,Math.max(28,w*0.062));
+ const boxW=Math.min(w*0.88,Math.max(...lines.map(l=>ctx.measureText(l).width))+42),boxH=lines.length*lh+18,y=h*0.07;
+ ctx.fillStyle="rgba(10,10,12,.55)";videoRoundRect(ctx,(w-boxW)/2,y,boxW,boxH,16);ctx.fill();
+ ctx.fillStyle="#ffffff";lines.forEach((line,i)=>ctx.fillText(line,w/2,y+9+lh*(i+0.5)));
+ ctx.restore();
+}
+// Draw one frame. opts: {videoEl} for uploaded source (already seeked by caller).
+function drawVideoFrame(ctx,spec,t,opts){
+ opts=opts||{};
+ const w=ctx.canvas.width,h=ctx.canvas.height;
+ const time=Math.max(0,Math.min(spec.durationSec,Number(t)||0));
+ const scene=videoSceneAt(spec,time);
+ const idx=Math.max(0,(spec.scenes||[]).indexOf(scene));
+ const pal=VIDEO_PALETTES[idx%VIDEO_PALETTES.length];
+ const bg=videoColor(scene.bg,pal[0]),accent=videoColor(scene.accent,pal[1]);
+ const ink=videoTextOn(bg);
+ const local=Math.max(0,time-scene.start),sceneDur=Math.max(0.1,scene.end-scene.start),p=Math.min(1,local/sceneDur);
+ ctx.save();ctx.globalAlpha=1;ctx.filter="none";
+ const videoEl=opts.videoEl;
+ if(spec.source==="upload"&&videoEl&&videoEl.readyState>=2&&videoEl.videoWidth){
+  ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);
+  const scale=Math.max(w/videoEl.videoWidth,h/videoEl.videoHeight);
+  const dw=videoEl.videoWidth*scale,dh=videoEl.videoHeight*scale;
+  try{ctx.filter=videoFilterCss(spec.edit&&spec.edit.filter)}catch(e){}
+  ctx.drawImage(videoEl,(w-dw)/2,(h-dh)/2,dw,dh);
+  try{ctx.filter="none"}catch(e){}
+  const scrim=ctx.createLinearGradient(0,h*0.45,0,h);scrim.addColorStop(0,"rgba(0,0,0,0)");scrim.addColorStop(1,"rgba(0,0,0,.62)");
+  ctx.fillStyle=scrim;ctx.fillRect(0,0,w,h);
+  drawVideoOverlayText(ctx,spec.edit&&spec.edit.overlayText,w,h);
+  // Lower-third headline/sub above the caption safe zone.
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  const rise=(1-Math.min(1,local/0.45))*18;
+  if(scene.headline){ctx.font="800 "+Math.round(Math.min(52,Math.max(30,w*0.082)))+"px system-ui,-apple-system,'Segoe UI',sans-serif";ctx.fillStyle="#fff";
+   videoWrap(ctx,scene.headline,w*0.84,2).forEach((line,i,arr)=>ctx.fillText(line,w/2,h*0.80+rise-(arr.length-1-i)*Math.min(60,Math.max(36,w*0.095))));}
+  if(scene.sub){ctx.font="500 "+Math.round(Math.min(28,Math.max(18,w*0.04)))+"px system-ui,-apple-system,'Segoe UI',sans-serif";ctx.globalAlpha=0.88;ctx.fillStyle="#fff";
+   videoWrap(ctx,scene.sub,w*0.82,2).forEach((line,i)=>ctx.fillText(line,w/2,h*0.845+rise+i*Math.min(34,Math.max(23,w*0.05))));ctx.globalAlpha=1}
+  drawVideoCaption(ctx,spec,scene,w,h,"#fff");
+ }else{
+  // Background + ready-component template layers (paper-cut / shapes / gradient).
+  const template=String(spec.template||"").toLowerCase();
+  const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,videoShade(bg,26));grad.addColorStop(1,videoShade(bg,-24));
+  ctx.fillStyle=template.includes("gradient")||template.includes("clean")?grad:bg;ctx.fillRect(0,0,w,h);
+  // Transition applied to scene content.
+  const trans=String(scene.transition||"fade").toLowerCase();
+  const q=Math.min(1,local/Math.min(0.5,sceneDur*0.3||0.5));
+  ctx.save();
+  if(trans.includes("fade"))ctx.globalAlpha=q;
+  else if(trans.includes("slide"))ctx.translate((1-q)*w*0.16,0);
+  else if(trans.includes("zoom")||trans.includes("pop")){const sc=0.92+0.08*q;ctx.translate(w/2,h/2);ctx.scale(sc,sc);ctx.translate(-w/2,-h/2);ctx.globalAlpha=0.35+0.65*q}
+  else if(trans.includes("wipe")){ctx.beginPath();ctx.rect(0,0,w*q,h);ctx.clip()}
+  const baseAlpha=ctx.globalAlpha;
+  if(template.includes("paper")){
+   // Paper-cut: offset shadow layers, sun disc, wavy hills.
+   ctx.globalAlpha=baseAlpha*0.9;ctx.fillStyle=accent;ctx.beginPath();ctx.arc(w*0.78,h*0.20,Math.min(w,h)*0.13,0,Math.PI*2);ctx.fill();
+   for(let layer=0;layer<3;layer++){
+    const baseY=h*(0.72+layer*0.09),amp=h*0.035,drift=Math.sin(time*0.9+layer*1.7)*w*0.012;
+    ctx.fillStyle=videoShade(accent,-70+layer*38);ctx.globalAlpha=baseAlpha*(0.30+layer*0.22);
+    ctx.beginPath();ctx.moveTo(-10,h+10);
+    for(let x=-10;x<=w+10;x+=14)ctx.lineTo(x,baseY+Math.sin((x+drift)/w*6.2+layer*2+time*0.7)*amp);
+    ctx.lineTo(w+10,h+10);ctx.closePath();ctx.fill();
+   }
+   ctx.globalAlpha=baseAlpha;
+  }else if(template.includes("gradient")||template.includes("clean")){
+   for(let i=0;i<3;i++){const gx=w*(0.18+i*0.32)+Math.sin(time*0.8+i*2)*w*0.03,gy=h*(0.18+i*0.16);
+    const rg=ctx.createRadialGradient(gx,gy,0,gx,gy,Math.min(w,h)*0.42);
+    rg.addColorStop(0,accent);rg.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=baseAlpha*0.34;ctx.fillStyle=rg;ctx.fillRect(0,0,w,h)}
+   ctx.globalAlpha=baseAlpha;
+  }
+  drawVideoShape(ctx,scene.shape||"circle",w/2,h*(spec.aspect==="16:9"?0.30:0.27),Math.min(w,h)*0.16,accent,time,0.95*baseAlpha);
+  // Headline/sub inside safe zones (8% sides, clear of caption zone).
+  const rise=(1-Math.min(1,local/0.45))*22;
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillStyle=ink;
+  let y=h*(spec.aspect==="16:9"?0.58:0.52)+rise;
+  if(scene.headline){
+   const size=Math.round(Math.min(58,Math.max(32,w*0.095)));
+   ctx.font="800 "+size+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+   const lines=videoWrap(ctx,scene.headline,w*0.84,3);
+   lines.forEach(line=>{ctx.fillText(line,w/2,y);y+=size*1.12});
+  }
+  if(scene.sub){
+   const size=Math.round(Math.min(30,Math.max(19,w*0.043)));
+   ctx.font="500 "+size+"px system-ui,-apple-system,'Segoe UI',sans-serif";ctx.globalAlpha*=0.85;
+   videoWrap(ctx,scene.sub,w*0.80,3).forEach(line=>{ctx.fillText(line,w/2,y+size*0.35);y+=size*1.3});
+   ctx.globalAlpha=baseAlpha;
+  }
+  ctx.restore();
+  if(spec.source==="upload")drawVideoOverlayText(ctx,(spec.edit&&spec.edit.overlayText)||"Your video loads on this device",w,h);
+  drawVideoCaption(ctx,spec,scene,w,h,ink);
+ }
+ // Scene dots + thin progress bar.
+ const scenes=spec.scenes||[];
+ if(scenes.length>1){ctx.save();scenes.forEach((sc,i)=>{ctx.globalAlpha=i===idx?1:0.35;ctx.fillStyle=spec.source==="upload"?"#fff":ink;ctx.beginPath();ctx.arc(w/2+(i-(scenes.length-1)/2)*18,h*0.045,4,0,Math.PI*2);ctx.fill()});ctx.restore()}
+ ctx.fillStyle="rgba(127,127,140,.45)";ctx.fillRect(0,h-5,w,5);
+ ctx.fillStyle=accent;ctx.fillRect(0,h-5,w*(spec.durationSec?time/spec.durationSec:0),5);
+ ctx.restore();
+ return scene;
+}
+function createVideoQualityPanel(spec,events){
+ const q=normalizeVideoQuality(spec&&spec.quality);
+ const box=el("div","vid-quality");
+ box.append(el("h3","vid-h","Quality — 4 workers · 2 judges · 2 testers"));
+ const scoreText=q.score==null?"Score not reported":("Score "+(q.score<=10?q.score+" / 10":Math.round(q.score)+" / 100"));
+ const repairText=Array.isArray(q.repairs)?(q.repairs.length?q.repairs.length+" repair(s): "+q.repairs.map(r=>typeof r==="string"?r:(r.detail||r.note||"repair")).join("; "):"No repairs needed"):(q.repairs?q.repairs+" repair(s)":"No repairs needed");
+ box.append(el("p","vid-note",scoreText+" · "+repairText));
+ const group=(title,list)=>{box.append(el("h4","vid-sub",title));list.forEach(e=>{
+  const row=el("div","vid-row");const left=el("span","",e.name+(e.detail?" — "+e.detail:""));
+  const right=el("b","",e.status+(e.score!=null?" · "+e.score:""));row.append(left,right);box.append(row)})};
+ group("Workers",q.workers);group("Judges",q.judges);group("Testers",q.testers);
+ if(Array.isArray(events)&&events.length){
+  box.append(el("h4","vid-sub","Build stages"));
+  events.slice(-12).forEach(ev=>{
+   const stage=typeof ev==="string"?ev:(ev.stage||"");const detail=typeof ev==="string"?"":(ev.detail||"");
+   const row=el("div","vid-row");row.append(el("span","",VIDEO_STAGE_LABELS[stage]||String(stage).replace(/[-_]/g," ")),el("b","",detail));box.append(row);
+  });
+ }
+ return box;
+}
+function videoRenderSupport(){
+ try{
+  if(typeof MediaRecorder==="undefined")return{ok:false,reason:"MediaRecorder is not available in this browser"};
+  const c=document.createElement("canvas");
+  if(!c.captureStream)return{ok:false,reason:"canvas.captureStream is not available in this browser"};
+  return{ok:true};
+ }catch(e){return{ok:false,reason:String(e&&e.message||e)}}
+}
+function startVideoBeatTrack(audioCtx,dest,spec,durationSec){
+ // Generated beat track (WebAudio): kick + offbeat hat + soft bass.
+ const tempo=Math.min(180,Math.max(50,Number(spec.audio&&spec.audio.tempo)||100));
+ const style=String((spec.audio&&spec.audio.style)||"upbeat").toLowerCase();
+ const calm=/calm|soft|slow|peace|lofi|lo-fi/.test(style);
+ const master=audioCtx.createGain();master.gain.value=calm?0.10:0.16;master.connect(dest);
+ const beat=60/tempo,t0=audioCtx.currentTime+0.06,beats=Math.ceil(durationSec/beat);
+ const noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.05,audioCtx.sampleRate);
+ const data=noiseBuf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+ const bassNotes=calm?[110,98,87.3,98]:[55,55,65.4,49];
+ for(let i=0;i<beats;i++){
+  const at=t0+i*beat;
+  const kick=audioCtx.createOscillator(),kg=audioCtx.createGain();
+  kick.type="sine";kick.frequency.setValueAtTime(calm?110:150,at);kick.frequency.exponentialRampToValueAtTime(48,at+0.12);
+  kg.gain.setValueAtTime(0.9,at);kg.gain.exponentialRampToValueAtTime(0.001,at+0.16);
+  kick.connect(kg);kg.connect(master);kick.start(at);kick.stop(at+0.18);
+  if(!calm||i%2===0){
+   const hat=audioCtx.createBufferSource();hat.buffer=noiseBuf;
+   const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;
+   const hg=audioCtx.createGain();hg.gain.setValueAtTime(0.16,at+beat/2);hg.gain.exponentialRampToValueAtTime(0.001,at+beat/2+0.05);
+   hat.connect(hp);hp.connect(hg);hg.connect(master);hat.start(at+beat/2);
+  }
+  const bass=audioCtx.createOscillator(),bg=audioCtx.createGain();
+  bass.type=calm?"sine":"triangle";bass.frequency.value=bassNotes[Math.floor(i/2)%bassNotes.length]*(calm?1:2);
+  bg.gain.setValueAtTime(0.0001,at);bg.gain.exponentialRampToValueAtTime(0.28,at+0.03);bg.gain.exponentialRampToValueAtTime(0.001,at+beat*0.92);
+  bass.connect(bg);bg.connect(master);bass.start(at);bass.stop(at+beat);
+ }
+ return()=>{try{master.disconnect()}catch(e){}};
+}
+async function renderVideoWebM(project,opts){
+ opts=opts||{};
+ const support=videoRenderSupport();
+ if(!support.ok)throw new Error("Render & Download is not supported here: "+support.reason+". Preview still works — try Chrome or Edge for a WebM download.");
+ const spec=videoSpecForProject(project);
+ const size=videoAspectSize(spec.aspect);
+ const canvas=document.createElement("canvas");canvas.width=size.w;canvas.height=size.h;
+ const ctx=canvas.getContext("2d");
+ const stream=canvas.captureStream(30);
+ let audioCtx=null,stopBeat=null,audioNote="Generated beat track included ("+(spec.audio.style||"upbeat")+", "+spec.audio.tempo+" BPM).";
+ let uploadEl=null,uploadUrl=null,originalAudio=false;
+ const trimStart=spec.edit.trimStart||0;
+ const trimEnd=spec.edit.trimEnd&&spec.edit.trimEnd>trimStart?spec.edit.trimEnd:trimStart+spec.durationSec;
+ if(spec.source==="upload"){
+  const up=await restoreVideoUpload(project);
+  if(up&&up.file){
+   uploadUrl=URL.createObjectURL(up.file);uploadEl=document.createElement("video");
+   uploadEl.src=uploadUrl;uploadEl.playsInline=true;uploadEl.preload="auto";uploadEl.muted=true;
+   await new Promise(resolve=>{let done=false;const fin=()=>{if(!done){done=true;resolve()}};
+    uploadEl.onloadedmetadata=fin;uploadEl.onerror=fin;setTimeout(fin,5000)});
+  }
+ }
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error("WebAudio unavailable");
+  audioCtx=new AC();if(audioCtx.state==="suspended")await audioCtx.resume();
+  const dest=audioCtx.createMediaStreamDestination();
+  if(uploadEl){
+   try{const src=audioCtx.createMediaElementSource(uploadEl);const g=audioCtx.createGain();g.gain.value=0.9;
+    src.connect(g);g.connect(dest);uploadEl.muted=false;originalAudio=true}catch(e){uploadEl.muted=true}
+  }
+  stopBeat=startVideoBeatTrack(audioCtx,dest,spec,spec.durationSec);
+  dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  if(originalAudio)audioNote="Your video's original audio plus a generated beat track are included.";
+ }catch(e){audioNote="Rendered without audio — WebAudio was not available in this browser.";if(uploadEl)uploadEl.muted=true}
+ const hasAudio=stream.getAudioTracks().length>0;
+ const mime=(hasAudio?["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]).find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||"";
+ const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
+ const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const stopped=new Promise(resolve=>{recorder.onstop=resolve});
+ if(uploadEl){try{uploadEl.currentTime=Math.min(trimStart,Math.max(0,(uploadEl.duration||trimEnd)-0.1))}catch(e){}}
+ recorder.start(250);
+ if(uploadEl){try{await uploadEl.play()}catch(e){}}
+ const started=performance.now();
+ await new Promise(resolve=>{
+  const frame=()=>{
+   const elapsed=(performance.now()-started)/1000;
+   const t=Math.min(spec.durationSec,elapsed);
+   if(uploadEl&&uploadEl.readyState>=2){
+    const want=Math.min(trimEnd,trimStart+t);
+    if(Math.abs((uploadEl.currentTime||0)-want)>0.45){try{uploadEl.currentTime=want}catch(e){}}
+   }
+   drawVideoFrame(ctx,spec,t,{videoEl:uploadEl});
+   if(opts.onProgress)opts.onProgress(Math.min(100,Math.round(t/spec.durationSec*100)),t);
+   if(elapsed>=spec.durationSec||(opts.isCancelled&&opts.isCancelled())){resolve();return}
+   requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+ });
+ const cancelled=!!(opts.isCancelled&&opts.isCancelled());
+ try{recorder.stop()}catch(e){}
+ await stopped;
+ if(stopBeat)stopBeat();
+ if(uploadEl){try{uploadEl.pause()}catch(e){}}
+ if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+ if(audioCtx){try{await audioCtx.close()}catch(e){}}
+ if(cancelled)throw new Error("Render cancelled — nothing was downloaded.");
+ const blob=new Blob(chunks,{type:mime?mime.split(";")[0]:"video/webm"});
+ return{blob,url:URL.createObjectURL(blob),mime:blob.type,audioNote,durationSec:spec.durationSec,spec};
+}
+function createVideoPlayer(project){
+ const spec=videoSpecForProject(project);
+ const size=videoAspectSize(spec.aspect);
+ const wrap=el("div","vid-wrap");
+ const canvas=document.createElement("canvas");canvas.className="vid-canvas";
+ canvas.width=size.w;canvas.height=size.h;
+ canvas.style.aspectRatio=size.w+" / "+size.h;
+ canvas.style.maxWidth=spec.aspect==="9:16"?"min(100%,380px)":spec.aspect==="1:1"?"min(100%,460px)":"100%";
+ canvas.setAttribute("aria-label","Video preview: "+spec.title);
+ const ctx=canvas.getContext("2d");
+ const meta=el("p","vid-note",spec.title+" · "+spec.durationSec+" sec · "+spec.aspect+" · "+spec.template+(spec.source==="upload"?" · your video, edited on this device":" · made from scratch")+(spec.specMissing?" · basic preview (server spec missing)":""));
+ const controls=el("div","vid-controls");
+ const playBtn=el("button","vid-btn","Play");playBtn.type="button";
+ const restartBtn=el("button","vid-btn ghost","Restart");restartBtn.type="button";
+ const seek=document.createElement("input");seek.type="range";seek.className="vid-seek";seek.min="0";seek.max=String(spec.durationSec);seek.step="0.05";seek.value="0";seek.setAttribute("aria-label","Seek");
+ const timeLabel=el("span","vid-time","0:00 / "+Math.floor(spec.durationSec/60)+":"+String(Math.round(spec.durationSec%60)).padStart(2,"0"));
+ controls.append(playBtn,restartBtn,seek,timeLabel);
+ const renderRow=el("div","vid-controls");
+ const renderBtn=el("button","vid-btn","Render & Download WebM");renderBtn.type="button";
+ const cancelBtn=el("button","vid-btn ghost","Cancel render");cancelBtn.type="button";cancelBtn.hidden=true;
+ const downloadLink=document.createElement("a");downloadLink.className="vid-btn vid-download";downloadLink.textContent="Download WebM";downloadLink.hidden=true;
+ renderRow.append(renderBtn,cancelBtn,downloadLink);
+ const status=el("p","vid-note","");
+ const support=videoRenderSupport();
+ if(!support.ok){renderBtn.disabled=true;status.textContent="Render & Download is not supported in this browser ("+support.reason+"). Preview still works — try Chrome or Edge for a WebM download."}
+ wrap.append(canvas,meta,controls,renderRow,status);
+ let t=0,playing=false,raf=null,lastTs=null,seeking=false,uploadEl=null,uploadUrl=null,rendering=false,cancelRender=false,lastBlobUrl=null;
+ const trimStart=spec.edit.trimStart||0;
+ const trimEnd=spec.edit.trimEnd&&spec.edit.trimEnd>trimStart?spec.edit.trimEnd:trimStart+spec.durationSec;
+ const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+ function syncUpload(){
+  if(!uploadEl)return;
+  const want=Math.min(trimEnd,trimStart+t);
+  if(Math.abs((uploadEl.currentTime||0)-want)>0.4){try{uploadEl.currentTime=want}catch(e){}}
+ }
+ function draw(){
+  drawVideoFrame(ctx,spec,t,{videoEl:uploadEl});
+  if(!seeking)seek.value=String(t);
+  timeLabel.textContent=fmt(t)+" / "+fmt(spec.durationSec);
+  playBtn.textContent=playing?"Pause":(t>=spec.durationSec?"Replay":"Play");
+ }
+ function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=null;lastTs=null}
+ function pause(){playing=false;stopLoop();if(uploadEl){try{uploadEl.pause()}catch(e){}}draw()}
+ function loop(ts){
+  if(!canvas.isConnected){pause();return}
+  if(lastTs==null)lastTs=ts;
+  const dt=Math.min(0.1,(ts-lastTs)/1000);lastTs=ts;
+  t+=dt;syncUpload();
+  if(t>=spec.durationSec){t=spec.durationSec;draw();pause();return}
+  draw();raf=requestAnimationFrame(loop);
+ }
+ playBtn.onclick=()=>{
+  if(playing){pause();return}
+  if(t>=spec.durationSec)t=0;
+  playing=true;syncUpload();
+  if(uploadEl){uploadEl.muted=false;uploadEl.play().catch(()=>{uploadEl.muted=true;uploadEl.play().catch(()=>{})})}
+  stopLoop();raf=requestAnimationFrame(loop);draw();
+ };
+ restartBtn.onclick=()=>{t=0;syncUpload();draw();if(playing){stopLoop();raf=requestAnimationFrame(loop)}};
+ seek.addEventListener("pointerdown",()=>{seeking=true});
+ seek.addEventListener("pointerup",()=>{seeking=false});
+ seek.addEventListener("input",()=>{t=Number(seek.value)||0;syncUpload();draw()});
+ cancelBtn.onclick=()=>{cancelRender=true};
+ renderBtn.onclick=async()=>{
+  if(rendering)return;rendering=true;cancelRender=false;
+  pause();renderBtn.disabled=true;cancelBtn.hidden=false;downloadLink.hidden=true;
+  status.textContent="Rendering… 0% (real time — a "+spec.durationSec+" sec video takes about "+spec.durationSec+" sec)";
+  try{
+   const out=await renderVideoWebM(project,{isCancelled:()=>cancelRender,onProgress:pct=>{status.textContent="Rendering… "+pct+"% (real time — a "+spec.durationSec+" sec video takes about "+spec.durationSec+" sec)"}});
+   if(lastBlobUrl)URL.revokeObjectURL(lastBlobUrl);lastBlobUrl=out.url;
+   downloadLink.href=out.url;
+   downloadLink.download=(spec.title||"krishn-video").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".webm";
+   downloadLink.hidden=false;
+   status.textContent="Render ready — tap Download WebM. "+out.audioNote;
+  }catch(e){status.textContent=String(e&&e.message||e)}
+  finally{rendering=false;renderBtn.disabled=!support.ok;cancelBtn.hidden=true}
+ };
+ if(spec.source==="upload"||project.videoUpload){
+  if(support.ok)status.textContent="Loading your video from this device…";
+  restoreVideoUpload(project).then(up=>{
+   if(!canvas.isConnected)return;
+   if(up&&up.file){
+    uploadUrl=URL.createObjectURL(up.file);uploadEl=document.createElement("video");
+    uploadEl.src=uploadUrl;uploadEl.playsInline=true;uploadEl.preload="auto";uploadEl.muted=true;
+    uploadEl.onloadeddata=()=>{syncUpload();draw()};
+    uploadEl.onseeked=()=>draw();
+    if(support.ok)status.textContent="Your full video is edited on this device — it was not uploaded to a server. Filter, overlay, captions and trim are applied in preview and render.";
+   }else{
+    status.textContent="Your uploaded video is not on this device anymore (browser storage was cleared). Showing scene preview — attach the video again in chat to edit the real file."+(support.ok?"":" Render is also not supported in this browser.");
+   }
+   draw();
+  });
+ }
+ draw();
+ wrap.append(createVideoQualityPanel(spec,project.pipeline&&project.pipeline.events));
+ return wrap;
+}
+window.KRISHN_VIDEO={videoQuestions,showVideoQuestions,normalizeVideoAnswers,normalizeVideoSpec,normalizeVideoQuality,videoSpecForProject,videoAspectSize,videoSceneAt,drawVideoFrame,createVideoPlayer,createVideoQualityPanel,renderVideoWebM,videoRenderSupport,videoFilterCss,VIDEO_STAGE_LABELS};
+// ---- Video pipeline end ----
 function hasEditIntent(value){const t=String(value||"").trim();if(/^(add|change|edit|update|fix|remove|replace|refactor|make it|make this|make the|turn it|convert|improve|adjust|optimi[sz]e|resize|restyle|badlo|बदलो|hatao|हटाओ|jodo|जोड़ो)\b/i.test(t))return true;
  if(/(rang|color|colour)\s+(badlo|change)|बड़ा\s+करो|छोटा\s+करो/i.test(t))return true;
  // "hero blue karo", "header dark kar do", "button bada karo" — an edit
@@ -1675,8 +2262,8 @@ function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(windo
 // so Library rows, the chat and a reopened app all show the SAME real
 // stage (no fake percent). Done jobs deliver preview once; failed jobs
 // keep a Retry that reuses the same job (no double charge).
-const JOB_STAGE_LABELS={queued:"Queued on server",understanding:"Understanding requirements",memory:"Loading project memory",plan:"Creating website plan",components:"Selecting components",skills:"Loading website skills",generating:"Generating website",generated:"Generated — checking quality",quality:"Quality testing",repair:"Fixing quality issues (one repair, no extra credits)","preview-ready":"Preview ready",failed:"Build failed"};
-function jobStageLabel(job){if(!job)return "";if(job.status==="done")return "Build ready — tap to open preview";if(job.status==="failed")return "Build failed — tap to retry (no double charge)";return "Building… "+(JOB_STAGE_LABELS[job.stage]||job.stage||"Working")}
+const JOB_STAGE_LABELS={...(typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:{}),queued:"Queued on server",understanding:"Understanding requirements",memory:"Loading project memory",plan:"Creating website plan",components:"Selecting components",skills:"Loading website skills",generating:"Generating website",generated:"Generated — checking quality",quality:"Quality testing",repair:"Fixing quality issues (one repair, no extra credits)","preview-ready":"Preview ready",failed:"Build failed"};
+function jobStageLabel(job){if(!job)return "";if(job.status==="done")return "Build ready — tap to open preview";if(job.status==="failed")return "Build failed — tap to retry (no double charge)";const labels=job.mode==="Video"&&typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:JOB_STAGE_LABELS;return "Building… "+(labels[job.stage]||job.stage||"Working")}
 window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 // Clean project/job titles: internal prompt prefixes (user instructions,
 // workspace instructions, Build request:) must never leak into the UI.
@@ -1712,7 +2299,7 @@ window.KRISHN_JOB_CREATED=function(input,job){
 window.KRISHN_JOB_UPDATE=function(job){
  if(!job?.jobId)return;
  upsertJobRecord({jobId:job.jobId,projectId:job.projectId||undefined,chatId:job.chatId||undefined,status:job.status,stage:job.stage,...(job.status==="failed"?{delivered:false}:{}),updatedAt:Date.now()});
- paintJobStage(job.stage);
+ paintJobStage(job.stage,job.events);
  const rec=loadJobRegistry().find(x=>x.jobId===job.jobId);
  if(rec&&["queued","running"].includes(job.status))restoreJobProgressCard(rec);
  else if(job.status==="done"||job.status==="failed")clearRestoredJobCard(job.jobId);
@@ -1727,9 +2314,10 @@ window.KRISHN_JOB_LABEL_FOR=function({chatId,projectId}={}){
  return "";
 };
 window.KRISHN_JOB_RECORDS=loadJobRegistry;
-function paintJobStage(stage){
+function paintJobStage(stage,events){
  const rows=document.querySelectorAll(".ai-pending .gen-step");if(!rows.length)return;
- const map={queued:0,understanding:0,memory:0,plan:1,skills:2,components:3,generating:4,generated:5,quality:5,repair:5,"preview-ready":6};
+ const isVideo=document.querySelector(".ai-pending")?.dataset.mode==="Video";
+ const map=isVideo?{queued:0,understanding:0,memory:0,plan:1,"video-plan":1,script:1,scenes:2,workers:2,generating:2,captions:2,audio:2,judges:3,quality:3,repair:3,testers:4,generated:5,rendering:5,"video-spec":5,"preview-ready":6}:{queued:0,understanding:0,memory:0,plan:1,skills:2,components:3,generating:4,generated:5,quality:5,repair:5,"preview-ready":6};
  // Monotonic: server stage is truth, highlight never moves backwards
  // (skills/components event order used to make it lag Library status).
  const card=document.querySelector(".ai-pending");
@@ -1738,6 +2326,14 @@ function paintJobStage(stage){
  if(card)card.dataset.stageIndex=String(index);
  rows.forEach((row,i)=>{const state=i<index?"done":i===index?"active":"todo";row.className="gen-step "+state;
   const ic=row.querySelector(".gs-ic");if(ic)ic.innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':""});
+ if(Array.isArray(events)&&events.length){
+  const box=document.querySelector(".ai-pending .gen-events");
+  if(box){box.innerHTML="";events.slice(-6).forEach(ev=>{
+   const st=typeof ev==="string"?ev:(ev.stage||""),detail=typeof ev==="string"?"":(ev.detail||"");
+   const labels=isVideo&&typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:JOB_STAGE_LABELS;
+   const line=el("div","",(labels[st]||String(st).replace(/[-_]/g," "))+(detail?" — "+detail:""));box.append(line)});
+  }
+ }
 }
 window.KRISHN_PAINT_JOB_STAGE=paintJobStage;
 // Reopen restore (build .12): reopening a chat re-renders messages and
@@ -1757,7 +2353,7 @@ function restoreJobProgressCard(rec){
   return false;
  }
  activeThinkingClear=null; // old card DOM is gone; its clear only removes a detached node
- beginThinking("generate");
+ beginThinking("generate",rec.mode);
  const card=document.querySelector(".ai-pending");
  if(card)card.dataset.jobCard=rec.jobId;
  _restoredJobCardId=rec.jobId;
@@ -1799,7 +2395,7 @@ function restoreOpenChatJob(){
 }
 window.KRISHN_RESTORE_OPEN_CHAT_JOB=restoreOpenChatJob;
 function deliverJobResult(rec,job){
- const result=job.result;if(!result?.html)return false;
+ const result=job.result;if(!result?.html&&!result?.videoSpec)return false;
  clearRestoredJobCard(rec.jobId);
  upsertJobRecord({jobId:rec.jobId,status:"done",stage:"preview-ready",delivered:true,updatedAt:Date.now()});
  if(rec.kind==="edit"){window.dispatchEvent(new CustomEvent("krishn:job-edit-done",{detail:{result,projectId:rec.projectId,prompt:rec.prompt,mode:rec.mode}}));return true}
@@ -1823,7 +2419,7 @@ window.KRISHN_ADD_JOB_RETRY=addJobRetryMessage;
 window.KRISHN_RETRY_JOB=async function(jobId){
  const rec=loadJobRegistry().find(x=>x.jobId===jobId)||{jobId,mode:"Website",kind:"build",prompt:""};
  upsertJobRecord({jobId,status:"queued",stage:"queued",delivered:false,failureShown:false,updatedAt:Date.now()});
- beginThinking("generate");const _rc=document.querySelector(".ai-pending");if(_rc)_rc.dataset.jobCard=jobId;_restoredJobCardId=jobId;paintJobStage("queued");
+ beginThinking("generate",rec.mode);const _rc=document.querySelector(".ai-pending");if(_rc)_rc.dataset.jobCard=jobId;_restoredJobCardId=jobId;paintJobStage("queued");
  try{
   const job=await window.KRISHN_API.retryJob(jobId);
   if(job.status==="done")return deliverJobResult(rec,job);
@@ -1868,9 +2464,9 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
 
 async function runBuildPrompt(prompt,options={}){
  const model=options.model||selectedBuildModel();let mode=options.mode||$("#tpl").textContent.trim()||"Website",dimension=inferDim(prompt,mode);
- beginThinking("generate");
- if(SOON_TYPES.includes(mode)){endThinking();showComingSoon(mode);return}
  if(mode==="Ads")mode="Video";
+ beginThinking("generate",mode);
+ if(SOON_TYPES.includes(mode)){endThinking();showComingSoon(mode);return}
  if(activeComposerController){endThinking();toast("A response is already running. Stop it before sending another.");return}
  if(!model){endThinking();add("a","Select an AI model before building.");return}
  if(!window.KRISHN_AUTH?.clerk?.session||!window.KRISHN_API?.generate){endThinking();add("a","Your secure session or API client is unavailable. Sign in again and retry.");return}
@@ -1893,8 +2489,20 @@ async function runBuildPrompt(prompt,options={}){
       }catch(e){}
     }
   }
-  const ctx=userContext();const attachments=takeAttachments();const projectId="proj-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers:options.answers||{},projectId,chatId:(typeof currentChatId!=="undefined"?currentChatId:null),agentMode:"Build",idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
-  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension,chatId:(typeof currentChatId!=="undefined"?currentChatId:null)}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
+  const ctx=userContext();const attachments=takeAttachments();const projectId="proj-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  let answers=options.answers||{};let videoUpload=null;
+  if(mode==="Video"){
+   answers=normalizeVideoAnswers(answers);
+   const up=getKrishnVideoUpload();
+   if(answers.source==="scratch")attachments.forEach(a=>{if(a&&a.kind==="note"&&/source=upload/.test(a.text||""))a.text=a.text.replace("source=upload","source=scratch (attached video is reference only, do not edit it)")});
+   if(up&&answers.source==="upload"){
+    videoUpload=videoUploadMeta(up);
+    if(up.file)videoIdbPut(projectId,{file:up.file,name:up.name,durationSec:up.durationSec,size:up.size,type:up.type,at:Date.now()});
+    if(!attachments.some(a=>a&&a.kind==="note"&&/source=upload/.test(a.text||"")))attachments.push({kind:"note",name:up.name,text:"source=upload; user video \""+up.name+"\""+(up.durationSec?", about "+up.durationSec+" seconds":"")+". The full video stays on the user's device and is edited there (filter/overlay/captions/trim); only one frame and these details were sent. Return videoSpec with source=\"upload\" and edit settings."});
+   }
+  }
+  const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers,video:mode==="Video"?{source:answers.source||(videoUpload?"upload":"scratch"),upload:videoUpload}:undefined,projectId,chatId:(typeof currentChatId!=="undefined"?currentChatId:null),agentMode:"Build",idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
+  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension,answers,videoUpload,chatId:(typeof currentChatId!=="undefined"?currentChatId:null)}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
   if(error?.name==="AbortError"&&error?.jobId)add("a","Build background mein chal raha hai — app band karke wapas kholo, ya Library mein progress dekho. Preview ready hote hi yahin milega, credits dobara nahi katenge.");
   else if(error?.name==="AbortError")add("a","Generation stopped.");
@@ -1917,7 +2525,7 @@ async function runChatReply(message,model,opts={}){
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},40000);
  try{
   const response=await window.KRISHN_API.chat({message,model,agentMode:opts.agentMode||selectedAgentMode("chat"),history:messages,projectContext:projectContext(),messages,attachments:takeAttachments()},controller.signal);
-  if(response?.buildIntent){autoShiftToBuild();const brief=response.brief||message;const mode=selectedBuildMode("chat");endThinking();if(mode==="Website")showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));else if(isVagueBuild(brief))showClarifyQuestion(brief,model,mode,inferDim(brief,mode));else runBuildPrompt(brief,{model,mode});return}
+  if(response?.buildIntent){autoShiftToBuild();const brief=response.brief||message;const mode=selectedBuildMode("chat");endThinking();if(mode==="Website")showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));else if(mode==="Video")showVideoQuestions(brief,model,mode,inferDim(brief,mode));else if(isVagueBuild(brief))showClarifyQuestion(brief,model,mode,inferDim(brief,mode));else runBuildPrompt(brief,{model,mode});return}
   add("a",String(response?.text||"").trim()||"I am here. Tell me, what should we build — Website or Video?");
  }catch(error){
   if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
@@ -1929,9 +2537,10 @@ async function runChatReply(message,model,opts={}){
  finally{clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
 
-// Attachments: image (real, sent to Gemini vision), video (one frame +
-// details; full video is NOT processed), text file (contents sent).
-// Other files get an honest note instead of a fake claim.
+// Attachments: image (real, sent to Gemini vision), video (actual File kept
+// on this device in memory + IndexedDB and edited here in Video mode; one
+// frame + details sent to the AI, full file never uploaded), text file
+// (contents sent). Other files get an honest note instead of a fake claim.
 let pendingAttachments=[];
 function updateSendState(){
  const busy=!!activeComposerController;
@@ -1950,11 +2559,14 @@ function paintAttachments(){
    const tx=el("span");tx.append(el("b","",a.name),el("small","",a.label));chip.append(tx);
    const x=el("button","","×");x.type="button";x.setAttribute("aria-label","Remove "+a.name);
    chip.title=a.name+" — "+a.label;
-   x.onclick=()=>{pendingAttachments.splice(i,1);paintAttachments()};chip.append(x);box.append(chip);
+   x.onclick=()=>{const removed=pendingAttachments[i];pendingAttachments.splice(i,1);if(removed&&removed.videoFile&&getKrishnVideoUpload()&&getKrishnVideoUpload().file===removed.videoFile&&!pendingAttachments.some(a=>a.videoFile===removed.videoFile))clearKrishnVideoUpload();paintAttachments()};chip.append(x);box.append(chip);
   })});
  updateSendState();
 }
-function takeAttachments(){const out=pendingAttachments.map(a=>a.payload);pendingAttachments=[];paintAttachments();return out}
+function takeAttachments(){
+ const videoEntry=[...pendingAttachments].reverse().find(a=>a.videoFile);
+ if(videoEntry)setKrishnVideoUpload(videoEntry.videoFile,videoEntry.videoMeta||{});
+ const out=pendingAttachments.map(a=>a.payload);pendingAttachments=[];paintAttachments();return out}
 function encodeCanvas(c){let dataUrl=c.toDataURL("image/webp",0.82);if(!dataUrl.startsWith("data:image/webp"))dataUrl=c.toDataURL("image/jpeg",0.82);const mime=dataUrl.slice(5,dataUrl.indexOf(";"));return{dataUrl,mime,data:dataUrl.split(",")[1]}}
 function fileToImage(file){
  return new Promise((resolve,reject)=>{
@@ -1997,8 +2609,11 @@ async function handleAttachFiles(files){
    }else if(file.type.startsWith("video/")){
     if(file.size>50*1024*1024){toast("Video 50 MB se chhota rakho");continue}
     const {dataUrl,data,mime,duration}=await videoFrame(file);
-    pendingAttachments.push({name:file.name,label:"Video frame · poora video process nahi hota",thumb:dataUrl,payload:{kind:"image",name:file.name+" (video frame)",mime,data}});
-    pendingAttachments.push({name:file.name,label:"Video details",payload:{kind:"note",name:file.name,text:"User attached a video ("+Math.round(file.size/1024)+" KB"+(duration?", about "+duration+" seconds":"")+"). Only one frame image was provided; the full video was not processed."}});
+    const videoMeta={name:file.name,durationSec:duration||null,size:file.size,type:file.type};
+    setKrishnVideoUpload(file,videoMeta);
+    const inVideoMode=typeof selectedBuildMode==="function"&&selectedBuildMode()==="Video";
+    pendingAttachments.push({name:file.name,label:inVideoMode?"My video · full video edited on this device":"Video · full file kept on this device",thumb:dataUrl,videoFile:file,videoMeta,payload:{kind:"image",name:file.name+" (video frame)",mime,data}});
+    pendingAttachments.push({name:file.name,label:"Video details · source=upload",videoFile:file,videoMeta,payload:{kind:"note",name:file.name,text:"source=upload; user attached a video \""+file.name+"\" ("+Math.round(file.size/1024)+" KB"+(duration?", about "+duration+" seconds":"")+"). The full video stays on the user's device and is edited there (filter/overlay/captions/trim); only this one frame image and these details were sent. For a Video build return videoSpec with source=\"upload\" and edit settings."}});
    }else if(file.type.startsWith("text/")||/\.(txt|md|json|csv|html|css|js)$/i.test(file.name)){
     if(file.size>200*1024){toast("Text file 200 KB se chhoti rakho");continue}
     const text=(await file.text()).slice(0,12000);
@@ -2014,7 +2629,7 @@ async function handleAttachFiles(files){
 const attInput=document.createElement("input");attInput.type="file";attInput.multiple=true;attInput.accept="image/*,video/*,.txt,.md,.json,.csv,.html,.css,.js";attInput.hidden=true;document.body.appendChild(attInput);
 attInput.onchange=()=>{handleAttachFiles(attInput.files);attInput.value=""};
 ["#attb","#attb2"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>attInput.click()});
-async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;const decision=decideRoute(t);const brief=decision.brief||t;openCW(t);beginThinking(decision.build?"generate":"chat");ta.value="";updateSendState();ta.blur();if(decision.build)autoShiftToBuild();if(!applyPromptChoices(brief)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&decision.build){endThinking();showComingSoon(mode);return}if(hasEditIntent(t)&&!isNewBuildOrder(t)){if(window.KRISHN_CURRENT_PROJECT){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}endThinking();add("a","Ye edit hai, lekin abhi koi project linked nahi hai. Library se project kholo, phir project screen ke edit box mein ya usi chat mein ye likho — tabhi change sach mein lagega.");return}if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}await runBuildPrompt(brief,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"||decision.reason==="plan-or-advice"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model,{agentMode:selectedAgentMode("home")})}
+async function send(){if(activeComposerController){toast("A response is already running. Wait or tap Stop.");return}const t=ta.value.trim()||(pendingAttachments.length?"Is attachment ko dekho aur batao / banao jo sahi lage":"");if(!t)return;const decision=decideRoute(t);const brief=decision.brief||t;openCW(t);beginThinking(decision.build?"generate":"chat");ta.value="";updateSendState();ta.blur();if(decision.build)autoShiftToBuild();if(!applyPromptChoices(brief)){endThinking();return}const model=selectedBuildModel("home"),mode=selectedBuildMode("home");if(!window.KRISHN_AUTH?.clerk?.session){endThinking();add("a","Sign in again to continue.");return}if(!model){endThinking();add("a","Select an AI model before sending.");return}if(SOON_TYPES.includes(mode)&&decision.build){endThinking();showComingSoon(mode);return}if(hasEditIntent(t)&&!isNewBuildOrder(t)){if(window.KRISHN_CURRENT_PROJECT){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}endThinking();add("a","Ye edit hai, lekin abhi koi project linked nahi hai. Library se project kholo, phir project screen ke edit box mein ya usi chat mein ye likho — tabhi change sach mein lagega.");return}if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(mode==="Video"){endThinking();showVideoQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}await runBuildPrompt(brief,{model,mode});return}await runChatReply(selectedAgentMode("home")==="Plan"||decision.reason==="plan-or-advice"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model,{agentMode:selectedAgentMode("home")})}
 $("#snd").onclick=()=>{if(stopActiveResponse())return;if(!ta.value.trim()&&!pendingAttachments.length)return;send()};
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(ta.value.trim()||pendingAttachments.length)send()}});
 ta.addEventListener("input",updateSendState);
@@ -2122,7 +2737,7 @@ function sendC(t){
  if(!model){endThinking();add("a","Select an AI model before sending.");return}
  if(SOON_TYPES.includes(mode)&&decision.build){endThinking();showComingSoon(mode);return}
  if(hasEditIntent(t)&&!isNewBuildOrder(t)){if(window.KRISHN_CURRENT_PROJECT){window.dispatchEvent(new CustomEvent("krishn:project-edit-request",{detail:{prompt:t,model}}));return}endThinking();add("a","Ye edit hai, lekin is chat se koi project linked nahi hai. Library se project kholo, phir project screen ke edit box mein ye likho — tabhi change sach mein lagega.");return}
- if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}runBuildPrompt(brief,{model,mode});return}
+ if(decision.build){if(mode==="Website"){endThinking();showWebsiteQuestions(brief,model,mode,inferDim(brief,mode));return}if(mode==="Video"){endThinking();showVideoQuestions(brief,model,mode,inferDim(brief,mode));return}if(isVagueBuild(brief)){endThinking();showClarifyQuestion(brief,model,mode,inferDim(brief,mode));return}runBuildPrompt(brief,{model,mode});return}
  runChatReply(selectedAgentMode("chat")==="Plan"||decision.reason==="plan-or-advice"?"[Plan mode: chat and plan only, do not build anything. Give the plan in steps.] "+t:t,model,{agentMode:selectedAgentMode("chat")});
 }
 $("#cs").onclick=()=>{if(stopActiveResponse())return;if(!$("#ci").value.trim()&&!pendingAttachments.length)return;sendC()};
@@ -3225,26 +3840,33 @@ const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
 window.addEventListener("krishn:build-generated",event=>{
  const detail=event.detail||{},result=detail.result;
- if(!result||typeof result.html!=="string"){add("a","Build API returned no valid HTML. Nothing was saved.");return}
- const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&p.generatedHtml===result.html):null;
- if(existing){if(detail.chatId)existing.chatId=detail.chatId;savePR();cw.hidden=true;openProj(existing);return}
- const name=(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
+ const isVideo=detail.mode==="Video"||!!result?.videoSpec;
+ if(!result||(!isVideo&&typeof result.html!=="string")){add("a","Build API returned no valid HTML. Nothing was saved.");return}
+ if(isVideo&&!result.videoSpec&&typeof result.html!=="string"){add("a","Build API returned no video spec. Nothing was saved.");return}
+ const html=typeof result.html==="string"?result.html:"";
+ const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&(p.generatedHtml===html||JSON.stringify(p.videoSpec||null)===JSON.stringify(result.videoSpec||null))):null;
+ if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;savePR();cw.hidden=true;openProj(existing);return}
+ const spec=isVideo?normalizeVideoSpec(result.videoSpec,result.businessName||detail.prompt):null;
+ const name=isVideo?(spec.title||"My video").slice(0,60):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
  const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=result.html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
+ project.generatedHtml=html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:result.componentsUsed||[],quality:(spec&&spec.quality)||result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
+ if(isVideo){project.videoSpec=spec;project.videoUpload=detail.videoUpload||(spec.source==="upload"?videoUploadMeta(getKrishnVideoUpload()):undefined);
+  const up=getKrishnVideoUpload();if(up&&up.file&&spec.source==="upload"){videoIdbPut(String(project.serverProjectId||project.id),{file:up.file,name:up.name,durationSec:up.durationSec,size:up.size,type:up.type,at:Date.now()})}}
  project.chatId=detail.chatId||(typeof currentChatId!=="undefined"?currentChatId:null)||undefined;
- project.buildMode=detail.mode||"Website";
+ project.buildMode=isVideo?"Video":(detail.mode||"Website");
  project.dimension=detail.dimension||"2D";
- project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
- project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:result.html.length<=250000?result.html:undefined}];
+ project.files=isVideo?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(spec).length/102.4)/10)+" KB"},...(project.videoUpload?[{name:project.videoUpload.name,size:project.videoUpload.size?Math.round(project.videoUpload.size/104857.6)/10+" MB":"on this device"}]:[])]:[{name:"index.html",size:Math.max(1,Math.round(html.length/102.4)/10)+" KB"}];
+ project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:html&&html.length<=250000?html:undefined}];
  PR.unshift(project);savePR();paintLB();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:job-edit-done",event=>{
- const {result,projectId,prompt}=event.detail||{};if(!result?.html)return;
+ const {result,projectId,prompt}=event.detail||{};if(!result?.html&&!result?.videoSpec)return;
  const project=PR.find(p=>p.serverProjectId===projectId||p.id===projectId);if(!project)return;
  const existing=project.generatedHtml;
- project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
- project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
- project.hist=project.hist||[];project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+String(prompt||"").slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});
+ if(result.videoSpec){project.videoSpec=normalizeVideoSpec(result.videoSpec,project.name);project.buildMode="Video";project.pipeline={events:result.events||[],quality:project.videoSpec.quality}}
+ if(typeof result.html==="string")project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
+ project.files=project.videoSpec?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(project.videoSpec).length/102.4)/10)+" KB"}]:[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
+ project.hist=project.hist||[];project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+String(prompt||"").slice(0,90),t:Date.now(),html:typeof result.html==="string"&&result.html.length<=250000?result.html:undefined});
  touch(project);paintLB();cw.hidden=true;openProj(project);note("Edit done — preview updated");
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
@@ -3252,9 +3874,10 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  const instruction=String(detail.prompt||"").trim().slice(0,2500);
  if(!instruction){add("a","Enter an edit instruction first.");return}
  if(!project){runBuildPrompt(instruction,{model:detail.model,mode:$("#tpl").textContent.trim()});return}
- const existing=genHTML(project);
+ const isVideoProject=!!project.videoSpec||(project.buildMode==="Video"&&!project.generatedHtml);
+ const existing=isVideoProject?JSON.stringify(videoSpecForProject(project)):genHTML(project);
  const prompt=[
-  "Modify the existing KRISHN STUDIO project HTML according to the requested change.",
+  isVideoProject?"Modify the existing KRISHN STUDIO videoSpec according to the requested change and return the updated videoSpec.":"Modify the existing KRISHN STUDIO project HTML according to the requested change.",
   "Return exactly one complete, self-contained HTML document, beginning with <!doctype html> and ending with </html>. No Markdown fences or explanation.",
   "Preserve existing features and visual structure unless the request explicitly changes them. Keep CSS and JavaScript inline.",
   "Make only the requested changes. Do not add unrelated sections, placeholder copy, fake backend flows, or invented product claims.",
@@ -3265,13 +3888,14 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  ].join("\n\n");
  if(SOON_TYPES.includes(project.buildMode)){showComingSoon(project.buildMode);return}
  if(activeComposerController){toast("A response is already running. Stop it before sending another.");return}
- beginThinking("generate");const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
+ beginThinking("generate",project.buildMode);const controller=new AbortController(),restore=setComposerBusy(controller),clear=endThinking;
  try{
-  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:existing.slice(0,120000),projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",chatId:(typeof currentChatId!=="undefined"?currentChatId:null),buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
-  if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Gemini returned incomplete project HTML.");
-  project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
-  project.files=[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
-  project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:result.html.length<=250000?result.html:undefined});if(existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:result.quality||null};
+  const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:isVideoProject?undefined:existing.slice(0,120000),videoSpec:isVideoProject?videoSpecForProject(project):undefined,video:isVideoProject?{source:videoSpecForProject(project).source,upload:project.videoUpload||null}:undefined,projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",chatId:(typeof currentChatId!=="undefined"?currentChatId:null),buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
+  if(isVideoProject&&result.videoSpec){project.videoSpec=normalizeVideoSpec(result.videoSpec,project.name)}
+  else if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error(isVideoProject?"Edit API returned no updated video spec. Project unchanged.":"Gemini returned incomplete project HTML.");
+  if(typeof result.html==="string")project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
+  project.files=isVideoProject?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(project.videoSpec).length/102.4)/10)+" KB"}]:[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
+  project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:typeof result.html==="string"&&result.html.length<=250000?result.html:undefined});if(!isVideoProject&&existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:(project.videoSpec&&project.videoSpec.quality)||result.quality||null};
   touch(project);refresh();note("Edit done — preview updated");
  }catch(error){if(error?.jobId&&(error?.name==="AbortError"||error?.background))note("Edit chal raha hai — ready hote hi preview update hoga");else note("Edit failed — project unchanged");if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit failed: "+(error.message||"Generation failed. The current project was not changed."));else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS();try{if(stack.length&&stack[stack.length-1].tab)refresh()}catch(e){}}
@@ -3399,10 +4023,11 @@ function openProj(p){cur=p;push(()=>p.name,pProject)}
 function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
  const bar=E("div","pbar");bar.append(btn("Share","g",()=>push("Share",pShare),"share"),btn("Publish · Soon","g",()=>push("Publish",pPublish),"pub"),btn("History","g",()=>push("History",pHistory),"hist"),(()=>{const c=btn("","g",()=>push("Comments",pComments),"chat");c.setAttribute("aria-label","Comments");c.style.padding="0 12px";return c})());b.append(bar);
  b.append(seg(["Preview","Data","Files","Code","More"],f.tab,v=>{f.tab=v;refresh()}));
- const html=genHTML(p);
+ const isVideo=!!p.videoSpec||(p.buildMode==="Video"&&!p.generatedHtml);
+ const html=isVideo?"":genHTML(p);
  {const box=E("div","proj-edit");box.dataset.projectId=p.serverProjectId||p.id;
   const head=E("b","",esc(tr("Edit this project")));const sub=E("small","",esc(p.name+" · edits apply to this project only (2–8 credits by size)"));
-  const row=E("div","perow");const ta3=E("textarea");ta3.placeholder="e.g. hero blue karo";ta3.setAttribute("aria-label","Edit instruction for "+p.name);
+  const row=E("div","perow");const ta3=E("textarea");ta3.placeholder=isVideo?"e.g. captions Hindi karo, last scene bada karo":"e.g. hero blue karo";ta3.setAttribute("aria-label","Edit instruction for "+p.name);
   const sendB=E("button","","Send edit");sendB.disabled=true;
   const status=E("small","","");
   ta3.addEventListener("input",()=>{sendB.disabled=!ta3.value.trim()});
@@ -3412,12 +4037,19 @@ function pProject(b,f){const p=cur;f.tab=f.tab||"Preview";
   sendB.onclick=doEdit;ta3.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doEdit()}});
   const chatB=btn(p.chatId?"Open linked chat":"Chat about this project","g w",()=>window.KRISHN_OPEN_PROJECT_CHAT(p),"chat");
   row.append(ta3,sendB);box.append(head,sub,row,status,chatB);b.append(box)}
- if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=previewSafeHtml(html,p);b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it — booking forms save to the Data tab.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ if(f.tab==="Preview"&&isVideo){b.append(createVideoPlayer(p));b.append(note2("Preview plays the real scenes on this device. Render & Download makes a real WebM file here — nothing is uploaded."))}
+ else if(f.tab==="Preview"){const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Preview of "+p.name;fr.style.width="100%";fr.srcdoc=previewSafeHtml(html,p);b.append(fr);b.append(note2(p.generatedHtml?"Preview of your generated project. Tap around in it — booking forms save to the Data tab.":"Starter template demo inside “"+p.name+"” — not published, no public link."))}
+ else if(f.tab==="Data"&&isVideo){b.append(note2("Video projects have no database. Scenes, captions and quality live in the video spec — see Code tab."))}
  else if(f.tab==="Data"){pData(b,f)}
+ else if(f.tab==="Files"&&isVideo){const specJson=JSON.stringify(videoSpecForProject(p),null,2);
+  b.append(navRow("files","video-spec.json",{sub:Math.round(specJson.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));
+  if(p.videoUpload)b.append(row2(p.videoUpload.name,"Your video · kept on this device"+(p.videoUpload.durationSec?" · "+p.videoUpload.durationSec+" sec":"")));
+  b.append(note2("Render & Download in Preview creates the WebM file on this device."))}
  else if(f.tab==="Files"){b.append(navRow("files","index.html",{sub:Math.round(html.length/102.4)/10+" KB",on:()=>{f.tab="Code";refresh()}}));
   const seen=new Set(["index.html"]);const deduped=(p.files||[]).filter(x=>{const k=String(x.name||"").toLowerCase()+"|"+(x.size||"");if(seen.has(k)||String(x.name||"").toLowerCase()==="index.html")return false;seen.add(k);return true});
   if(deduped.length!==(p.files||[]).length){p.files=[{name:"index.html",size:Math.max(1,Math.round(html.length/102.4)/10)+" KB"},...deduped];savePR()}
   deduped.forEach(x=>b.append(row2(x.name,x.size)));b.append(btn("Upload file","g w",()=>$("#fup").click(),"up"))}
+ else if(f.tab==="Code"&&isVideo){const specJson=JSON.stringify(videoSpecForProject(p),null,2);b.append(E("pre","cod",esc(specJson)),btn("Copy video spec","w",()=>copy(specJson,"Video spec copied"),"copy"),btn("Download video-spec.json","g w",()=>download("video-spec.json",specJson,"application/json"),"dl"),note2("This spec is what Preview plays and Render turns into WebM. Edit it by asking in the edit box above."))}
  else if(f.tab==="Code"){b.append(E("pre","cod",esc(html)),btn("Copy code","w",()=>copy(html,"Code copied"),"copy"),btn("Download index.html","g w",()=>download("index.html",html,"text/html"),"dl"),note2("Read-only. Editing code needs a paid plan."))}
  else{[["drafts","Drafts",pDrafts],["analytics","Analytics",pAnalytics],["db","Database",pDatabase],["people","Users",pUsers],["storage","Storage",pStorage],["key","Secrets",pSecrets],["ai","AI",pAI],["mcp","Agent integrations",pAgent],["pay","Payments",pPayments],["mail","Emails",pEmails],["shd","Security",pSecurityProj],["usage","Usage",pUsage],["dv","Developer",pDeveloper],["gear","Settings",pProjSettings]].forEach(([k,n,fn])=>b.append(navRow(k,n,{on:()=>push(n,fn)})))}}
 const fup=E("input");fup.type="file";fup.multiple=true;fup.id="fup";fup.hidden=true;document.body.appendChild(fup);
@@ -3432,7 +4064,7 @@ function pShare(b){const p=P();if(!p){b.append(empty("share","Build a project fi
  b.append(sl("Collaborators"),row2(u.full+" (you)",u.email,E("span","bd","Owner")));
  if(p.collabs&&p.collabs.length)b.append(note2(p.collabs.length+" email(s) were saved locally by an older version. No invite was ever sent to them."));
  b.append(btn("Invite teammates — coming soon","g w",()=>note("Invites are coming soon. No email has been sent."),"people"));
- b.append(btn("Download index.html to share the code","w",()=>download("index.html",genHTML(p),"text/html"),"dl"))}
+ b.append((p.videoSpec||(p.buildMode==="Video"&&!p.generatedHtml))?btn("Download video-spec.json","w",()=>download("video-spec.json",JSON.stringify(videoSpecForProject(p),null,2),"application/json"),"dl"):btn("Download index.html to share the code","w",()=>download("index.html",genHTML(p),"text/html"),"dl"))}
 function pPublish(b){const p=P();if(!p){b.append(empty("pub","Build a project first."));return}
  b.append(banner("<b>Publishing is coming soon.</b> Hosting is not connected yet, so this project has no public URL and nothing is live."));
  b.append(note2("When publishing launches you will get a real link here. Until then, download the project and host it anywhere, or keep editing it in KRISHN STUDIO."));
@@ -3505,8 +4137,8 @@ function pUsage(b,f){f.tab=f.tab||"All";b.append(seg(["All","Build","Run"],f.tab
 function pProjSettings(b){const p=P();b.append(navRow("gear","General",{on:()=>push("General",pGeneral)}),navRow("ins","Instructions",{sub:"This project only",on:()=>push("Instructions",pInstr("ins_"+p.id,"","Project instructions — only for “"+p.name+"”. They are sent with edits to this project, not your other projects."))}),navRow("web","Domains",{on:()=>push("Domains",pDomains("dom_"+p.id))}),...(isOwnerUser()?[navRow("git","Git",{on:()=>push("Git",pGit("git_"+p.id))}),navRow("dv","Developer",{on:()=>push("Developer",pDeveloper)})]:[]));b.append(navRow("key","Secrets",{sub:"Local only — backends coming soon",on:()=>push("Secrets",pSecrets)}),navRow("aud","Logs",{on:()=>push("Logs",pEmpty("aud","No logs yet."))}))}
 function pGeneral(b){const p=P();b.append(fld("Project name",p.name,{on:v=>{v=v.trim();if(!v)return;p.name=v;savePR();paintLB();note("Renamed")}}),pickRow("Visibility","gv_"+p.id,["Private","Workspace","Public"],cap(p.vis),{sub:"Local label only — does not share anything",cb:v=>{p.vis=v.toLowerCase();savePR();note("Visibility label saved on this device only — nothing was shared")}} ),btn("Remix project","g w",()=>{remix(p);note("Remixed into Projects — see Library > Projects")},"copy"),btn("Delete project","d w",()=>delProject(p,()=>closePages()),"trash"))}
 function pDeveloper(b){const p=P();b.append(kv("Project ID",p.id),kv("Environment","Preview"),btn("Copy project ID","w",()=>copy(p.id,"ID copied"),"copy"),btn("Download code (index.html)","g w",()=>download("index.html",genHTML(p),"text/html"),"dl"),navRow("git","Sync with Git",{on:()=>push("Git",pGit("git_"+p.id))}))}
-function remix(p){const c=mkProj(p.name+" (remix)",p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
-function dupProj(p){const c=mkProj("Copy of "+p.name,p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
+function remix(p){const c=mkProj(p.name+" (remix)",p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,videoSpec:p.videoSpec,videoUpload:p.videoUpload,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
+function dupProj(p){const c=mkProj("Copy of "+p.name,p.w,"Edited just now",p.demo);Object.assign(c,{generatedHtml:p.generatedHtml,videoSpec:p.videoSpec,videoUpload:p.videoUpload,buildMode:p.buildMode,dimension:p.dimension,files:[...(p.files||[])],hist:[...(p.hist||[])]});PR.unshift(c);savePR();paintLB()}
 function delProject(p,cb){ask("Delete “"+p.name+"”?","This can't be undone.","Delete",true,()=>{PR=PR.filter(x=>x!==p);if(cur===p)cur=null;savePR();aud("Deleted “"+p.name+"”");paintLB();cb&&cb()})}
 
 // ===== v2 profile tab: inbox, support, docs, community, appearance, log out =====
@@ -3708,7 +4340,7 @@ applyLang();
     await drive.catch(()=>{});
     const job=finalJob||await this.getJob(jobId).catch(()=>null);
     if(job&&window.KRISHN_JOB_UPDATE)window.KRISHN_JOB_UPDATE(job);
-    if(job?.status==="done"){if(typeof job.result?.html!=="string"||!job.result.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return job}
+    if(job?.status==="done"){const r=job.result||{};if(!r.videoSpec&&(typeof r.html!=="string"||!r.html.includes("</html>")))throw new Error("Build API returned invalid result. Nothing was saved.");return job}
     if(job?.status==="failed"){const e=new Error(job.error?.message||"Build failed.");e.code=job.error?.code;e.jobId=jobId;throw e}
     if(driveError)throw driveError;
     const e=new Error("Build is still running in the background. Reopen the app or check Library for progress.");e.name="AbortError";e.jobId=jobId;throw e},
@@ -3719,11 +4351,11 @@ applyLang();
     // the app no longer kills the build; reopening restores it.
     const response=await this.request("/v1/generate",{method:"POST",body:JSON.stringify({...input,async:true}),signal});
     const payload=await response.json().catch(()=>({}));
-    if(payload.data?.html){if(!payload.data.html.includes("</html>"))throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data}
+    if(payload.data?.html||payload.data?.videoSpec){if(payload.data.html&&!payload.data.html.includes("</html>")&&!payload.data.videoSpec)throw new Error("Build API returned invalid HTML. Nothing was saved.");return payload.data}
     if(!response.ok||!payload.data?.jobId){const e=new Error((payload.error?.message||("Build API failed with HTTP "+response.status))+(payload.error?.code?" ["+payload.error.code+"]":""));e.code=payload.error?.code;e.category=payload.error?.category;e.status=response.status;throw e}
     const jobId=payload.data.jobId;
     if(window.KRISHN_JOB_CREATED)window.KRISHN_JOB_CREATED(input,payload.data);
-    if(payload.data.status==="done"&&payload.data.result?.html)return payload.data.result;
+    if(payload.data.status==="done"&&(payload.data.result?.html||payload.data.result?.videoSpec))return payload.data.result;
     const job=await this._pollJob(jobId,signal);
     // Caller awaiting this promise delivers the preview; mark delivered so
     // the reopen-check does not create a duplicate project.
