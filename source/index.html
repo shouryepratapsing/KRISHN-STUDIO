@@ -1106,7 +1106,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.12";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.13";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -4044,15 +4044,32 @@ function previewSafeHtml(html,project){
  const _pname=String((project&&(project.name||project.businessName))||"")+" "+String((project&&project.prompt)||"");
  text=text.replace(/<(a|button|span|p|div|li)\b[^>]*>\s*(?:ask for price|price on request|call for price)\s*(?:→|->)?\s*<\/\1>/gi,'<a href="#booking" style="font-weight:700;text-decoration:none">Book \u2192</a>').replace(/ask for price|price on request|call for price/gi,"Book now");
  if(/\bcar\b|garage|wash|detailing/i.test(_pname)){
-   const _car=["photo-1607860108855-64acf2078ed9","photo-1520340356584-f9917d1eea6f"];
-   let _i=0;text=text.replace(/images\.unsplash\.com\/(photo-[a-z0-9-]+)/gi,(m,id)=>_car.includes(id)?m:"images.unsplash.com/"+_car[_i++%_car.length]);text=text.replace(/add your phone number here|your phone number here/gi,"Book online — we will confirm your slot").replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi,"");
+   // Diverse verified car photos (Pexels curl-verified) + dedupe rotation:
+   // same pic repeated was owner screenshot; allowed duplicates now rotate.
+   const _car=["https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872152/pexels-photo-6872152.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872591/pexels-photo-6872591.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6872601/pexels-photo-6872601.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.pexels.com/photos/6873189/pexels-photo-6873189.jpeg?auto=compress&cs=tinysrgb&w=1600"];
+   const _key=u=>{const m=String(u).match(/(?:photo-[a-z0-9-]+|photos\/(\d+)\/)/i);return m?(m[1]?"pexels-"+m[1]:m[0]):u};
+   const _allowed=new Set(_car.map(_key));const _seen=new Set();let _cur=0;
+   const _next=()=>{for(let k=0;k<_car.length;k++){const c=_car[(_cur+k)%_car.length];if(!_seen.has(_key(c))){_cur=(_cur+k+1)%_car.length;_seen.add(_key(c));return c}}return _car[_cur++%_car.length]};
+   text=text.replace(/https?:\/\/(?:images\.unsplash\.com\/photo-[a-z0-9-]+[^"'\s)]*|images\.pexels\.com\/photos\/\d+\/[^"'\s)]+|picsum\.photos\/[^"'\s)]+|source\.unsplash\.com\/[^"'\s)]+)/gi,m=>{const k=_key(m);if(_allowed.has(k)&&!_seen.has(k)){_seen.add(k);return m}return _next()});
+   text=text.replace(/add your phone number here|your phone number here/gi,"Book online — we will confirm your slot").replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi,"");
  }
+ // Pill DOM repair (was CSS-only: hamburger-only stored header stayed
+ // empty). Brand+links+Book always, extra header/nav chrome removed.
+ (function(){
+   const _brand=String((project&&(project.name||project.businessName))||"").trim()||((text.match(/<title[^>]*>([^<|]+)/i)||[])[1]||"").trim()||"Home";
+   const _esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+   const _inner='<a href="#top" class="krishn-pill-brand" style="font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+_esc(_brand)+'</a><nav class="krishn-pill-links" style="display:flex;gap:14px;align-items:center"><a href="#services" style="color:#fff;text-decoration:none">Services</a><a href="#gallery" style="color:#fff;text-decoration:none">Gallery</a><a href="#contact" style="color:#fff;text-decoration:none">Contact</a></nav><a href="#booking" class="krishn-pill-book" style="background:#fff;color:#111;padding:9px 16px;border-radius:999px;font-weight:700;text-decoration:none;white-space:nowrap">Book</a>';
+   const _pill='<header class="site-header" id="krishn-pill">'+_inner+"</header>";
+   if(/<header\b[\s\S]*?<\/header>/i.test(text)){let _done=false;text=text.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi,m=>{if(_done)return "";_done=true;return _pill});text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>/krishn-pill-links/.test(m)?m:"")}
+   else if(/<nav\b[\s\S]*?<\/nav>/i.test(text)){let _done=false;text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>{if(_done)return "";_done=true;return _pill})}
+   else if(/<body[^>]*>/i.test(text))text=text.replace(/<body[^>]*>/i,m=>m+_pill);
+ })();
  if(/\bcar\b|garage|wash|detailing/i.test(_pname)&&!/krishn-hero-media/.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#123,#2563eb)"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop&crop=entropy" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block"></div>')}
  const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:96px}section[id],footer[id],div[id]{scroll-margin-top:96px}'
  +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
  +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
  +'header a,nav a{white-space:nowrap;font-size:14px}.krishn-pill-book{background:#fff!important;color:#111!important}.krishn-pill-brand,.krishn-pill-links a{color:#fff!important}img{max-width:100%;object-fit:cover}'
- +'section{padding-block:clamp(44px,7vw,84px)!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
+ +'.krishn-pill-brand,.krishn-pill-book{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center}#krishn-pill button{display:none!important}section{padding-block:clamp(44px,7vw,84px)!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
  +'</style>';
  text=text.replace(/<style id="krishn-preview-chrome-fix">[\s\S]*?<\/style>/i,"");
  text=/<\/head>/i.test(text)?text.replace(/<\/head>/i,_chromeFix+"</head>"):_chromeFix+text;
@@ -4172,7 +4189,7 @@ function openFullPreview(html,project){
  const ov=E("div","pvfs");ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Full screen preview");
  const bar=E("div","pvfs-bar");bar.append(E("b","",esc((project&&project.name)||"Preview")));
  const close=E("button","pvfs-close","Close \u2715");close.setAttribute("aria-label","Close full screen preview");
- const fr=E("iframe","");fr.setAttribute("sandbox","allow-scripts");fr.title="Full screen preview";fr.srcdoc=previewSafeHtml(html,project);
+ const fr=E("iframe","pvf");fr.setAttribute("sandbox","allow-scripts");fr.title="Full screen preview";fr.srcdoc=previewSafeHtml(html,project);
  const prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
  const done=()=>{ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",onKey);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
  const onKey=e=>{if(e.key==="Escape")done()};
