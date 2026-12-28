@@ -2,6 +2,40 @@
 <html lang="en">
 <head>
 <script>if(location.hostname.endsWith(".github.io")){var p=location.pathname.replace(/^\/KRISHN-STUDIO\/?/,"/");location.replace("https://app.krishn.studio"+p+location.search+location.hash)}</script>
+<script>
+// Self-update (build .09): an old ?v= link (e.g. ?v=2026122709) must never
+// keep running an old build. Check the live build marker with no-store; if
+// this page is stale, replace to ?v=<latest> whatever v says. If this page
+// IS latest but v is old, rewrite v in place so bookmark/share/reload can
+// never resurrect the old build. No permanent one-shot guard: a failed or
+// still-stale attempt retries on return (visibility/online/pageshow).
+(function(){
+ var BUILD="2026-12-28.09",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
+ function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
+ function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
+ window.KRISHN_CHECK_LATEST_BUILD=function(force){
+  var v=params().get("v"),now=Date.now();
+  if(busy)return;if(!force&&now-last<60000)return;last=now;busy=true;
+  fetch(location.pathname+"?krishn-check="+now,{cache:"no-store",headers:{"Cache-Control":"no-cache"}}).then(function(r){return r.text()}).then(function(t){
+   var m=t.match(/krishn-build:([0-9.\-]+)/);if(!m)return;
+   var latest=m[1],ld=latest.replace(/[^0-9]/g,"");
+   if(latest!==BUILD){
+    if(v!==ld)go(ld);
+    else{var r0=Number(params().get("krishn-r")||0);if(!r0||now-r0>60000)go(ld,String(now))} // CDN served old HTML for latest v: bust, retry at most once a minute
+    return;
+   }
+   var p=params();
+   if(v&&v!==DIGITS){p.set("v",DIGITS);p.delete("krishn-r");rewrite(p)}
+   else if(p.get("krishn-r")){p.delete("krishn-r");rewrite(p)}
+  }).catch(function(){}).then(function(){busy=false});
+ };
+ window.KRISHN_CHECK_LATEST_BUILD(true);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)window.KRISHN_CHECK_LATEST_BUILD(false)});
+ addEventListener("online",function(){window.KRISHN_CHECK_LATEST_BUILD(true)});
+ addEventListener("pageshow",function(e){if(e.persisted)window.KRISHN_CHECK_LATEST_BUILD(true)});
+})();
+</script>
 <meta charset="utf-8">
 <title>KRISHN STUDIO — Talk. Build. Launch.</title>
 <meta name="description" content="KRISHN STUDIO — Talk. Build. Launch. Create websites and videos with AI from a simple prompt. Chat is free; builds use credits by size.">
@@ -24,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-28.08 -->
+<!-- krishn-build:2026-12-28.09 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1067,7 +1101,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-28.08";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-28.09";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1220,9 +1254,8 @@ function applyLang(){
 window.KRISHN_APPLY_LANG=applyLang;
 
 window.KRISHN_CLEAR_LOCAL=all=>{try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k==="v2"||k.startsWith("v2:")||k==="krishn-chats"||k.startsWith("krishn-chats:")))keys.push(k)}keys.forEach(k=>{if(all||k===window.KRISHN_LS("v2")||k===window.KRISHN_LS("krishn-chats"))localStorage.removeItem(k)});if(all){localStorage.removeItem("theme");localStorage.removeItem("krishn-last-user")}}catch(e){}};
-// Self-update: GitHub Pages caches for 10 minutes, so a stale page checks
-// for a newer build and reloads itself once instead of running old code.
-try{fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/krishn-build:([0-9.\-]+)/);if(m&&m[1]!==KRISHN_BUILD&&!sessionStorage.getItem("krishn-reloaded-"+m[1])){sessionStorage.setItem("krishn-reloaded-"+m[1],"1");location.replace(location.pathname+"?v="+m[1].replace(/[^0-9]/g,""))}}).catch(()=>{})}catch(e){}
+// Self-update lives in the <head> bootstrap (KRISHN_CHECK_LATEST_BUILD):
+// any old ?v= param forces the latest build, rechecked on return/online.
 // Demo user: replace with the logged-in user's name, handle, avatar and credits.
 const u={name:"Shourye",full:"Shourye Pratap Singh",email:"",handle:"@shourye",plan:"Free",total:null,used:null};
 const ini=u.name[0].toUpperCase();
@@ -2372,6 +2405,40 @@ function clearRestoredJobCard(jobId){
 }
 window.KRISHN_CLEAR_RESTORED_JOB_CARD=clearRestoredJobCard;
 function hasJobRetryButton(jobId){return [...document.querySelectorAll("[data-job-retry]")].some(n=>n.dataset.jobRetry===jobId)}
+// Duplicate "Retry failed:" / "Build failed: ... Tap Retry" messages piled
+// up in saved chats (every retry/check added another). One failure notice
+// per contiguous assistant block: keep the last, update it in place, and
+// clean already-saved duplicates when a chat opens / saves.
+function isRetryFailureMessage(m){return !!m&&m.role==="assistant"&&(/^\s*Retry failed:/.test(m.content||"")||/Tap Retry — the same job runs again/.test(m.content||""))}
+function dedupeRetryFailureMessages(messages){
+ const out=[];
+ for(const m of messages||[]){
+  if(isRetryFailureMessage(m)&&out.length&&isRetryFailureMessage(out[out.length-1]))out[out.length-1]=m;
+  else out.push(m);
+ }
+ return out;
+}
+window.KRISHN_DEDUPE_RETRY_MESSAGES=dedupeRetryFailureMessages;
+function upsertRetryFailureMessage(content){
+ for(let i=chatHistory.length-1;i>=0;i--){
+  if(chatHistory[i].role==="user")break;
+  if(isRetryFailureMessage(chatHistory[i])){
+   chatHistory[i]={...chatHistory[i],content,ts:Date.now()};
+   const nodes=[...cm.querySelectorAll(".ca .mdb")];
+   for(let j=nodes.length-1;j>=0;j--){if(/Retry failed:|Tap Retry — the same job/.test(nodes[j].textContent||"")){nodes[j].innerHTML=mdRender(content);break}}
+   if(typeof saveCurrentChat==="function")saveCurrentChat();
+   return;
+  }
+ }
+ add("a",content);
+}
+function cleanupRetryFailureMessages(){
+ let changed=false;
+ for(let i=chatHistory.length-1;i>=0;i--)if(isRetryFailureMessage(chatHistory[i])){chatHistory.splice(i,1);changed=true}
+ if(!changed)return;
+ [...cm.querySelectorAll(".ca .mdb")].forEach(n=>{if(/Retry failed:|Tap Retry — the same job/.test(n.textContent||""))n.closest(".ca")?.remove()});
+ if(typeof saveCurrentChat==="function")saveCurrentChat();
+}
 // Failed job opened (e.g. from its Projects card) must show Retry even
 // when failureShown was already set while the chat was closed/hidden.
 // If the failure text is already in the rendered history, append only
@@ -2380,9 +2447,7 @@ function ensureJobRetryMessage(rec,message){
  if(!rec?.jobId||hasJobRetryButton(rec.jobId))return false;
  if(document.querySelector("#cw")?.hidden)return false;
  clearRestoredJobCard(rec.jobId);
- let already=false;try{already=chatHistory.some(m=>m.role==="assistant"&&/Tap Retry — the same job runs again/.test(m.content||""))}catch(e){}
- if(already)appendJobRetryButton(rec.jobId);
- else addJobRetryMessage(rec.jobId,message||"Build failed: "+(rec.errorMessage||"The generation request failed."));
+ addJobRetryMessage(rec.jobId,message||"Build failed: "+(rec.errorMessage||"The generation request failed."));
  if(!rec.failureShown)upsertJobRecord({jobId:rec.jobId,failureShown:true,updatedAt:Date.now()});
  return true;
 }
@@ -2395,9 +2460,29 @@ function restoreOpenChatJob(){
  if(failed)ensureJobRetryMessage(failed);
 }
 window.KRISHN_RESTORE_OPEN_CHAT_JOB=restoreOpenChatJob;
+// Library job row/card tap: these rows exist precisely when no saved chat
+// matches, so opening rec.chatId alone dead-ended (no Retry anywhere).
+// Create the linked chat on the spot, then open it: failed -> failure
+// notice + Retry button; queued/running/stale -> progress + resume drive.
+window.KRISHN_OPEN_JOB_CHAT=function(rec){
+ if(!rec?.jobId)return false;
+ const chatId=rec.chatId||("chat-job-"+rec.jobId);
+ let chats=[];try{chats=typeof loadChats==="function"?loadChats():JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
+ if(!chats.some(c=>c.id===chatId)){
+  const messages=[];
+  if(rec.prompt)messages.push({role:"user",content:rec.prompt,ts:rec.updatedAt||Date.now()});
+  if(rec.status==="failed")messages.push({role:"assistant",content:"Build failed: "+(rec.errorMessage||"The generation request failed.")+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).",ts:Date.now()});
+  chats.unshift({id:chatId,title:cleanProjectTitle(rec.prompt),messages,updatedAt:Date.now(),avatar:"K",agentMode:"Build",buildMode:rec.mode||"Website",projectId:rec.projectId||null});
+  try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
+ }
+ if(rec.chatId!==chatId)upsertJobRecord({jobId:rec.jobId,chatId,updatedAt:Date.now()});
+ if(window.KRISHN_OPEN_CHAT){window.KRISHN_OPEN_CHAT(chatId);return true}
+ return false;
+};
 function deliverJobResult(rec,job){
  const result=job.result;if(!result?.html&&!result?.videoSpec)return false;
  clearRestoredJobCard(rec.jobId);
+ if(rec.chatId&&rec.chatId===_openChatId()&&!cw.hidden)cleanupRetryFailureMessages();
  upsertJobRecord({jobId:rec.jobId,status:"done",stage:"preview-ready",delivered:true,updatedAt:Date.now()});
  if(rec.kind==="edit"){window.dispatchEvent(new CustomEvent("krishn:job-edit-done",{detail:{result,projectId:rec.projectId,prompt:rec.prompt,mode:rec.mode}}));return true}
  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:rec.prompt||job.brief||"Website",mode:rec.mode||job.mode||"Website",dimension:result.dimension||"2D",chatId:rec.chatId||null}}));
@@ -2408,17 +2493,18 @@ function deliverJobResult(rec,job){
 function appendJobRetryButton(jobId){
  if(hasJobRetryButton(jobId))return null;
  const wrap=el("div","ca");wrap.dataset.jobRetry=jobId;const b=el("button","clarify-submit","Retry build");b.type="button";
- b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";if(e?.stillRunning||e?.name==="AbortError"){b.textContent="Building… check Library";ensureJobPoller()}else if(!chatHistory.some(m=>m.role==="assistant"&&(m.content||"").includes(e.message||"\0")))add("a","Retry failed: "+(e.message||"unknown error"))}};
+ b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";if(e?.stillRunning||e?.name==="AbortError"){b.textContent="Building… check Library";ensureJobPoller(true);if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()}else upsertRetryFailureMessage("Retry failed: "+(e.message||"unknown error")+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).")}};
  wrap.append(b);cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;return wrap;
 }
 function addJobRetryMessage(jobId,message){
- if(hasJobRetryButton(jobId))return;
- if(chatHistory.some(m=>m.role==="assistant"&&(m.content||"").startsWith(message))){appendJobRetryButton(jobId);return}
- add("a",message+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).");
+ upsertRetryFailureMessage(message+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).");
  appendJobRetryButton(jobId);
 }
 window.KRISHN_ADD_JOB_RETRY=addJobRetryMessage;
 window.KRISHN_RETRY_JOB=async function(jobId){
+ window._krishnRetrying=window._krishnRetrying||new Set();
+ if(window._krishnRetrying.has(jobId)){const e=new Error("Retry already running.");e.name="AbortError";e.stillRunning=true;e.jobId=jobId;throw e}
+ window._krishnRetrying.add(jobId);
  const rec=loadJobRegistry().find(x=>x.jobId===jobId)||{jobId,mode:"Website",kind:"build",prompt:""};
  upsertJobRecord({jobId,status:"queued",stage:"queued",delivered:false,failureShown:false,updatedAt:Date.now()});
  beginThinking("generate",rec.mode);const _rc=document.querySelector(".ai-pending");if(_rc)_rc.dataset.jobCard=jobId;_restoredJobCardId=jobId;paintJobStage("queued");
@@ -2426,22 +2512,51 @@ window.KRISHN_RETRY_JOB=async function(jobId){
   const job=await window.KRISHN_API.retryJob(jobId);
   if(job.status==="done")return deliverJobResult(rec,job);
   throw Object.assign(new Error(job.error?.message||"Build failed again."),{code:job.error?.code,jobId});
- }finally{if(_restoredJobCardId===jobId)_restoredJobCardId=null;endThinking();if(typeof paintLB==="function")paintLB()}
+ }catch(e){
+  // Registry must tell the truth: still-running stays queued (resume will
+  // drive it), a real failure goes back to failed so Library/chat show
+  // Retry instead of a stuck "Building…" row.
+  if(e?.stillRunning||e?.name==="AbortError")upsertJobRecord({jobId,status:"queued",stage:"queued",delivered:false,updatedAt:Date.now()});
+  else upsertJobRecord({jobId,status:"failed",stage:"failed",delivered:false,...(e?.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});
+  throw e;
+ }finally{window._krishnRetrying.delete(jobId);if(_restoredJobCardId===jobId)_restoredJobCardId=null;endThinking();if(typeof paintLB==="function")paintLB()}
 };
-let _jobPollTimer=null,_jobChecking=false;
-function ensureJobPoller(){
+let _jobPollTimer=null,_jobChecking=false,_jobCheckingAt=0,_jobResumeTimer=null;
+function ensureJobPoller(restart){
+ if(restart&&_jobPollTimer){clearInterval(_jobPollTimer);_jobPollTimer=null}
  if(_jobPollTimer)return;
  _jobPollTimer=setInterval(()=>{const pending=loadJobRegistry().some(x=>!x.delivered&&["queued","running"].includes(x.status));
   if(pending)window.KRISHN_CHECK_PENDING_JOBS();else{clearInterval(_jobPollTimer);_jobPollTimer=null}},5000);
 }
-// App band karke wapas kholna / net wapas aana: turant resume check.
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()});
-addEventListener("online",()=>{if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()});
+// App band karke wapas kholna / net wapas aana / bfcache restore: turant
+// resume — latest-build check, progress card restore, pending-job drive
+// (stale queued/running jobs are re-advanced by the check below).
+let _lastResumeAt=0;
+function resumeJobsOnReturn(force){
+ const now=Date.now();if(!force&&now-_lastResumeAt<15000)return;_lastResumeAt=now;
+ if(window.KRISHN_CHECK_LATEST_BUILD)window.KRISHN_CHECK_LATEST_BUILD(false);
+ ensureJobPoller(true);
+ try{if(!cw.hidden)restoreOpenChatJob()}catch(e){}
+ if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();
+}
+window.KRISHN_RESUME_JOBS=resumeJobsOnReturn;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeJobsOnReturn(true)});
+addEventListener("online",()=>resumeJobsOnReturn(true));
+addEventListener("pageshow",e=>{if(e.persisted)resumeJobsOnReturn(true)});
+addEventListener("focus",()=>{if(!document.hidden)resumeJobsOnReturn()});
+const _jobTimeout=(promise,ms)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("job check timed out")),ms))]);
 window.KRISHN_CHECK_PENDING_JOBS=async function(){
- if(_jobChecking||!window.KRISHN_API?.listJobs||!window.KRISHN_AUTH?.clerk?.session)return;
- _jobChecking=true;
+ // A check hung on a dead network must not block resume forever.
+ if(_jobChecking&&Date.now()-_jobCheckingAt<45000)return;
+ if(!window.KRISHN_API?.listJobs||!window.KRISHN_AUTH?.clerk?.session){
+  // Auth/API not ready yet (just returned/reopened): retry shortly
+  // instead of silently dropping the resume.
+  if(!_jobResumeTimer)_jobResumeTimer=setTimeout(()=>{_jobResumeTimer=null;window.KRISHN_CHECK_PENDING_JOBS()},3000);
+  return;
+ }
+ _jobChecking=true;_jobCheckingAt=Date.now();
  try{
-  const serverJobs=await window.KRISHN_API.listJobs().catch(()=>[]);
+  const serverJobs=await _jobTimeout(window.KRISHN_API.listJobs(),15000).catch(()=>[]);
   for(const sj of serverJobs||[]){
    const local=loadJobRegistry().find(x=>x.jobId===sj.jobId);
    if(!local)upsertJobRecord({jobId:sj.jobId,projectId:sj.projectId,chatId:sj.chatId,prompt:sj.brief||"",mode:sj.mode||"Website",kind:sj.kind||"build",status:sj.status,stage:sj.stage,delivered:sj.status==="done"&&Date.now()-(sj.updatedAt||0)>86400000,updatedAt:Date.now()});
@@ -2449,9 +2564,9 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
   }
   if(typeof paintLB==="function")paintLB();
   for(const rec of loadJobRegistry().filter(x=>x.status==="failed"||(!x.delivered&&["queued","running","done"].includes(x.status)))){
-   let job=await window.KRISHN_API.getJob(rec.jobId).catch(()=>null);if(!job)continue;
+   let job=await _jobTimeout(window.KRISHN_API.getJob(rec.jobId),15000).catch(()=>null);if(!job)continue;
    window.KRISHN_JOB_UPDATE(job);
-   if((job.status==="queued"||job.stale)&&window.KRISHN_API.advanceJob&&!window._krishnDriving?.has(rec.jobId)){
+   if(["queued","running"].includes(job.status)&&(job.status==="queued"||job.stale)&&window.KRISHN_API.advanceJob&&!window._krishnDriving?.has(rec.jobId)){
     window._krishnDriving=window._krishnDriving||new Set();window._krishnDriving.add(rec.jobId);
     window.KRISHN_API._driveJob(rec.jobId,null).then(j=>{const r=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;deliverJobResult(r,j)}).catch(e=>{if(e?.stillRunning||e?.name==="AbortError"){ensureJobPoller()}else if(e?.jobId){upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(e.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});clearRestoredJobCard(rec.jobId);const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build failed: "+(e.message||"The generation request failed."))}}).finally(()=>{window._krishnDriving.delete(rec.jobId);if(typeof paintLB==="function")paintLB()});
     continue;
@@ -2680,7 +2795,7 @@ function loadChats(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS
 function saveCurrentChat(){
  if(restoringChat||!currentChatId||!chatHistory.length)return;
  const chats=loadChats();const title=chatHistory.find(m=>m.role==="user")?.content||"Chat";
- const entry={id:currentChatId,title:title.slice(0,60),messages:chatHistory.slice(-40),updatedAt:Date.now(),avatar:(u.name||"U")[0].toUpperCase(),
+ const entry={id:currentChatId,title:title.slice(0,60),messages:(window.KRISHN_DEDUPE_RETRY_MESSAGES?window.KRISHN_DEDUPE_RETRY_MESSAGES(chatHistory.slice(-40)):chatHistory.slice(-40)),updatedAt:Date.now(),avatar:(u.name||"U")[0].toUpperCase(),
   agentMode:(typeof GM!=="undefined"&&GM.v)||"Plan",buildMode:(typeof GT!=="undefined"&&GT.v)||"Website",
   projectId:window.KRISHN_CURRENT_PROJECT?(window.KRISHN_CURRENT_PROJECT.serverProjectId||window.KRISHN_CURRENT_PROJECT.id):(window.__krishnChatProjectId||null)};
  const i=chats.findIndex(c=>c.id===currentChatId);
@@ -2718,8 +2833,10 @@ window.KRISHN_OPEN_CHAT=function(id){
  activeThinkingClear=null;_restoredJobCardId=null;
  $("#cwt").textContent=chat.title.length>18?chat.title.slice(0,18)+"…":chat.title;
  cw.hidden=false;closeSheet();restoringChat=true;window.__krishnChatStarted=true;updateSuggestionChips();
- chat.messages.forEach(m=>add(m.role==="user"?"u":"a",m.content,m.ts||chat.updatedAt));
+ const _cleanMsgs=window.KRISHN_DEDUPE_RETRY_MESSAGES?window.KRISHN_DEDUPE_RETRY_MESSAGES(chat.messages||[]):(chat.messages||[]);
+ _cleanMsgs.forEach(m=>add(m.role==="user"?"u":"a",m.content,m.ts||chat.updatedAt));
  restoringChat=false;
+ if(_cleanMsgs.length!==(chat.messages||[]).length)saveCurrentChat(); // persist duplicate cleanup
  restoreOpenChatJob(); // running job -> progress card; failed job -> Retry
  cm.scrollTop=cm.scrollHeight;
  if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();
@@ -4285,7 +4402,7 @@ lgEl.addEventListener("pointerdown",e=>{const c=hit(e);if(!c||e.target.closest("
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>lgEl.addEventListener(ev,()=>clearTimeout(lpT)));
 lgEl.addEventListener("pointermove",e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)clearTimeout(lpT)});
 lgEl.addEventListener("contextmenu",e=>{const c=hit(e);if(c){e.preventDefault();menuFor(c)}});
-lgEl.addEventListener("click",e=>{const jobRow=e.target.closest("[data-job]");if(jobRow){const rec=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).find(x=>x.jobId===jobRow.dataset.job);if(rec?.chatId&&window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(rec.chatId);if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();return}const chatRow=e.target.closest("[data-chat]");if(chatRow){if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(chatRow.dataset.chat);return}if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
+lgEl.addEventListener("click",e=>{const jobRow=e.target.closest("[data-job]");if(jobRow){const rec=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).find(x=>x.jobId===jobRow.dataset.job);if(rec){const hasChat=rec.chatId&&(()=>{try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]").some(c=>c.id===rec.chatId)}catch(err){return false}})();if(hasChat&&window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(rec.chatId);else if(window.KRISHN_OPEN_JOB_CHAT)window.KRISHN_OPEN_JOB_CHAT(rec)}if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();return}const chatRow=e.target.closest("[data-chat]");if(chatRow){if(window.KRISHN_OPEN_CHAT)window.KRISHN_OPEN_CHAT(chatRow.dataset.chat);return}if(lpF){lpF=false;return}const c=hit(e);if(!c)return;if(e.target.closest(".dots")){menuFor(c);return}if(c.dataset.id)openProj(PR.find(p=>p.id===c.dataset.id));else menuFor(c)});
 
 function menuFor(c){if(c.dataset.id){const p=PR.find(x=>x.id===c.dataset.id);if(!p)return;sheet(p.name,b=>{
   b.append(navRow("folder","Open",{chev:false,on:()=>{shut();openProj(p)}}),
