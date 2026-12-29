@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-29.09",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-29.10",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-29.09 -->
+<!-- krishn-build:2026-12-29.10 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-29.09";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-29.10";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1398,7 +1398,40 @@ function mdRender(src){
 }
 window.KRISHN_MD=mdRender;
 // krishn-md:end
-function add(r,t,ts){if(r==="u"&&!window.__krishnChatStarted){window.__krishnChatStarted=true;if(typeof updateSuggestionChips==="function")updateSuggestionChips()}const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(content)}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content,ts:ts||Date.now()});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent=ts?new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Today at "+hm();if(ts)stamp.dataset.ts=ts;
+// .10: internal debug (provider/model/judge/429/504/stack) user ko kabhi
+// nahi dikhega — chat/build-log render par friendly Hinglish mein badlo.
+// Asli error console/registry mein rehta hai, screen par nahi.
+const KRISHN_DEBUG_RE=/\b(429|500|502|503|504)\b|rate.?limit|too many requests|provider|judge|gemini|kimi|azure|openrouter|groq|nemotron|gpt-[\w.]+|cannot read propert|typeerror|referenceerror|syntaxerror|\bstack\b|http\s*\d{3}|failed with http|request\s+[a-z0-9_-]{8,}/i;
+function cleanDebugDetail(v){const t=String(v??"").trim();return(!t||KRISHN_DEBUG_RE.test(t))?"":t}
+function friendlyDebugLine(line,generic){
+ const t=String(line||"").trim();
+ if(/^\s*at\s+\S+/.test(t))return null; // stack frame: drop
+ if(/credits?\s+(finished|khatm|exhausted)|out of credits|free limit is full/i.test(t))return "Progress ruk gayi — credits khatm ho gaye hain. Credits reset ya upgrade ke baad hi aage badhega.";
+ if(/^(build|retry) failed\b/i.test(t))return "Build nahi ban paya. Credits wapas mil gaye hain."+(/tap retry/i.test(t)?" Tap Retry — wahi build dobara chalega, credits dobara nahi katenge.":"");
+ if(/^edit failed\b/i.test(t))return "Edit nahi ho paya — project waisa ka waisa hai.";
+ if(/^reply failed\b/i.test(t))return "Jawab nahi aa paya. Dobara bhej ke dekho.";
+ if(/^(something went wrong|error)\s*:/i.test(t)||/cannot read propert|typeerror|referenceerror|syntaxerror/i.test(t))return "Kuch gadbad ho gayi. Page refresh karke dobara try karo.";
+ if(!KRISHN_DEBUG_RE.test(t))return line;
+ if(/judge|quality/i.test(t))return "Quality check ho raha hai…";
+ if(/\b(429|502|503|504)\b|rate.?limit|too many requests|provider|timeout|timed out/i.test(t))return "Thoda time lag raha hai, dusra tareeka try kar raha hu…";
+ if(/generated with|build (ready|finished|done)/i.test(t))return "Preview ready hai.";
+ return generic||"Website ban rahi hai…";
+}
+function sanitizeUserText(text,generic){
+ const out=[];
+ for(const line of String(text??"").split("\n")){
+  const mapped=friendlyDebugLine(line,generic);
+  if(mapped==null)continue;
+  if(mapped!==line&&out.length&&out[out.length-1]===mapped)continue; // ek hi friendly line baar-baar nahi
+  out.push(mapped);
+ }
+ return out.join("\n").trim()||"Kuch gadbad ho gayi. Dobara try karo.";
+}
+window.KRISHN_SANITIZE_USER_TEXT=sanitizeUserText;
+const safeArr=v=>Array.isArray(v)?v:[];
+const safeJoin=(v,sep)=>safeArr(v).join(sep??"");
+window.KRISHN_SAFE_JOIN=safeJoin;
+function add(r,t,ts){if(r==="u"&&!window.__krishnChatStarted){window.__krishnChatStarted=true;if(typeof updateSuggestionChips==="function")updateSuggestionChips()}const d=document.createElement("div"),p=document.createElement("div"),stamp=document.createElement("div"),content=String(t??"");if(r==="u")p.textContent=content;else{p.className="mdb";p.innerHTML=mdRender(sanitizeUserText(content))}if(r==="u"||r==="a"){chatHistory.push({role:r==="u"?"user":"assistant",content,ts:ts||Date.now()});if(chatHistory.length>32)chatHistory.splice(0,chatHistory.length-32)}stamp.className="ts";stamp.textContent=ts?new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Today at "+hm();if(ts)stamp.dataset.ts=ts;
  if(r==="u"){d.className="cu";p.className="bub";d.append(p)}else{d.className="ca";d.append(p);const a=document.createElement("div");a.className="ac";a.innerHTML=ACT;d.append(a)}
  d.append(stamp);cm.appendChild(d);cm.scrollTop=cm.scrollHeight;if(typeof saveCurrentChat==="function")saveCurrentChat()}
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -1410,7 +1443,7 @@ function aiPending(kind,mode){
   d.dataset.mode=isVideo?"Video":"Website";
   // Website bante waqt Antigravity jaisi step list: har step checkmark ke
   // saath aage badhta hai, aakhri step asli jawab aane tak active rukta hai.
-  const labels=isVideo?["Understanding your video","Planning video scenes","Workers building scenes (4)","Judges checking quality (2)","Testers checking playback (2)","Preparing final video spec","Preview ready"]:["Understanding requirements","Creating website plan","Learning design patterns","Loading website skills","Generating website","Quality testing","Preview ready"];
+  const labels=isVideo?["Samajh raha hu video kaisa banana hai","Scenes ka plan ban raha hai","Video ban rahi hai…","Quality check ho raha hai…","Playback check ho raha hai…","Final video taiyaar ho rahi hai","Preview ready"]:["Samajh raha hu kya banana hai","Plan ban raha hai","Design soch raha hu","Taiyaari ho rahi hai","Website ban rahi hai…","Quality check ho raha hai…","Preview ready"];
   const box=el("div","gen-steps"),rows=labels.map(label=>{const row=el("div","gen-step todo"),ic=el("span","gs-ic");ic.setAttribute("aria-hidden","true");row.append(ic,el("span","gs-label",label));box.append(row);return row});
   const eventsBox=el("div","gen-events");eventsBox.setAttribute("aria-label","Build stage details");
   d.append(box,eventsBox);
@@ -1441,11 +1474,11 @@ function userContext(){
   const v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");const parts=[];
   if(v.ins_acc)parts.push("User instructions: "+v.ins_acc);
   if(v.acc_know!==false&&v.ins_ws)parts.push("Workspace instructions: "+v.ins_ws);
-  const mem=(v.mem||[]).map(m=>m.t).filter(Boolean);
-  if(mem.length)parts.push("Remembered about the user: "+mem.join("; "));
-  const skills=[...(v.skl_acc||[]),...(v.acc_know===false?[]:(v.skl_ws||[]))];
-  skills.forEach(sk=>{if(sk.name&&sk.body)parts.push("Skill \""+sk.name+"\" ("+(sk.desc||"")+"): "+sk.body)});
-  return parts.join("\n").slice(0,2800);
+  const mem=safeArr(v.mem).map(m=>m&&m.t).filter(Boolean);
+  if(mem.length)parts.push("Remembered about the user: "+safeJoin(mem,"; "));
+  const skills=[...safeArr(v.skl_acc),...(v.acc_know===false?[]:safeArr(v.skl_ws))];
+  skills.forEach(sk=>{if(sk&&sk.name&&sk.body)parts.push("Skill \""+sk.name+"\" ("+(sk.desc||"")+"): "+sk.body)});
+  return safeJoin(parts,"\n").slice(0,2800);
  }catch(e){return ""}
 }
 function selectedAgentMode(surface="home"){
@@ -1484,13 +1517,27 @@ function setComposerBusy(controller){
  let restored=false;
  return ()=>{
   if(restored)return;restored=true;
-  if(activeComposerController===controller){activeComposerController=null;window.KRISHN_CHAT_STATE="ready"}
+  // Sirf apna Stop hatao: naya build chal raha ho toh uska Stop mat chhuo.
+  if(activeComposerController&&activeComposerController!==controller)return;
+  activeComposerController=null;window.KRISHN_CHAT_STATE="ready";
   buttons.forEach(button=>{button.classList.remove("is-busy");button.innerHTML=SEND_ARROW;button.setAttribute("aria-label","Send");button.title="Send"});
   if(typeof updateSendState==="function")updateSendState();
  };
 }
 function stopActiveResponse(){if(activeComposerController&&!activeComposerController.signal.aborted){activeComposerController.abort();return true}return false}
 window.KRISHN_SET_SEND_BUSY=setComposerBusy;
+// .10 Stop lifecycle: build done/fail background se aaye (poller/retry)
+// toh bhi Stop hatna chahiye, sirf runBuild ke finally par nirbhar nahi.
+function syncStopButton(){
+ if(activeComposerController)return;
+ [$("#cs"),$("#snd")].filter(Boolean).forEach(button=>{
+  if(button.classList.contains("is-busy")){button.classList.remove("is-busy");button.innerHTML=SEND_ARROW;button.setAttribute("aria-label","Send");button.title="Send"}
+ });
+ if(typeof updateSendState==="function")updateSendState();
+}
+function finishComposerBusy(){activeComposerController=null;window.KRISHN_CHAT_STATE="ready";syncStopButton()}
+window.KRISHN_SYNC_STOP_BUTTON=syncStopButton;
+window.KRISHN_FINISH_COMPOSER_BUSY=finishComposerBusy;
 function selectedBuildMode(surface="home"){
  try{if(typeof GT!=="undefined"&&GT.v)return GT.v}catch(e){}
  const selector=surface==="chat"?"#tpl2":"#tpl";
@@ -1779,7 +1826,7 @@ window.KRISHN_WEBSITE_QUESTIONS=websiteQuestions;
 // stays on this device (memory + IndexedDB) and is edited here — only one
 // frame + file details are sent to the AI, never the full file.
 const VIDEO_ASPECTS=["9:16","16:9","1:1"];
-const VIDEO_STAGE_LABELS={queued:"Queued on server",understanding:"Understanding your video",memory:"Loading project memory",plan:"Planning video scenes","video-plan":"Planning video scenes",script:"Writing video script",scenes:"Workers building scenes",workers:"Workers building scenes (4)",generating:"Workers building scenes (4)",captions:"Adding captions",audio:"Choosing audio style",judges:"Judges checking quality (2)",quality:"Judges checking quality (2)",testers:"Testers checking playback (2)",repair:"Fixing quality issues (one repair, no extra credits)",rendering:"Preparing final video spec","video-spec":"Final video spec ready",generated:"Generated — checking quality","preview-ready":"Preview ready",failed:"Build failed"};
+const VIDEO_STAGE_LABELS={queued:"Line mein hai, shuru ho raha hai",understanding:"Samajh raha hu video kaisa banana hai",memory:"Taiyaari ho rahi hai",plan:"Scenes ka plan ban raha hai","video-plan":"Scenes ka plan ban raha hai",script:"Video ki kahani likh raha hu",scenes:"Video ban rahi hai…",workers:"Video ban rahi hai…",generating:"Video ban rahi hai…",captions:"Captions jud rahe hain",audio:"Awaaz chuni ja rahi hai",judges:"Quality check ho raha hai…",quality:"Quality check ho raha hai…",testers:"Playback check ho raha hai…",repair:"Quality theek kar raha hu…",rendering:"Final video taiyaar ho rahi hai","video-spec":"Final video taiyaar hai",generated:"Quality check ho raha hai…","preview-ready":"Preview ready hai",failed:"Build nahi bana"};
 function videoQuestions(prompt){
  const up=(typeof getKrishnVideoUpload==="function")?getKrishnVideoUpload():null;
  return [
@@ -1904,11 +1951,11 @@ function normalizeVideoQuality(raw){
   return Array.from({length:n},(_,i)=>{
    const e=arr[i];
    if(e==null)return{name:fallback+" "+(i+1),status:"Not reported",score:null,detail:""};
-   if(typeof e==="string")return{name:fallback+" "+(i+1),status:e,score:null,detail:""};
-   return{name:String(e.name||e.role||e.title||(fallback+" "+(i+1))),status:String(e.status||e.state||e.result||(e.ok===true?"Passed":e.ok===false?"Needs fix":"Done")),score:(typeof e.score==="number"?e.score:null),detail:String(e.detail||e.note||e.message||"")};
+   if(typeof e==="string")return{name:fallback+" "+(i+1),status:cleanDebugDetail(e)||"Ho gaya",score:null,detail:""};
+   return{name:fallback+" "+(i+1),status:cleanDebugDetail(e.status||e.state||e.result)||(e.ok===true?"Theek hai":e.ok===false?"Sudhaar chahiye":"Ho gaya"),score:(typeof e.score==="number"?e.score:null),detail:cleanDebugDetail(e.detail||e.note||e.message)};
   });
  };
- return{workers:slots(q.workers,4,"Worker"),judges:slots(q.judges,2,"Judge"),testers:slots(q.testers,2,"Tester"),
+ return{workers:slots(q.workers,4,"Step"),judges:slots(q.judges,2,"Check"),testers:slots(q.testers,2,"Check"),
   score:(typeof q.score==="number"?q.score:null),
   repairs:Array.isArray(q.repairs)?q.repairs:(typeof q.repairs==="number"?q.repairs:0)};
 }
@@ -2146,7 +2193,7 @@ function drawVideoFrame(ctx,spec,t,opts){
    ctx.textAlign=align;ctx.textBaseline="alphabetic";ctx.fillStyle=ink;
    ctx.font="800 "+size+"px system-ui,-apple-system,'Segoe UI',sans-serif";
    const words=String(scene.headline).split(/\s+/),shown=Math.max(1,Math.ceil(words.length*Math.min(1,local/0.7+0.25)));
-   const lines=videoWrap(ctx,words.slice(0,shown).join(" "),maxW,maxLines);
+   const lines=videoWrap(ctx,safeJoin(safeArr(words).slice(0,shown)," "),maxW,maxLines);
    lines.forEach(line=>{ctx.fillText(line,cx,y);y+=size*1.12});return y;
   };
   const drawSub=(cx,y,align,size,maxW)=>{
@@ -2215,19 +2262,19 @@ function drawVideoFrame(ctx,spec,t,opts){
 function createVideoQualityPanel(spec,events){
  const q=normalizeVideoQuality(spec&&spec.quality);
  const box=el("div","vid-quality");
- box.append(el("h3","vid-h","Quality — 4 workers · 2 judges · 2 testers"));
+ box.append(el("h3","vid-h","Quality check"));
  const scoreText=q.score==null?"Score not reported":("Score "+(q.score<=10?q.score+" / 10":Math.round(q.score)+" / 100"));
- const repairText=Array.isArray(q.repairs)?(q.repairs.length?q.repairs.length+" repair(s): "+q.repairs.map(r=>typeof r==="string"?r:(r.detail||r.note||"repair")).join("; "):"No repairs needed"):(q.repairs?q.repairs+" repair(s)":"No repairs needed");
+ const repairText=Array.isArray(q.repairs)?(q.repairs.length?q.repairs.length+" sudhaar kiye gaye":"Koi sudhaar nahi chahiye tha"):(q.repairs?q.repairs+" sudhaar kiye gaye":"Koi sudhaar nahi chahiye tha");
  box.append(el("p","vid-note",scoreText+" · "+repairText));
  const group=(title,list)=>{box.append(el("h4","vid-sub",title));list.forEach(e=>{
   const row=el("div","vid-row");const left=el("span","",e.name+(e.detail?" — "+e.detail:""));
   const right=el("b","",e.status+(e.score!=null?" · "+e.score:""));row.append(left,right);box.append(row)})};
- group("Workers",q.workers);group("Judges",q.judges);group("Testers",q.testers);
+ group("Banane ke steps",q.workers);group("Quality check",q.judges);group("Final check",q.testers);
  if(Array.isArray(events)&&events.length){
-  box.append(el("h4","vid-sub","Build stages"));
+  box.append(el("h4","vid-sub","Progress"));
   events.slice(-12).forEach(ev=>{
    const stage=typeof ev==="string"?ev:(ev.stage||"");const detail=typeof ev==="string"?"":(ev.detail||"");
-   const row=el("div","vid-row");row.append(el("span","",VIDEO_STAGE_LABELS[stage]||String(stage).replace(/[-_]/g," ")),el("b","",detail));box.append(row);
+   const row=el("div","vid-row");row.append(el("span","",VIDEO_STAGE_LABELS[stage]||"Video ban rahi hai…"),el("b","",cleanDebugDetail(detail)));box.append(row);
   });
  }
  return box;
@@ -2455,8 +2502,8 @@ function projectContext(){let _v={};try{_v=JSON.parse(localStorage.getItem(windo
 // so Library rows, the chat and a reopened app all show the SAME real
 // stage (no fake percent). Done jobs deliver preview once; failed jobs
 // keep a Retry that reuses the same job (no double charge).
-const JOB_STAGE_LABELS={...(typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:{}),queued:"Queued on server",understanding:"Understanding requirements",memory:"Loading project memory",plan:"Creating website plan",components:"Learning design patterns",skills:"Loading website skills",generating:"Generating website",generated:"Generated — checking quality",quality:"Quality testing",repair:"Fixing quality issues (one repair, no extra credits)","preview-ready":"Preview ready",failed:"Build failed"};
-function jobStageLabel(job){if(!job)return "";if(job.status==="done")return "Build ready — tap to open preview";if(job.status==="failed")return "Build failed — tap to retry (no double charge)";const labels=job.mode==="Video"&&typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:JOB_STAGE_LABELS;return "Building… "+(labels[job.stage]||job.stage||"Working")}
+const JOB_STAGE_LABELS={...(typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:{}),queued:"Line mein hai, shuru ho raha hai",understanding:"Samajh raha hu kya banana hai",memory:"Taiyaari ho rahi hai",plan:"Plan ban raha hai",components:"Design soch raha hu","design-learning":"Design soch raha hu",skills:"Taiyaari ho rahi hai",generating:"Website ban rahi hai…",generated:"Quality check ho raha hai…",quality:"Quality check ho raha hai…",repair:"Quality theek kar raha hu…","preview-ready":"Preview ready hai",failed:"Build nahi bana"};
+function jobStageLabel(job){if(!job)return "";if(job.status==="done")return "Ready hai — tap karke preview kholo";if(job.status==="failed")return "Build nahi bana — tap karke retry karo (credits dobara nahi katenge)";const labels=job.mode==="Video"&&typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:JOB_STAGE_LABELS;return labels[job.stage]||"Website ban rahi hai…"}
 window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 // Clean project/job titles: internal prompt prefixes (user instructions,
 // workspace instructions, Build request:) must never leak into the UI.
@@ -2492,6 +2539,7 @@ window.KRISHN_JOB_CREATED=function(input,job){
 window.KRISHN_JOB_UPDATE=function(job){
  if(!job?.jobId)return;
  upsertJobRecord({jobId:job.jobId,projectId:job.projectId||undefined,chatId:job.chatId||undefined,status:job.status,stage:job.stage,...(job.status==="failed"?{delivered:false}:{}),updatedAt:Date.now()});
+ if((job.status==="done"||job.status==="failed")&&!loadJobRegistry().some(x=>x.jobId!==job.jobId&&["queued","running"].includes(x.status))&&window.KRISHN_FINISH_COMPOSER_BUSY)window.KRISHN_FINISH_COMPOSER_BUSY();
  paintJobStage(job.stage,job.events);
  const rec=loadJobRegistry().find(x=>x.jobId===job.jobId);
  if(rec&&["queued","running"].includes(job.status))restoreJobProgressCard(rec);
@@ -2522,10 +2570,12 @@ function paintJobStage(stage,events){
   const ic=row.querySelector(".gs-ic");if(ic)ic.innerHTML=state==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':""});
  if(Array.isArray(events)&&events.length){
   const box=document.querySelector(".ai-pending .gen-events");
-  if(box){box.innerHTML="";events.slice(-6).forEach(ev=>{
-   const st=typeof ev==="string"?ev:(ev.stage||""),detail=typeof ev==="string"?"":(ev.detail||"");
+  if(box){box.innerHTML="";const seen=new Set();safeArr(events).slice(-6).forEach(ev=>{
+   const st=typeof ev==="string"?ev:(ev&&ev.stage||""),detail=typeof ev==="string"?"":cleanDebugDetail(ev&&ev.detail);
    const labels=isVideo&&typeof VIDEO_STAGE_LABELS!=="undefined"?VIDEO_STAGE_LABELS:JOB_STAGE_LABELS;
-   const line=el("div","",(labels[st]||String(st).replace(/[-_]/g," "))+(detail?" — "+detail:""));box.append(line)});
+   const text=(labels[st]||(isVideo?"Video ban rahi hai…":"Website ban rahi hai…"))+(detail?" — "+detail:"");
+   if(seen.has(text))return;seen.add(text);
+   box.append(el("div","",text))});
   }
  }
 }
@@ -2569,7 +2619,7 @@ function hasJobRetryButton(jobId){return [...document.querySelectorAll("[data-jo
 // up in saved chats (every retry/check added another). One failure notice
 // per contiguous assistant block: keep the last, update it in place, and
 // clean already-saved duplicates when a chat opens / saves.
-function isRetryFailureMessage(m){return !!m&&m.role==="assistant"&&(/^\s*Retry failed:/.test(m.content||"")||/Tap Retry — the same job runs again/.test(m.content||""))}
+function isRetryFailureMessage(m){return !!m&&m.role==="assistant"&&(/^\s*(Retry failed:|Build nahi ban paya)/.test(m.content||"")||/Tap Retry — (the same job runs again|wahi build dobara)/.test(m.content||""))}
 function dedupeRetryFailureMessages(messages){
  const out=[];
  for(const m of messages||[]){
@@ -2585,7 +2635,7 @@ function upsertRetryFailureMessage(content){
   if(isRetryFailureMessage(chatHistory[i])){
    chatHistory[i]={...chatHistory[i],content,ts:Date.now()};
    const nodes=[...cm.querySelectorAll(".ca .mdb")];
-   for(let j=nodes.length-1;j>=0;j--){if(/Retry failed:|Tap Retry — the same job/.test(nodes[j].textContent||"")){nodes[j].innerHTML=mdRender(content);break}}
+   for(let j=nodes.length-1;j>=0;j--){if(/Retry failed:|Build nahi ban paya|Tap Retry —/.test(nodes[j].textContent||"")){nodes[j].innerHTML=mdRender(sanitizeUserText(content));break}}
    if(typeof saveCurrentChat==="function")saveCurrentChat();
    return;
   }
@@ -2596,7 +2646,7 @@ function cleanupRetryFailureMessages(){
  let changed=false;
  for(let i=chatHistory.length-1;i>=0;i--)if(isRetryFailureMessage(chatHistory[i])){chatHistory.splice(i,1);changed=true}
  if(!changed)return;
- [...cm.querySelectorAll(".ca .mdb")].forEach(n=>{if(/Retry failed:|Tap Retry — the same job/.test(n.textContent||""))n.closest(".ca")?.remove()});
+ [...cm.querySelectorAll(".ca .mdb")].forEach(n=>{if(/Retry failed:|Build nahi ban paya|Tap Retry —/.test(n.textContent||""))n.closest(".ca")?.remove()});
  if(typeof saveCurrentChat==="function")saveCurrentChat();
 }
 // Failed job opened (e.g. from its Projects card) must show Retry even
@@ -2607,7 +2657,7 @@ function ensureJobRetryMessage(rec,message){
  if(!rec?.jobId||hasJobRetryButton(rec.jobId))return false;
  if(document.querySelector("#cw")?.hidden)return false;
  clearRestoredJobCard(rec.jobId);
- addJobRetryMessage(rec.jobId,message||"Build failed: "+(rec.errorMessage||"The generation request failed."));
+ addJobRetryMessage(rec.jobId,message||"Build nahi ban paya. Credits wapas mil gaye hain.");
  if(!rec.failureShown)upsertJobRecord({jobId:rec.jobId,failureShown:true,updatedAt:Date.now()});
  return true;
 }
@@ -2631,7 +2681,7 @@ window.KRISHN_OPEN_JOB_CHAT=function(rec){
  if(!chats.some(c=>c.id===chatId)){
   const messages=[];
   if(rec.prompt)messages.push({role:"user",content:rec.prompt,ts:rec.updatedAt||Date.now()});
-  if(rec.status==="failed")messages.push({role:"assistant",content:"Build failed: "+(rec.errorMessage||"The generation request failed.")+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).",ts:Date.now()});
+  if(rec.status==="failed")messages.push({role:"assistant",content:"Build nahi ban paya. Credits wapas mil gaye hain. Tap Retry — wahi build dobara chalega, credits dobara nahi katenge.",ts:Date.now()});
   chats.unshift({id:chatId,title:cleanProjectTitle(rec.prompt),messages,updatedAt:Date.now(),avatar:"K",agentMode:"Build",buildMode:rec.mode||"Website",projectId:rec.projectId||null});
   try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
  }
@@ -2644,8 +2694,9 @@ function deliverJobResult(rec,job){
  clearRestoredJobCard(rec.jobId);
  if(rec.chatId&&rec.chatId===_openChatId()&&!cw.hidden)cleanupRetryFailureMessages();
  upsertJobRecord({jobId:rec.jobId,status:"done",stage:"preview-ready",delivered:true,updatedAt:Date.now()});
- if(rec.kind==="edit"){window.dispatchEvent(new CustomEvent("krishn:job-edit-done",{detail:{result,projectId:rec.projectId,prompt:rec.prompt,mode:rec.mode}}));return true}
- window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:rec.prompt||job.brief||"Website",mode:rec.mode||job.mode||"Website",dimension:result.dimension||"2D",chatId:rec.chatId||null}}));
+ if(!loadJobRegistry().some(x=>x.jobId!==rec.jobId&&["queued","running"].includes(x.status))&&window.KRISHN_FINISH_COMPOSER_BUSY)window.KRISHN_FINISH_COMPOSER_BUSY();
+ if(rec.kind==="edit"){window.dispatchEvent(new CustomEvent("krishn:job-edit-done",{detail:{result,projectId:rec.projectId,prompt:rec.prompt,mode:rec.mode,jobId:rec.jobId,background:true}}));return true}
+ window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt:rec.prompt||job.brief||"Website",mode:rec.mode||job.mode||"Website",dimension:result.dimension||"2D",chatId:rec.chatId||null,jobId:rec.jobId,background:true}}));
  if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE("Build finished — preview ready");
  if(typeof paintLB==="function")paintLB();
  return true;
@@ -2653,11 +2704,11 @@ function deliverJobResult(rec,job){
 function appendJobRetryButton(jobId){
  if(hasJobRetryButton(jobId))return null;
  const wrap=el("div","ca");wrap.dataset.jobRetry=jobId;const b=el("button","clarify-submit","Retry build");b.type="button";
- b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";if(e?.stillRunning||e?.name==="AbortError"){b.textContent="Building… check Library";ensureJobPoller(true);if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()}else upsertRetryFailureMessage("Retry failed: "+(e.message||"unknown error")+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).")}};
+ b.onclick=async()=>{b.disabled=true;b.textContent="Retrying…";try{await window.KRISHN_RETRY_JOB(jobId);wrap.remove()}catch(e){b.disabled=false;b.textContent="Retry build";if(e?.stillRunning||e?.name==="AbortError"){b.textContent="Building… check Library";ensureJobPoller(true);if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS()}else upsertRetryFailureMessage("Build nahi ban paya. Credits wapas mil gaye hain. Tap Retry — wahi build dobara chalega, credits dobara nahi katenge.")}};
  wrap.append(b);cm.appendChild(wrap);cm.scrollTop=cm.scrollHeight;return wrap;
 }
 function addJobRetryMessage(jobId,message){
- upsertRetryFailureMessage(message+" Tap Retry — the same job runs again, credits are not charged twice (failed attempts are refunded).");
+ upsertRetryFailureMessage(message+" Tap Retry — wahi build dobara chalega, credits dobara nahi katenge.");
  appendJobRetryButton(jobId);
 }
 window.KRISHN_ADD_JOB_RETRY=addJobRetryMessage;
@@ -2728,7 +2779,7 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
    window.KRISHN_JOB_UPDATE(job);
    if(["queued","running"].includes(job.status)&&(job.status==="queued"||job.stale)&&window.KRISHN_API.advanceJob&&!window._krishnDriving?.has(rec.jobId)){
     window._krishnDriving=window._krishnDriving||new Set();window._krishnDriving.add(rec.jobId);
-    window.KRISHN_API._driveJob(rec.jobId,null).then(j=>{const r=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;deliverJobResult(r,j)}).catch(e=>{if(e?.stillRunning||e?.name==="AbortError"){ensureJobPoller()}else if(e?.jobId){upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(e.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});clearRestoredJobCard(rec.jobId);const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build failed: "+(e.message||"The generation request failed."))}}).finally(()=>{window._krishnDriving.delete(rec.jobId);if(typeof paintLB==="function")paintLB()});
+    window.KRISHN_API._driveJob(rec.jobId,null).then(j=>{const r=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;deliverJobResult(r,j)}).catch(e=>{if(e?.stillRunning||e?.name==="AbortError"){ensureJobPoller()}else if(e?.jobId){upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(e.message?{errorMessage:e.message}:{}),updatedAt:Date.now()});clearRestoredJobCard(rec.jobId);const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build nahi ban paya. Credits wapas mil gaye hain.")}}).finally(()=>{window._krishnDriving.delete(rec.jobId);if(typeof paintLB==="function")paintLB()});
     continue;
    }
    if(job.status==="done")deliverJobResult(rec,job);
@@ -2736,7 +2787,7 @@ window.KRISHN_CHECK_PENDING_JOBS=async function(){
     upsertJobRecord({jobId:rec.jobId,status:"failed",stage:"failed",delivered:false,...(job.error?.message?{errorMessage:job.error.message}:{}),updatedAt:Date.now()});
     clearRestoredJobCard(rec.jobId);
     const fresh=loadJobRegistry().find(x=>x.jobId===rec.jobId)||rec;
-    if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build failed: "+(job.error?.message||"The generation request failed."));
+    if(fresh.chatId&&fresh.chatId===_openChatId()&&!cw.hidden)ensureJobRetryMessage(fresh,"Build nahi ban paya. Credits wapas mil gaye hain.");
    }
   }
  }catch(e){}finally{_jobChecking=false;ensureJobPoller()}
@@ -2783,15 +2834,15 @@ async function runBuildPrompt(prompt,options={}){
    }
   }
   const result=await window.KRISHN_API.generate({prompt:(ctx?ctx+"\n\n":"")+"Build request: "+prompt+design,model,mode,dimension,attachments,answers,video:mode==="Video"?{source:answers.source||(videoUpload?"upload":"scratch"),upload:videoUpload}:undefined,projectId,chatId:(typeof currentChatId!=="undefined"?currentChatId:null),agentMode:"Build",idempotencyKey:"build-"+projectId},controller.signal);result.projectId=result.projectId||projectId;
-  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension,answers,videoUpload,chatId:(typeof currentChatId!=="undefined"?currentChatId:null)}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
+  window.dispatchEvent(new CustomEvent("krishn:build-generated",{detail:{result,prompt,mode,dimension,answers,videoUpload,chatId:(typeof currentChatId!=="undefined"?currentChatId:null),live:true}}));if(window.KRISHN_NOTIFY_DONE)window.KRISHN_NOTIFY_DONE(mode+" build finished");
  }catch(error){
   if(error?.name==="AbortError"&&error?.jobId)add("a","Build background mein chal raha hai — app band karke wapas kholo, ya Library mein progress dekho. Preview ready hote hi yahin milega, credits dobara nahi katenge.");
   else if(error?.name==="AbortError")add("a","Generation stopped.");
-  else if(error?.jobId){upsertJobRecord({jobId:error.jobId,status:"failed",stage:"failed",delivered:false,...(error.message?{errorMessage:error.message}:{}),updatedAt:Date.now()});addJobRetryMessage(error.jobId,"Build failed: "+(error.message||"The generation request failed."))}
+  else if(error?.jobId){upsertJobRecord({jobId:error.jobId,status:"failed",stage:"failed",delivered:false,...(error.message?{errorMessage:error.message}:{}),updatedAt:Date.now()});addJobRetryMessage(error.jobId,"Build nahi ban paya. Credits wapas mil gaye hain.")}
   else if(isPlanRequiredError(error)){show3DUpgradePrompt(true)}
   else if(error?.code==="COMING_SOON"){showComingSoon(mode)}
-  else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||"")+" Nothing more will run until credits reset or you upgrade.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
-  else{add("a","Build failed: "+(error?.message||"The generation request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+  else if(isCreditsError(error)){add("a","Progress ruk gayi — credits khatm ho gaye hain. Credits reset ya upgrade ke baad hi aage badhega.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
+  else{console.error("[build]",error);add("a","Build nahi ban paya. Credits wapas mil gaye hain. Tumhara message box mein wapas hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=prompt}
  }
  finally{if(timer)clearTimeout(timer);clear();restore();if(_restoredJobCardId&&!document.querySelector(".ai-pending"))_restoredJobCardId=null;if(typeof paintLB==="function")paintLB();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
@@ -2812,8 +2863,8 @@ async function runChatReply(message,model,opts={}){
   if(timedOut){add("a","The reply took too long, so it was stopped. Your message is back in the box — tap Send to try again.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
   else if(error?.name==="AbortError")add("a","Response stopped.");
   else if(isPlanRequiredError(error))show3DUpgradePrompt(true);
-  else if(isCreditsError(error)){add("a","Progress stopped — credits finished. "+(error?.message||""));const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
-  else{add("a","Reply failed: "+(error?.message||"The chat request failed.")+" Your message is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
+  else if(isCreditsError(error)){add("a","Progress ruk gayi — credits khatm ho gaye hain.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
+  else{console.error("[chat]",error);add("a","Jawab nahi aa paya. Tumhara message box mein wapas hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=message}
  }
  finally{clearTimeout(timer);clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS()}
 }
@@ -2926,10 +2977,10 @@ function setG(g,n){g.v=n;g.e.forEach(([lb,mn])=>{lb.textContent=tr(n);mn.querySe
  try{if(g===GT&&["Website","Video"].includes(n))localStorage.setItem(window.KRISHN_LS("krishn-type"),n);
      if(g===GM&&["Plan","Build"].includes(n))localStorage.setItem(window.KRISHN_LS("krishn-agent-mode"),n)}catch(e){}}
 function dd(g,b,m,l,items){const bt=$(b),mn=$(m),lb=$(l);DDS.push([bt,mn]);g.e.push([lb,mn]);
- mn.innerHTML=items.map(([n,s,soon])=>`<button class="row${soon?" soon":""}" data-v="${n}" data-s="${s}"${soon?' data-soon="1" aria-disabled="true"':""}><span><b>${tr(n)}</b>${s?`<small>${tr(s)}</small>`:""}</span>${CK}</button>`).join("");
+ mn.innerHTML=safeArr(items).map(([n,s,soon])=>`<button class="row${soon?" soon":""}" data-v="${n}" data-s="${s}"${soon?' data-soon="1" aria-disabled="true"':""}><span><b>${tr(n)}</b>${s?`<small>${tr(s)}</small>`:""}</span>${CK}</button>`).join("");
  bt.onclick=()=>{const o=mn.hidden;closeDD();mn.hidden=!o;bt.setAttribute("aria-expanded",o)};
  mn.querySelectorAll("[data-v]").forEach(r=>{r.onclick=()=>{if(r.dataset.soon){closeDD();if(typeof toast==="function")toast("Coming soon");return}setG(g,r.dataset.v);closeDD();if(typeof currentChatId!=="undefined"&&currentChatId&&typeof saveCurrentChat==="function")saveCurrentChat()}});
- setG(g,g.v||items[0][0])}
+ setG(g,g.v||(safeArr(items)[0]||["Website"])[0])}
 const MODELS=[["Plan",""],["Build",""]];
 const STR={
  en:{clarifyQ:m=>"What should the "+m+" be about? Pick one, or write your own idea.",pickFirst:"Pick one or write your own idea first",somethingElse:"Something else"},
@@ -3015,7 +3066,7 @@ function openCW(t,opts){currentChatId="chat-"+Date.now().toString(36)+Math.rando
  window.__krishnChatStarted=true;updateSuggestionChips();
  $("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t);updateSendState()}
 // Never fail silently: any unexpected error becomes a visible chat message.
-function surfaceError(message){try{endThinking();if(!cw.hidden)add("a","Something went wrong: "+message+". Refresh the page and try again.");else toast("Error: "+message)}catch(e){}}
+function surfaceError(message){try{console.error("[krishn]",message);endThinking();if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();if(!cw.hidden)add("a","Kuch gadbad ho gayi. Page refresh karke dobara try karo.");else toast("Kuch gadbad ho gayi. Dobara try karo.")}catch(e){}}
 window.addEventListener("error",e=>{if(e.message)surfaceError(e.message)});
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&(e.reason.message||String(e.reason));if(m)surfaceError(m)});
 function sendC(t){
@@ -3071,7 +3122,7 @@ function endDrag(){if(!dg)return;dg=false;const v=dy/Math.max(1,Date.now()-t0);
  if(dy>120||(dy>40&&v>.5)){cws.style.transition="transform .25s ease-out";cws.style.transform="translateY(105%)";cwk.style.transition="opacity .25s";cwk.style.opacity="0";setTimeout(()=>{cws.hidden=cwk.hidden=true;cws.style.transform=cws.style.transition="";cwk.style.opacity=cwk.style.transition="";tpb.setAttribute("aria-expanded","false")},260)}
  else{cws.style.transition="transform .3s cubic-bezier(.3,1.3,.5,1)";cws.style.transform="";cwk.style.opacity=""}}
 cws.addEventListener("touchend",endDrag);cws.addEventListener("touchcancel",endDrag);
-function shortMsg(m){m=String(m==null?"":m).trim();if(!m)return m;
+function shortMsg(m){m=sanitizeUserText(String(m==null?"":m).trim(),"Kuch gadbad ho gayi. Dobara try karo.");if(!m)return m;
  if(/not connected|nothing was connected|isn'?t connected|not ready yet|connection is not ready|not set up|isn'?t set up|no invite was|not been sent|has not been sent/i.test(m))return m.length<=110?m:"Not connected yet";
  if(/\bdisconnected\b/i.test(m))return m.length<=80?m:"Disconnected";
  if(/coming soon/i.test(m))return m.length<=110?m:"Coming soon";
@@ -3191,11 +3242,11 @@ function paintCN(){
  const all=CN.flatMap(group=>group[1]).filter(matches);
  const connected=all.filter(isConnected);
  let h="";
- if(connected.length)h+='<div class="cnlab"><span>Connected</span><small>'+connected.length+'</small></div><div class="cngroup">'+connected.map(rowH).join("")+'</div>';
+ if(connected.length)h+='<div class="cnlab"><span>Connected</span><small>'+connected.length+'</small></div><div class="cngroup">'+safeJoin(connected.map(rowH),"")+'</div>';
  CN.forEach(([category,items])=>{
   const available=items.filter(x=>matches(x)&&!isConnected(x));
   if(!available.length)return;
-  h+='<div class="cnlab"><span>'+category+'</span><small>'+available.length+'</small></div><div class="cngroup">'+available.map(rowH).join("")+'</div>';
+  h+='<div class="cnlab"><span>'+category+'</span><small>'+available.length+'</small></div><div class="cngroup">'+safeJoin(available.map(rowH),"")+'</div>';
  });
  if(!h)h='<div class="cne">No matching connectors</div>';
  $("#cnl").innerHTML=h;
@@ -3233,14 +3284,14 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
  if(!mine){
   const loading=window.KRISHN_API_CATALOG_STATUS!=="loaded";
   const ready=!!(config?.oauth&&config.oauthReady);
-  const tasks=CN_DETAIL[name]||["Use this service in your projects","Review relevant account information","Prepare connected workflows"];
+  const tasks=safeArr(CN_DETAIL[name]).length?CN_DETAIL[name]:["Use this service in your projects","Review relevant account information","Prepare connected workflows"];
   const category=item?.[7]||"Connector";
   cnFull(wrap=>{
    const icon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
    const check='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
-   const taskRows=tasks.map(task=>'<div class="cnx-feature"><span class="cnx-feature-icon">'+check+'</span><span>'+esc(task)+'</span></div>').join("");
-   const status=connectorAccessOff?"Connected-app access is switched off":loading?"Checking connector availability":ready?"Ready for provider sign-in":connectorModeNote||"Coming soon — not connected yet";
-   const note=connectorAccessOff?"Turn on Connected apps access in Workspace settings before starting a connection.":loading?"Connector information is still loading. Try again in a moment.":ready?"Provider sign-in will let you review access before continuing.":connectorModeNote||"This connector is listed in KRISHN STUDIO. Its provider authorization is not configured yet.";
+   const taskRows=safeArr(tasks).map(task=>'<div class="cnx-feature"><span class="cnx-feature-icon">'+check+'</span><span>'+esc(task)+'</span></div>').join("");
+   const status=connectorAccessOff?"Connected-app access is switched off":loading?"Checking connector availability":ready?"Ready to connect":connectorModeNote||"Coming soon — not connected yet";
+   const note=connectorAccessOff?"Turn on Connected apps access in Workspace settings before starting a connection.":loading?"Connector information is still loading. Try again in a moment.":ready?"Sign-in will let you review access before continuing.":connectorModeNote||"This connector is listed in KRISHN STUDIO. Sign-in is not configured yet.";
    wrap.innerHTML='<div class="cnx-kicker">'+esc(category)+'</div>'
     +head
     +'<section class="cnx-info"><div class="cnx-info-heading">USE WITH KRISHN STUDIO</div>'+taskRows+'</section>'
@@ -3259,7 +3310,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
  }
  let accOff=false;try{const _v=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");accOff=_v.acc_conn===false&&!mine}catch(e){}
  const modeNote={"frontend-sdk":name+" is built into generated 3D projects. Nothing to connect.","client-action":name+" opens on your device when you export a project. Nothing to connect.","azure-job":name+" rendering is not available yet — the Azure render job is not deployed, so nothing can render today.","local-agent":name+" needs the KRISHN local workspace agent on your computer. That agent is not installed yet."}[config?.mode]||"";
- const caps=((config?.capabilities||[])||[]).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
+ const caps=safeArr(config?.capabilities).map(c=>String(c).replace(/[._-]+/g," ").replace(/^./,ch=>ch.toUpperCase()));
  const permGet=k=>{try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}")["perm_cn_"+connectorId+"_"+k]}catch(e){return null}};
  const permSet=(k,v)=>{try{st("perm_cn_"+connectorId+"_"+k,v)}catch(e){try{const kk=window.KRISHN_LS("v2"),o=JSON.parse(localStorage.getItem(kk)||"{}");o["perm_cn_"+connectorId+"_"+k]=v;localStorage.setItem(kk,JSON.stringify(o))}catch(_){}}};
  const oauthGo=async()=>{toast("Opening "+name+"...");
@@ -3278,8 +3329,8 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
     +'<div class="cnx-lab">Accounts</div><div class="cnx-card"><div class="cnx-row"><span class="cnx-ava">'+esc(acct.slice(0,1).toUpperCase())+'</span><span class="grow">'+esc(acct)+'</span></div>'
     +(mine.source==="user"?'<button class="cnx-link" data-a="add">Add new account</button>':'<div class="cnx-row"><span class="grow" style="color:var(--ink3);font-size:14px">Connected by KRISHN STUDIO for everyone</span></div>')+'</div>'
     +(mine.source==="user"?'<button class="cnx-disc" data-a="disc">Disconnect</button>':"")
-    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Read GitHub repository content":(readCaps.length?readCaps.join(", "):"Read content"))+'</span>'+permBtn("read",pvRead)+'</div></div>'
-    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Change GitHub repository content":(writeCaps.length?writeCaps.join(", "):"Change content"))+'</span>'+permBtn("write",pvWrite)+'</div></div>'
+    +'<div class="cnx-lab">Read permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Read GitHub repository content":(readCaps.length?safeJoin(readCaps,", "):"Read content"))+'</span>'+permBtn("read",pvRead)+'</div></div>'
+    +'<div class="cnx-lab">Write permissions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">'+esc(name==="GitHub"?"Change GitHub repository content":(writeCaps.length?safeJoin(writeCaps,", "):"Change content"))+'</span>'+permBtn("write",pvWrite)+'</div></div>'
     +'<div class="cnx-lab">Background actions</div><div class="cnx-card"><div class="cnx-row"><span class="grow">Background sync</span>'+permBtn("background",pvBg)+'</div></div>'
     +'<div class="cnx-footer"><button class="cnx-primary cnx-secondary" data-a="test" type="button">Test connection</button></div>';
    wrap.querySelector(".cnd-back").onclick=cnBackToList;
@@ -3294,7 +3345,7 @@ function showConnectorConfirm(name,opts){const tokenOnly=!!(opts&&opts.tokenOnly
   }
   const ic=(p)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
   wrap.innerHTML='<button class="cnd-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'+head+(tokenOnly?'':''
-   +'<div class="cnx-sec">'+ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>')+'<div><b>Level up with '+esc(name)+'</b><p>KRISHN STUDIO will access things like '+(caps.length?esc(caps.join(", ").toLowerCase()):"your "+esc(name)+" data")+' when you build with it.</p></div></div>'
+   +'<div class="cnx-sec">'+ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>')+'<div><b>Level up with '+esc(name)+'</b><p>KRISHN STUDIO will access things like '+(caps.length?esc(safeJoin(caps,", ").toLowerCase()):"your "+esc(name)+" data")+' when you build with it.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+'<div><b>You choose what KRISHN STUDIO can do</b><p>By default, KRISHN STUDIO will ask before taking actions it thinks need review. Disconnect at any time here.</p></div></div>'
    +'<div class="cnx-sec">'+ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>')+'<div><b>Keep an eye on things</b><p>KRISHN STUDIO may take unexpected actions. Monitor it carefully. Your token is stored encrypted and never shown again.</p></div></div>'
    +'<p class="cnx-terms">Connecting shares your '+esc(name)+' access with KRISHN STUDIO for your builds. You can disconnect and delete the saved token at any time.</p>');
@@ -3348,7 +3399,7 @@ swipe(cnEl,cnk,$("#cnl"),()=>{cnEl.hidden=cnk.hidden=true;cnEl.style.transform=c
 const WF=['<rect x="8" y="8" width="104" height="8" rx="3"/><rect x="8" y="22" width="104" height="30" rx="4"/><rect x="8" y="58" width="30" height="24" rx="3"/><rect x="45" y="58" width="30" height="24" rx="3"/><rect x="82" y="58" width="30" height="24" rx="3"/>','<rect x="8" y="8" width="22" height="74" rx="3"/><rect x="36" y="8" width="76" height="14" rx="3"/><rect x="36" y="28" width="36" height="24" rx="3"/><rect x="76" y="28" width="36" height="24" rx="3"/><rect x="36" y="58" width="76" height="24" rx="3"/>','<circle cx="30" cy="30" r="16"/><rect x="54" y="20" width="58" height="8" rx="3"/><rect x="54" y="34" width="40" height="6" rx="3"/><rect x="8" y="58" width="48" height="24" rx="3"/><rect x="64" y="58" width="48" height="24" rx="3"/>','<rect x="8" y="8" width="104" height="8" rx="3"/><rect x="8" y="22" width="48" height="38" rx="4"/><rect x="64" y="22" width="48" height="38" rx="4"/><rect x="8" y="66" width="30" height="6" rx="3"/><rect x="64" y="66" width="30" height="6" rx="3"/>'];
 const LB={p:[["Coffee shop site","Edited 1d ago",0],["Habit tracker","Edited 2d ago",1],["Wedding invite","Edited 3d ago",2],["Pet store","Edited 5d ago",3]],s:[["Landing page","Template",0],["Dashboard","Template",1],["Portfolio","Template",2]]};
 let lt="c";
-function paintLB(){$("#lg").innerHTML=(LB[lt]||[]).map(([n,t,w])=>`<div class="lcard"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[w]}</svg></div><b>${n}</b><small>${t}</small></div>`).join("");
+function paintLB(){$("#lg").innerHTML=safeArr(LB[lt]).map(([n,t,w])=>`<div class="lcard"><div class="th"><svg viewBox="0 0 120 90" fill="currentColor">${WF[w]}</svg></div><b>${n}</b><small>${t}</small></div>`).join("");
  $("#lc").textContent=lt==="s"?tr("3 saved templates · bookmark any template to save more"):"";
  document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt))}
 document.querySelectorAll(".lt button").forEach(b=>{b.onclick=()=>{lt=b.dataset.t;paintLB()}});
@@ -3740,7 +3791,7 @@ function pPlans(b){
      const noteTxt=!plan.monthly?"Free forever":yearly?rs(plan.yearly)+" a month, billed yearly ("+rs(plan.yearly*12)+"/year).<br>You save "+rs((plan.monthly-plan.yearly)*12)+".":"Billed monthly.";
      const isCur=cur===plan.id;
      const label=isCur?"Current plan":"Upgrade to "+plan.name;
-     return '<section class="kcard'+(plan.id==="business"?" best":"")+'" data-plan="'+plan.id+'"><div class="ktag">'+(plan.id==="business"?"Most credits":"")+'</div><h2>'+plan.name+'</h2><p class="ksub">'+plan.desc+'</p><div class="kprice">'+price+'</div><p class="knote">'+noteTxt+'</p><button class="kcta" data-up="'+plan.id+'"'+(isCur?" disabled":"")+'>'+label+'</button><ul>'+plan.features.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul></section>";
+     return '<section class="kcard'+(plan.id==="business"?" best":"")+'" data-plan="'+plan.id+'"><div class="ktag">'+(plan.id==="business"?"Most credits":"")+'</div><h2>'+plan.name+'</h2><p class="ksub">'+plan.desc+'</p><div class="kprice">'+price+'</div><p class="knote">'+noteTxt+'</p><button class="kcta" data-up="'+plan.id+'"'+(isCur?" disabled":"")+'>'+label+'</button><ul>'+safeJoin(safeArr(plan.features).map(f=>"<li>"+esc(f)+"</li>"),"")+"</ul></section>";
     }).join("")+"</div>"
    +'<p class="kfoot">Chat is free (daily limit) and never uses credits. Website 4–15 credits, Video 5–12, edits 2–8, by size. Failed builds are refunded.</p>';
   wrap.querySelector(".kseg").onclick=e=>{const btn=e.target.closest("button");if(!btn)return;const y=btn.dataset.y==="1";if(y===yearly)return;yearly=y;
@@ -3958,9 +4009,9 @@ function pDev(b){
    bb.append(kv("API base URL",api),kv("OpenAPI path","/v1/openapi.json"),kv("Auth","Bearer session token or API key"));
    bb.append(btn("Copy OpenAPI URL","w",()=>copy(api+"/v1/openapi.json","Copied"),"copy"));
  })}));
- b.append(navRow("dv","Models",{sub:"Gemini + NVIDIA Nemotron (Auto)",on:()=>push("Models",bb=>{
+ b.append(navRow("dv","Models",{sub:"Auto",on:()=>push("Models",bb=>{
    bb.append(note2("Model choice is automatic (Auto). The server picks the model per job and plan — biggest models stay on paid plans. The raw models endpoint needs authentication, so it is not opened as a page here."));
-   bb.append(kv("Plan / chat","Auto — Gemini"),kv("Build","Auto — Gemini, NVIDIA Nemotron fallback"),kv("Your plan",u.plan),kv("Endpoint","/v1/models (authenticated)"));
+   bb.append(kv("Plan / chat","Auto"),kv("Build","Auto"),kv("Your plan",u.plan));
    bb.append(btn("Copy models URL","g w",()=>copy(api+"/v1/models","Copied"),"copy"));
  })}));
  b.append(btn("Check API health","w",async()=>{try{const r=await fetch(api+"/health");note(r.ok?"API is online":"API returned "+r.status)}catch(e){note("API is unreachable") }}));
@@ -4136,29 +4187,37 @@ const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
 window.addEventListener("krishn:build-generated",event=>{
  const detail=event.detail||{},result=detail.result;
  const isVideo=detail.mode==="Video"||!!result?.videoSpec;
- if(!result||(!isVideo&&typeof result.html!=="string")){add("a","Build API returned no valid HTML. Nothing was saved.");return}
- if(isVideo&&!result.videoSpec&&typeof result.html!=="string"){add("a","Build API returned no video spec. Nothing was saved.");return}
+ if(!result||(!isVideo&&typeof result.html!=="string")){add("a","Build nahi ban paya. Kuch save nahi hua, credits wapas mil gaye hain.");return}
+ if(isVideo&&!result.videoSpec&&typeof result.html!=="string"){add("a","Video nahi ban payi. Kuch save nahi hua, credits wapas mil gaye hain.");return}
  const html=typeof result.html==="string"?result.html:"";
+ // .10: purana/background build current build ke beech preview nahi
+ // kholega. Auto-open sirf live build ka, ya background build ka jab
+ // usi ki chat khuli ho aur koi aur build na chal raha ho.
+ const _pendCard=document.querySelector(".ai-pending");
+ const _ownCard=!!(_pendCard&&detail.jobId&&_pendCard.dataset.jobCard===detail.jobId);
+ const _chatOpen=!cw.hidden&&!!detail.chatId&&typeof currentChatId!=="undefined"&&detail.chatId===currentChatId;
+ const canAutoOpen=detail.live===true||(!activeComposerController&&_chatOpen&&(!_pendCard||_ownCard));
+ const openOrNote=proj=>{if(canAutoOpen){cw.hidden=true;openProj(proj)}else{paintLB();note("Preview ready hai — Library > Projects se kholo")}};
  const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&(p.generatedHtml===html||JSON.stringify(p.videoSpec||null)===JSON.stringify(result.videoSpec||null))):null;
- if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;existing.status="ready";window.__krishnChatProjectId=existing.serverProjectId||existing.id;savePR();cw.hidden=true;openProj(existing);return}
+ if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;existing.status="ready";window.__krishnChatProjectId=existing.serverProjectId||existing.id;savePR();openOrNote(existing);return}
  const spec=isVideo?normalizeVideoSpec(result.videoSpec,result.businessName||detail.prompt):null;
  const name=isVideo?(spec.title||"My video").slice(0,60):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
- const project=mkProj(name,0,"Generated with "+result.model,"site");
- project.generatedHtml=html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:result.events||[],skills:result.skillsUsed||[],components:[],patterns:(result.patternsLearned||[]).map(x=>x.role||x),quality:(spec&&spec.quality)||result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
+ const project=mkProj(name,0,"Ready","site");
+ project.generatedHtml=html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:safeArr(result.events),skills:safeArr(result.skillsUsed),components:[],patterns:safeArr(result.patternsLearned).map(x=>(x&&x.role)||x),quality:(spec&&spec.quality)||result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
  if(isVideo){project.videoSpec=spec;project.videoUpload=detail.videoUpload||(spec.source==="upload"?videoUploadMeta(getKrishnVideoUpload()):undefined);
   const up=getKrishnVideoUpload();if(up&&up.file&&spec.source==="upload"){videoIdbPut(String(project.serverProjectId||project.id),{file:up.file,name:up.name,durationSec:up.durationSec,size:up.size,type:up.type,at:Date.now()})}}
  project.chatId=detail.chatId||(typeof currentChatId!=="undefined"?currentChatId:null)||undefined;
  project.buildMode=isVideo?"Video":(detail.mode||"Website");
  project.dimension=detail.dimension||"2D";
  project.files=isVideo?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(spec).length/102.4)/10)+" KB"},...(project.videoUpload?[{name:project.videoUpload.name,size:project.videoUpload.size?Math.round(project.videoUpload.size/104857.6)/10+" MB":"on this device"}]:[])]:[{name:"index.html",size:Math.max(1,Math.round(html.length/102.4)/10)+" KB"}];
- project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:html&&html.length<=250000?html:undefined}];
+ project.hist=[{n:1,msg:"Generated",t:Date.now(),html:html&&html.length<=250000?html:undefined}];
  project.status="ready";
  PR.unshift(project);savePR();paintLB();
  window.__krishnChatProjectId=project.serverProjectId||project.id;
  try{const _jobs=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-jobs"))||"[]");
   _jobs.forEach(j=>{if((project.serverProjectId&&j.projectId===project.serverProjectId)||(detail.chatId&&j.chatId===detail.chatId)){j.status="done";j.stage="preview-ready";j.delivered=true;j.projectId=project.serverProjectId||j.projectId;j.updatedAt=Date.now()}});
   localStorage.setItem(window.KRISHN_LS("krishn-jobs"),JSON.stringify(_jobs))}catch(e){}
- if(typeof saveCurrentChat==="function"&&detail.chatId&&detail.chatId===currentChatId)saveCurrentChat();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
+ if(typeof saveCurrentChat==="function"&&detail.chatId&&detail.chatId===currentChatId)saveCurrentChat();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});openOrNote(project);
 });
 window.addEventListener("krishn:job-edit-done",event=>{
  const {result,projectId,prompt}=event.detail||{};if(!result?.html&&!result?.videoSpec)return;
@@ -4168,7 +4227,7 @@ window.addEventListener("krishn:job-edit-done",event=>{
  if(typeof result.html==="string")project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
  project.files=project.videoSpec?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(project.videoSpec).length/102.4)/10)+" KB"}]:[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
  project.hist=project.hist||[];project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+String(prompt||"").slice(0,90),t:Date.now(),html:typeof result.html==="string"&&result.html.length<=250000?result.html:undefined});
- touch(project);paintLB();cw.hidden=true;openProj(project);note("Edit done — preview updated");
+ touch(project);paintLB();const _ec=document.querySelector(".ai-pending");if(!activeComposerController&&(!_ec||(_ec.dataset.jobCard&&_ec.dataset.jobCard===event.detail.jobId))){cw.hidden=true;openProj(project)}note("Edit done — preview updated");
 });
 window.addEventListener("krishn:project-edit-request",async event=>{
  const detail=event.detail||{},project=cur;
@@ -4193,12 +4252,12 @@ window.addEventListener("krishn:project-edit-request",async event=>{
  try{
   const result=await window.KRISHN_API.generate({prompt:instruction,currentHtml:isVideoProject?undefined:existing.slice(0,120000),videoSpec:isVideoProject?videoSpecForProject(project):undefined,video:isVideoProject?{source:videoSpecForProject(project).source,upload:project.videoUpload||null}:undefined,projectId:project.serverProjectId||project.id,idempotencyKey:"edit-"+project.id+"-"+Date.now().toString(36),model:detail.model||selectedBuildModel(),mode:project.buildMode||"Website",dimension:project.dimension||"2D",kind:"edit",chatId:(typeof currentChatId!=="undefined"?currentChatId:null),buildReceipt:project.buildReceipt,projectBrief:project.brief||undefined,attachments:takeAttachments()},controller.signal);
   if(isVideoProject&&result.videoSpec){project.videoSpec=normalizeVideoSpec(result.videoSpec,project.name)}
-  else if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error(isVideoProject?"Edit API returned no updated video spec. Project unchanged.":"Gemini returned incomplete project HTML.");
+  else if(typeof result.html!=="string"||!result.html.includes("</html>"))throw new Error("Edit nahi ho paya — project waisa ka waisa hai.");
   if(typeof result.html==="string")project.generatedHtml=result.html;if(result.buildReceipt)project.buildReceipt=result.buildReceipt;if(result.projectBrief)project.brief=result.projectBrief;
   project.files=isVideoProject?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(project.videoSpec).length/102.4)/10)+" KB"}]:[{name:"index.html",size:Math.max(1,Math.round(result.html.length/102.4)/10)+" KB"}];
   project.hist.unshift({n:Math.max(0,...project.hist.map(h=>h.n||0))+1,msg:"AI edit: "+instruction.slice(0,90),t:Date.now(),html:typeof result.html==="string"&&result.html.length<=250000?result.html:undefined});if(!isVideoProject&&existing&&existing!==result.html)project.hist.splice(1,0,{n:Math.max(0,...project.hist.map(h=>h.n||0)),msg:"Before edit (rollback)",t:Date.now(),html:existing.length<=250000?existing:undefined});project.pipeline={events:result.events||[],quality:(project.videoSpec&&project.videoSpec.quality)||result.quality||null};
   touch(project);refresh();note("Edit done — preview updated");
- }catch(error){if(error?.jobId&&(error?.name==="AbortError"||error?.background))note("Edit chal raha hai — ready hote hi preview update hoga");else note("Edit failed — project unchanged");if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit failed: "+(error.message||"Generation failed. The current project was not changed."));else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress stopped — credits finished. "+(error?.message||""));else{add("a","Edit failed: "+(error?.message||"Generation failed. The current project was not changed.")+" Your original instruction is back in the box — tap Send to retry.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
+ }catch(error){if(error?.jobId&&(error?.name==="AbortError"||error?.background))note("Edit chal raha hai — ready hote hi preview update hoga");else note("Edit failed — project unchanged");if(error?.name==="AbortError"&&error?.jobId)add("a","Edit background mein chal raha hai — Library mein progress dekho, ready hote hi preview khulega. Current project tab tak waisa hi hai.");else if(error?.jobId&&window.KRISHN_ADD_JOB_RETRY)window.KRISHN_ADD_JOB_RETRY(error.jobId,"Edit nahi ho paya — project waisa ka waisa hai.");else if(error?.name==="AbortError")add("a","Edit stopped. The current project was not changed.");else if(isPlanRequiredError(error))show3DUpgradePrompt(true);else if(isCreditsError(error))add("a","Progress ruk gayi — credits khatm ho gaye hain.");else{add("a","Edit nahi ho paya — project waisa ka waisa hai. Tumhara instruction box mein wapas hai — Send dabakar dobara try karo.");const ci=$("#ci");if(ci&&!ci.value)ci.value=instruction}}
  finally{clear();restore();if(window.KRISHN_REFRESH_CREDITS)window.KRISHN_REFRESH_CREDITS();try{if(stack.length&&stack[stack.length-1].tab)refresh()}catch(e){}}
 });
 
@@ -4467,7 +4526,7 @@ function pData(b,f){
    if(!items.length){box.append(empty("db","No "+f.coll+" yet. Open Preview, submit the form on your website, then come back here."));return}
    items.forEach(it=>{
      const title=it.name||it.service||f.coll;
-     const sub=[it.phone,it.service,it.date,it.time,it.rating?("★ "+it.rating):"",it.message||it.text||it.note||"",it.createdAt?new Date(it.createdAt).toLocaleString():""].filter(Boolean).join(" · ");
+     const _it=it||{};const sub=safeJoin([_it.phone,_it.service,_it.date,_it.time,_it.rating?("★ "+_it.rating):"",_it.message||_it.text||_it.note||"",_it.createdAt?new Date(_it.createdAt).toLocaleString():""].filter(Boolean)," · ");
      const r=row2(title,sub);
      r.append(icoBtn("trash","Delete entry",async()=>{try{await window.KRISHN_API.request("/v1/projects/"+encodeURIComponent(pid)+"/data/"+f.coll+"?id="+encodeURIComponent(it.id),{method:"DELETE"});note("Deleted");refresh()}catch(e){note("Delete failed")}}));
      box.append(r);
@@ -4481,7 +4540,7 @@ function pDatabase(b){const p=P();if(!p||!p.generatedHtml){b.append(empty("db","
  b.append(btn("Open Data tab","w",()=>{closePages();cur=p;push(()=>p.name,(bb,f)=>{f.project=p;f.tab="Data";pProject(bb,f)})},"db"))}
 function pUsers(b){b.append(empty("people","App users is coming soon. Sign-in for your published app is not connected yet, so nobody can sign up to this project today."))}
 function pStorage(b){const p=P();b.append(card("<b>Storage — coming soon</b><small>File buckets are not connected yet. No files are uploaded or stored for this project today.</small>"));
- if(p&&p.buckets&&p.buckets.length)b.append(note2("Bucket names saved locally by an older version: "+p.buckets.map(k=>k.n).join(", ")+". They hold no files."))}
+ if(p&&p.buckets&&p.buckets.length)b.append(note2("Bucket names saved locally by an older version: "+safeJoin(safeArr(p.buckets).map(k=>k&&k.n).filter(Boolean),", ")+". They hold no files."))}
 function pSecrets(b){const p=P();if(!p){b.append(empty("key","Build a project first. Its secrets screen will open here."));return}p.secrets=p.secrets||[];p.secv=p.secv||{};b.append(note2("Secret values are kept in memory only on this device and are never saved to disk. They are not sent anywhere — project backends are coming soon."));b.append(btn("Add secret","w",()=>push("Add secret",bb=>{const n=fld("Name","",{ph:"STRIPE_KEY"}),v=fld("Value","",{type:"password"});bb.append(n,v,btn("Save","w",()=>{const nm=n.querySelector(".fi").value.trim().toUpperCase().replace(/\W+/g,"_");if(!nm){note("Enter a name");return}if(!p.secrets.includes(nm))p.secrets.push(nm);p.secv[nm]=v.querySelector(".fi").value;savePR();aud("Secret added: "+nm);pop();refresh()}))}),"plus"));
  if(!p.secrets.length)b.append(empty("key","No secrets yet."));p.secrets.forEach(nm=>{const r=row2(nm,"••••••••");r.append(icoBtn("trash","Delete secret",()=>ask("Delete "+nm+"?","","Delete",true,()=>{p.secrets=p.secrets.filter(x=>x!==nm);delete p.secv[nm];savePR();refresh()})));b.append(r)})}
 function pAI(b){const p=P();b.append(card("<b>AI in your app — coming soon</b><small>Letting your published app call AI models is not connected yet.</small>"),tog("Enable AI features","Preference saved locally; applies when this launches","ai_"+(p?p.id:"none"),false))}
@@ -4589,7 +4648,7 @@ const thumbH=(name,label)=>`<span class="thinit">${esc(String(name||"P").trim().
 // job records for the same projectId/chatId all rendering at once.
 function dedupeJobs(jobs){
  const byKey=new Map();
- for(const j of jobs||[]){
+ for(const j of safeArr(jobs)){if(!j||!j.jobId)continue;
   const key=j.projectId?"p:"+j.projectId:j.chatId?"c:"+j.chatId:"j:"+j.jobId;
   const prev=byKey.get(key);
   if(!prev||(j.updatedAt||0)>=(prev.updatedAt||0))byKey.set(key,j);
@@ -4599,22 +4658,44 @@ function dedupeJobs(jobs){
 window.KRISHN_DEDUPE_JOBS=dedupeJobs;
 function dedupeBy(list,keyFn){
  const seen=new Set(),out=[];
- for(const x of list||[]){const k=keyFn(x);if(k&&seen.has(k))continue;if(k)seen.add(k);out.push(x)}
+ for(const x of safeArr(list)){if(!x)continue;const k=keyFn(x);if(k&&seen.has(k))continue;if(k)seen.add(k);out.push(x)}
  return out;
 }
 window.KRISHN_DEDUPE_BY=dedupeBy;
-const cardH=(o,tpl)=>{const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(o.name)}">${thumbH(o.name,tpl?"Template":o.buildMode||"Website")}${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(o.name)}">${esc(o.name)}</b><small>${esc(jobLabel||o.sub)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
-paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
+const cardH=(o,tpl)=>{
+ const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";
+ const ready=!!(o.status==="ready"||o.generatedHtml||o.videoSpec);
+ const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.businessName):(o.name||"Project"));
+ const status=tpl?"Template":jobLabel?jobLabel:ready?"Ready · "+(o.buildMode||"Website"):"Draft · "+(o.buildMode||"Website");
+ const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban raha|line mein|building/i.test(jobLabel)?"Building":ready?"Ready":(o.buildMode||"Website");
+ return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
+paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
-  chats=dedupeBy(chats,c=>c.id);
+  chats=dedupeBy(safeArr(chats).filter(c=>c&&c.id),c=>c.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const jobRows=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>(j.status==="failed"||(!j.delivered&&["queued","running","done"].includes(j.status)))&&!chats.some(c=>c.id===j.chatId));
-  lgEl.innerHTML=jobRows.map(j=>`<button class="chat-row" data-job="${j.jobId}"><span class="chat-av">K</span><span><b>${esc(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Build").slice(0,48))}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):j.status)}</small></span><time></time></button>`).join("")
-   +chats.map(c=>{const last=c.messages[c.messages.length-1];const when=new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});const jobLabel=window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({chatId:c.id}):"";return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title)}</b><small>${esc(jobLabel||(last?last.content:""))}</small></span><time>${when}</time></button>`}).join("");
-  if(!chats.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
+  const jobRowH=j=>`<button class="chat-row" data-job="${j.jobId}"><span class="chat-av">K</span><span><b>${esc(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Build").slice(0,48))}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></span><time></time></button>`;
+  const buildingRows=jobRows.filter(j=>j.status!=="failed"),failedRows=jobRows.filter(j=>j.status==="failed");
+  lgEl.innerHTML=safeJoin(buildingRows.map(jobRowH),"")
+   +safeJoin(chats.map(c=>{const msgs=safeArr(c.messages);const last=msgs[msgs.length-1];const when=c.updatedAt?new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";const jobLabel=window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({chatId:c.id}):"";return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title||"Chat")}</b><small>${esc(jobLabel||sanitizeUserText(last?last.content:""))}</small></span><time>${when}</time></button>`}),"")
+   +safeJoin(failedRows.map(jobRowH),"");
+  if(!chats.length&&!jobRows.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
   lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
- else if(lt==="p"){let list=dedupeBy(PR.slice(),p=>p.serverProjectId||p.id);if(flt==="Recents")list=list.sort((a,b)=>b.ts-a.ts).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId)&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).map(j=>{const title=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Website").slice(0,40);return `<div class="lcard" data-job="${j.jobId}"><div class="th" style="${thumbStyle(title)}">${thumbH(title,j.status==="failed"?"Failed":"Building")}</div><b title="${esc(title)}">${esc(title)}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):j.status)}</small></div>`}).join("");lgEl.innerHTML=jobCards+list.map(p=>cardH(p)).join("");if(!list.length&&!jobCards){const e=empty("folder",flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter");e.style.gridColumn="1/-1";lgEl.append(e)}lc.textContent=""}
- else{const t=TP();lgEl.innerHTML=t.map(x=>cardH(x,1)).join("");lc.textContent=uiLang()==="hi"?(t.length+" शुरुआती टेम्पलेट (डेमो) · प्रोजेक्ट शुरू करने के लिए रीमिक्स करो"):(t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project")}};
+ else if(lt==="p"){let list=dedupeBy(safeArr(PR).filter(p=>p&&p.id),p=>p.serverProjectId||p.id);if(flt==="Recents")list=list.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);
+  // .10: Ready upar, building beech mein, purane failed sabse neeche.
+  // Pin sirf apne status group ke andar upar rakhta hai.
+  const byPinTs=(a,b)=>((b.pin?1:0)-(a.pin?1:0))||((b.ts||0)-(a.ts||0));
+  const isReady=p=>!!(p.status==="ready"||p.generatedHtml||p.videoSpec);
+  const readyList=list.filter(isReady).sort(byPinTs),draftList=list.filter(p=>!isReady(p)).sort(byPinTs);
+  const jobCardH=j=>{const title=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Website").slice(0,40);return `<div class="lcard" data-job="${j.jobId}"><div class="th" style="${thumbStyle(title)}">${thumbH(title,j.status==="failed"?"Failed":"Building")}</div><b title="${esc(title)}">${esc(title)}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></div>`};
+  const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId)&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const buildingCards=jobCards.filter(j=>j.status!=="failed"),failedCards=jobCards.filter(j=>j.status==="failed");
+  lgEl.innerHTML=safeJoin(readyList.map(p=>cardH(p)),"")+safeJoin(buildingCards.map(jobCardH),"")+safeJoin(draftList.map(p=>cardH(p)),"")+safeJoin(failedCards.map(jobCardH),"");
+  if(!list.length&&!jobCards.length){const e=empty("folder",flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter");e.style.gridColumn="1/-1";lgEl.append(e)}
+  lc.textContent=readyList.length?readyList.length+" ready project"+(readyList.length===1?"":"s"):""}
+ else{const t=safeArr(TP());lgEl.innerHTML=safeJoin(t.map(x=>cardH(x,1)),"");lc.textContent=uiLang()==="hi"?(t.length+" शुरुआती टेम्पलेट (डेमो) · प्रोजेक्ट शुरू करने के लिए रीमिक्स करो"):(t.length+" starter template"+(t.length===1?"":"s")+" (demo) · remix one to start a project")}};
+// .10: Projects tab hamesha projects hi dikhaye, chat list nahi —
+// tab handler yahin pakka bandho (purana handler stale paintLB pakad sakta tha).
+document.querySelectorAll(".lt button").forEach(b=>{b.onclick=()=>{lt=b.dataset.t==="p"?"p":"c";paintLB()}});
 
 // open / long-press / right-click / ⋯
 const lgEl=$("#lg");let lpT=0,lpF=false;
