@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-29.11",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-29.12",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-29.11 -->
+<!-- krishn-build:2026-12-29.12 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-29.11";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-29.12";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1414,7 +1414,7 @@ function friendlyDebugLine(line,generic){
  if(!KRISHN_DEBUG_RE.test(t))return line;
  if(/judge|quality/i.test(t))return "Quality check ho raha hai…";
  if(/\b(429|502|503|504)\b|rate.?limit|too many requests|provider|timeout|timed out/i.test(t))return "Thoda time lag raha hai, dusra tareeka try kar raha hu…";
- if(/generated with|build (ready|finished|done)/i.test(t))return "Preview ready hai.";
+ if(/generated with|build (ready|finished|done)/i.test(t))return "Quality check ho raha hai…"; // .12: ready sirf asli delivery par, debug line par kabhi nahi
  return generic||"Website ban rahi hai…";
 }
 function sanitizeUserText(text,generic){
@@ -1734,15 +1734,59 @@ function siteTypeGuess(prompt){
  if(/admin|dashboard|control panel|crm|erp/.test(t)&&!/salon|restaurant|cafe|gym|shop|store|florist|clinic|hotel|booking|cart|menu/.test(t))return "admin";
  if(/chat\s*(bot|ai|app|ui)?|ai chat|chatbot|ai assistant/.test(t))return "chat-ai";
  if(/\bcar\b/.test(t)&&/wash|detail|shop|service/.test(t))return "booking-service";
- if(/shopping|e-?commerce|online (shop|store)|shop(ping)? (website|site|app)|store (website|site)|sell|cart|checkout|dukaan|florist|bouquet/.test(t))return "commerce";
+ if(/shopping|e-?commerce|online (shop|store)|shop(ping)? (website|site|app)|store (website|site)|sell|cart|checkout|dukaan|florist|bouquet|phool|guldasta/.test(t))return "commerce";
  if(/book|appointment|salon|clinic|restaurant|cafe|hotel|gym|car wash|spa|coaching/.test(t))return "booking-service";
  return "generic";
 }
+// .12: prompt me pehle se diya brand naam / city pehchano — clarifying
+// me dobara mat puchho; Library ka saaf naam bhi yahi se banta hai.
+const KRISHN_CITIES=["New Delhi","Lucknow","Delhi","Mumbai","Bengaluru","Bangalore","Pune","Jaipur","Bahraich","Ayodhya","Gorakhpur","Kanpur","Varanasi","Patna","Indore","Hyderabad","Chennai","Kolkata","Ahmedabad","Surat","Nagpur","Bhopal","Agra","Meerut","Rajkot","Vadodara","Ludhiana","Noida","Gurugram","Gurgaon","Ghaziabad","Faridabad","Prayagraj","Allahabad","Jhansi","Aligarh","Bareilly","Moradabad","Saharanpur","Dehradun","Haridwar","Rishikesh","Udaipur","Jodhpur","Kota","Ajmer","Amritsar","Chandigarh","Ranchi","Guwahati","Bhubaneswar","Kochi","Coimbatore","Madurai","Mysuru","Mysore","Thiruvananthapuram","Visakhapatnam","Vijayawada","Raipur","Jabalpur","Gwalior","Nashik","Aurangabad","Solapur","Mangalore","Salem","Warangal","Guntur","Nellore","Bikaner","Alwar","Mathura","Vrindavan","Firozabad","Muzaffarnagar","Hapur","Bulandshahr","Sultanpur","Faizabad","Gonda","Basti","Azamgarh","Ballia","Jaunpur","Mirzapur","Sitapur","Hardoi","Barabanki","Unnao","Rae Bareli","Fatehpur","Banda","Etawah","Mainpuri","Etah","Budaun","Pilibhit","Shahjahanpur","Rampur","Amroha","Bijnor","Shamli","Bagpat"];
+function extractPromptFacts(prompt){
+ let t=String(prompt||"").replace(/\s+/g," ").trim();
+ const at=t.toLowerCase().lastIndexOf("build request:");if(at>=0)t=t.slice(at+"build request:".length).trim();
+ t=t.split(/DESIGN\.md/i)[0].trim();
+ const stop=new Set(["the","a","an","ek","meri","mera","mere","my","website","site","web","build","make","create","new","nayi","naya","premium","best","modern","online","please","mujhe","chahiye","ke","ki","ka","for","in","at","and","aur","with","design","landing","page","home","sundar","achhi","accha","hai","hoga","is","naam","name","dukaan","wala","wali","liye","bhi","bahut","saare","si","se","toh","jo","jisme","isme","usme","kar","karke","do","dijiye","banani","banana","ekdum","acchi","achha"]);
+ const citySet=new Set(KRISHN_CITIES.map(c=>c.toLowerCase()));
+ const tidy=x=>String(x||"").replace(/^[\s"'“”‘’]+|[\s"'“”‘’.,;:]+$/g,"").replace(/\s+/g," ").trim();
+ const validBrand=x=>{x=tidy(x);if(!x||x.length<2||x.length>48)return "";const w=x.split(" ");if(w.length>5)return "";if(stop.has(w[0].toLowerCase()))return "";if(w.every(v=>stop.has(v.toLowerCase())))return "";if(citySet.has(x.toLowerCase()))return "";if(/\b(banao|banado|chahiye|ke liye)\b/i.test(x))return "";return x};
+ const stripStop=x=>{const w=tidy(x).split(" ").filter(Boolean);while(w.length&&stop.has(w[0].toLowerCase()))w.shift();return w.join(" ")};
+ let businessName="";
+ const beforeNaam=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4})\s+(?:ka\s+)?naam\s+hai\b/);
+ if(beforeNaam)businessName=validBrand(stripStop(beforeNaam[1]));
+ if(!businessName){
+  const named=t.match(/(?:naam|name)\s*(?:hai|is|:|=)?\s+["“']?([A-Za-z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Za-z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:hai|hoga|rakho|rakhna|ke liye|ki website|ka website|website|site|in|mein|me)\b)/i)
+   ||t.match(/\b(?:called|named)\s+["“']?([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:in|mein|me|website|site)\b)/);
+  if(named)businessName=validBrand(named[1]);
+ }
+ if(!businessName){const q=t.match(/["“]([^"”]{2,48})["”]|'([^']{2,48})'/);if(q)businessName=validBrand(q[1]||q[2])}
+ const typeWord="(?:florist|flower shop|gym|fitness centre|fitness center|restaurant|cafe|café|dhaba|salon|spa|clinic|hotel|bakery|coaching|studio|store|shop|boutique|jewellers|sweets|car wash|garage|pharmacy|hospital|school|academy)";
+ if(!businessName){
+  const m=t.match(new RegExp("([A-Z][A-Za-z0-9&'’.-]*(?:\\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3})\\s+("+typeWord+")\\b","i"));
+  if(m){const head=stripStop(m[1]);if(head&&!citySet.has(head.toLowerCase()))businessName=validBrand(head+" "+m[2].replace(/\b\w/g,c=>c.toUpperCase()))}
+ }
+ if(!businessName){
+  const m=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3})\s+ke liye\b/);
+  if(m)businessName=validBrand(stripStop(m[1]));
+ }
+ if(!businessName){
+  const m=t.match(new RegExp("^([a-z][a-z0-9&'’.-]*(?:\\s+(?:&|and|[a-z][a-z0-9&'’.-]*)){1,3})\\s+("+typeWord+")\\b","i"));
+  if(m&&!/\b(banao|website|meri|mera|ek|mujhe)\b/i.test(m[1]))businessName=validBrand((m[1]+" "+m[2]).replace(/\b\w/g,c=>c.toUpperCase()));
+ }
+ let city="";
+ for(const c of KRISHN_CITIES){if(new RegExp("\\b"+c.replace(/ /g,"\\s+")+"\\b","i").test(t)){city=c;break}}
+ if(!city){
+  const m=t.match(/\b(?:in|at)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\b/)||t.match(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+(?:mein|me|mai|city)\b/)||t.match(/\b(?:city|sheher|shahar)\s*(?:hai|is|:|=)?\s+([A-Z][a-z]+)\b/);
+  if(m){const cand=tidy(m[1]);if(cand&&!stop.has(cand.toLowerCase())&&!/^(hindi|english|dark|light|india|bharat)$/i.test(cand))city=cand}
+ }
+ return {businessName,city};
+}
+window.KRISHN_EXTRACT_PROMPT_FACTS=extractPromptFacts;
 function websiteQuestions(prompt){
  const t=String(prompt||"").toLowerCase();
  const type=siteTypeGuess(prompt);
+ const facts=extractPromptFacts(prompt);
  const has={
-  businessName:/naam|name is|called|named/.test(t),
+  businessName:!!facts.businessName,
   prices:/₹|rs\.?\s?\d|price|daam|rate/.test(t),
   photos:/photo|image|logo|tasveer/.test(t),
   colours:/colou?r|rang|dark|light|blue|green|red|black|white|neela|hara|kala/.test(t),
@@ -1766,7 +1810,7 @@ function websiteQuestions(prompt){
  ];
  else if(type==="commerce")all=[
   nameQ,
-  {key:"services",q:"Kya bechna hai?",options:[["Clothes / fashion","Kapde, style items"],["Electronics","Gadgets, accessories"],["Grocery / daily","Roz ka samaan"],["Something else","Write your own"]],input:"e.g. shoes aur watches"},
+  {key:"services",q:"Kya bechna hai?",options:/florist|flower|bouquet|phool|guldasta/.test(t)?[["Flowers / bouquets","Taaze phool, bouquet, gifting"],["Wedding / event flowers","Shaadi aur event decoration"],["Plants / gifts","Paudhe aur gift hampers"],["Something else","Write your own"]]:[["Clothes / fashion","Kapde, style items"],["Electronics","Gadgets, accessories"],["Grocery / daily","Roz ka samaan"],["Something else","Write your own"]],input:"e.g. shoes aur watches"},
   {key:"prices",q:"Product prices kya rakhein?",options:[["No prices","Koi amount nahi dikhega"]],input:"e.g. shoes ₹999, watch ₹1499",answered:has.prices},
   {key:"booking",q:"Order kaise milega?",options:[["Form only","Order enquiry Data tab mein save hogi"],["WhatsApp / Call","Needs your number, write it below"]],input:"Phone / WhatsApp number (optional)",answered:has.booking},
   {key:"photos",q:"Product photos kahan se aayein?",options:[["AI / stock photos","Product se milti photos"],["I will upload","Attach photos with the next message"]],answered:has.photos},
@@ -1775,16 +1819,15 @@ function websiteQuestions(prompt){
  else all=[
   {key:"subject",q:"What is this website about?",options:[["Shop / Store","Sell products or services"],["Restaurant / Cafe","Menu and booking"],["Portfolio","Showcase work"],["Something else","Write your own"]],answered:!isVagueBuild(prompt)},
   nameQ,
-  {key:"location",q:"City kaun si hai?",options:[["Skip for now","City will not be invented"]],input:"e.g. Bahraich",answered:/\b(city|mein hai|in [A-Z][a-z]+)\b/.test(t)&&has.businessName},
+  {key:"location",q:"City kaun si hai?",options:[["Skip for now","City will not be invented"]],input:"e.g. Bahraich",answered:!!facts.city},
   {key:"services",q:"Kaun-kaun si services dikhani hain?",options:[["Main services","4-6 common services for this business"]],input:"e.g. basic wash, premium wash, polishing",answered:/service|menu|wash|cut|treatment|product|package|class|course/.test(t)&&t.length>60},
   {key:"prices",q:"Prices kya rakhein?",options:[["No prices","Koi amount nahi dikhega — no invented prices"]],input:"e.g. basic ₹299, premium ₹799",answered:has.prices},
   {key:"photos",q:"Photos kahan se aayein?",options:[["AI / stock photos","Keyword photos matching the business"],["I will upload","Attach photos with the next message"]],answered:has.photos},
   colourQ,
   {key:"booking",q:"Customer booking kaise karega?",options:[["WhatsApp / Call","Needs your number, write it below"],["Form only","Bookings save to your KRISHN STUDIO Data tab"]],input:"Phone / WhatsApp number (optional)",answered:has.booking}
  ];
- // .11: city har type me lazmi (brief me na ho), floor 5 cap 7
- const cityKnown=/\b(lucknow|delhi|bengaluru|bangalore|mumbai|pune|jaipur|bahraich|ayodhya|gorakhpur|kanpur|varanasi|patna|indore|hyderabad|chennai|kolkata|ahmedabad)\b/i.test(prompt||"")||/\b(?:in|at)\s+[A-Z][a-z]+/.test(prompt||"");
- if(!all.some(q=>q.key==="location"))all.splice(1,0,{key:"location",q:"City kaun si hai?",options:[["Skip for now","City will not be invented"]],input:"e.g. Bahraich",answered:cityKnown});
+ // .12: city har type me lazmi (brief me na ho), floor 5 cap 7
+ if(!all.some(q=>q.key==="location"))all.splice(1,0,{key:"location",q:"City kaun si hai?",options:[["Skip for now","City will not be invented"]],input:"e.g. Bahraich",answered:!!facts.city});
  let qs=all.filter(q=>!q.answered);
  const extra=[{key:"audience",q:"Customer kaun honge?",options:[["Families","Ghar-parivaar wale graahak"],["Young crowd","Students aur young log"],["Everyone","Sab ke liye"]],input:"Or write your own"},
   {key:"sections",q:"Website me aur kya-kya ho?",options:[["Gallery + FAQ","Photos aur sawaal-jawab"],["Offers section","Aaj ke offers"],["Reviews form","Customer apna experience likhe"]],input:"Or write your own"},
@@ -1795,8 +1838,9 @@ function websiteQuestions(prompt){
 }
 function showWebsiteQuestions(prompt,model,mode,dimension){
  const questions=websiteQuestions(prompt);
- if(!questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers:{}});return}
- const answers={};let qi=0;
+ const _facts=extractPromptFacts(prompt);const answers={};if(_facts.businessName)answers.businessName=_facts.businessName;if(_facts.city)answers.location=_facts.city;
+ if(!questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers});return}
+ let qi=0;
  const askNext=()=>{
   if(qi>=questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers});return}
   const q=questions[qi];
@@ -2519,18 +2563,17 @@ window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 function cleanProjectTitle(raw,businessName){
  if(businessName&&String(businessName).trim())return String(businessName).trim().slice(0,60);
  let t=String(raw||"").replace(/\s+/g," ").trim();
- const named=t.match(/(?:naam|name)\s*(?:hai|is|:)?\s+([A-Z][A-Za-z0-9&' ]{2,40}?)(?:$|[,.;]|\s+(?:hoga|hai|rakho|rakhna)\b)/i);
- if(named)return named[1].trim().slice(0,60);
- const at=t.toLowerCase().lastIndexOf("build request:");
- if(at>=0)t=t.slice(at+"build request:".length).trim();
+ const at=t.toLowerCase().lastIndexOf("build request:");if(at>=0)t=t.slice(at+"build request:".length).trim();
  t=t.replace(/^(user instructions|workspace instructions|remembered about the user|skill "[^"]*")\s*:\s*/i,"");
- t=t.split(/DESIGN\.md/)[0].trim();
- if(/\b(banaia|banao|bana do|bana|make|create|build)\b/i.test(t)){
-   const subject=t.replace(/^(ek|a|an|the|mujhe|mere liye)\s+/i,"").replace(/\b(web|website|site|page)\b.*$/i,"").replace(/[,.;].*$/,"").trim();
-   if(subject&&subject.length>=3)return (subject.replace(/\b\w/g,c=>c.toUpperCase())+" Website").slice(0,60);
- }
- const typeWord=(t.match(/florist|restaurant|cafe|gym|salon|shop|store|clinic|hotel|bakery|coaching/i)||[])[0];
- return typeWord?(typeWord[0].toUpperCase()+typeWord.slice(1).toLowerCase()+" Website"):"New project";
+ t=t.split(/DESIGN\.md/i)[0].trim();
+ const facts=typeof extractPromptFacts==="function"?extractPromptFacts(t):{businessName:""};
+ if(facts.businessName)return facts.businessName.slice(0,60);
+ // Pehle se saaf chhota naam (user rename / template) waisa hi rakho;
+ // lamba prompt kabhi naam nahi banega — type naam fallback hai.
+ if(t&&t.length<=42&&t.split(" ").length<=5&&!/\b(banao|banado|banaia|ke liye|chahiye)\b/i.test(t))return t.slice(0,60);
+ const typeWord=(t.match(/florist|flower|phool|restaurant|cafe|gym|salon|shop|store|clinic|hotel|bakery|coaching|studio|dhaba|spa|boutique/i)||[])[0];
+ if(typeWord)return /^(flower|phool)$/i.test(typeWord)?"Flower Shop Website":(typeWord[0].toUpperCase()+typeWord.slice(1).toLowerCase())+" Website";
+ return "New project";
 }
 window.KRISHN_CLEAN_TITLE=cleanProjectTitle;
 function loadJobRegistry(){try{return JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-jobs"))||"[]")}catch(e){return[]}}
@@ -3141,7 +3184,7 @@ function shortMsg(m){m=sanitizeUserText(String(m==null?"":m).trim(),"Kuch gadbad
  const first=m.split(/(?<=[.!?])\s+/)[0];
  return first.length<=110?first:first.slice(0,107).trim()+"…"}
 window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),Math.min(5200,1900+t.textContent.length*28))}
-$("#cwp").onclick=()=>{if(window.KRISHN_OPEN_PROJECT&&window.KRISHN_OPEN_PROJECT())return;toast("Build a project first — its preview will open here")};
+$("#cwp").onclick=()=>{if(window.KRISHN_OPEN_PROJECT&&window.KRISHN_OPEN_PROJECT())return;const _building=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).some(j=>j.chatId===currentChatId&&["queued","running"].includes(j.status));toast(_building?"Build chal raha hai — ready hote hi preview yahin khulega, purana project nahi dikhega":"Is chat ka project abhi ready nahi hai — build complete hote hi preview yahin khulega")};
 // connectors screen
 const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspect code, review issues and track pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Publish sites, review deploy previews, manage domains and inspect build status.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Manage DNS, domains, edge services and website security settings.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Manage domains, renewals, DNS records and domain settings.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Manage websites, hosting services, domains and server settings.","","hostinger","hostinger","Code & hosting"]]],
 ["Database & backend",[["Supabase","S","#3ecf8e","Work with Postgres data, authentication, file storage and realtime app features.","","supabase","supabase","Database & backend"],["Firebase","F","#dd2c00","Build with app authentication, Firestore data, file storage and hosting.","","firebase","firebase","Database & backend"],["MongoDB Atlas","M","#47a248","Organize Atlas projects and clusters, and review database deployment settings.","","mongodb","mongodb-atlas","Database & backend"],["Neon","N","#00c47c","Create Postgres databases and branches, and manage connection details.","","neon","neon","Database & backend"],["Cloudinary","C","#3448c5","Upload, transform, optimize and deliver images and videos.","","cloudinary","cloudinary","Database & backend"],["Cloudflare R2","R","#f38020","Store project files and media in S3-compatible object storage buckets.","","cloudflare","cloudflare-r2","Database & backend"],["AWS S3","S","#ff9900","Store files and backups, organize buckets and manage object access.","","amazons3","aws-s3","Database & backend"]]],
@@ -4191,7 +4234,7 @@ if(!Array.isArray(PR))PR=[];
 if(PR.length===4&&PR.every(p=>!p.generatedHtml&&["coffee","habit","wedding","pet"].includes(p.demo)&&["Coffee shop site","Habit tracker","Wedding invite","Pet store"].includes(p.name))){PR=[];st("pr",PR)}
 const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined,hist:(p.hist||[]).slice(0,3).map(h=>({...h,html:undefined}))})));
 // Repair titles saved by older builds that leaked internal prefixes.
-try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())||/\b(banaia|banao|web bana)\b/i.test(p.name))){const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.name,p.brief?.businessData?.businessName):p.name;if(clean&&clean!==p.name){p.name=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
+try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42)){const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.name,p.brief?.businessData?.businessName||p.brief?.businessName||p.businessName):p.name;if(clean&&clean!==p.name){p.name=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
@@ -4208,11 +4251,11 @@ window.addEventListener("krishn:build-generated",event=>{
  const _ownCard=!!(_pendCard&&detail.jobId&&_pendCard.dataset.jobCard===detail.jobId);
  const _chatOpen=!cw.hidden&&!!detail.chatId&&typeof currentChatId!=="undefined"&&detail.chatId===currentChatId;
  const canAutoOpen=detail.live===true||(!activeComposerController&&_chatOpen&&(!_pendCard||_ownCard));
- const openOrNote=proj=>{if(canAutoOpen){cw.hidden=true;openProj(proj)}else{paintLB();note("Preview ready hai — Library > Projects se kholo")}};
+ const openOrNote=proj=>{if(canAutoOpen){cw.hidden=true;openProj(proj)}else{paintLB();if(!activeComposerController&&!document.querySelector(".ai-pending"))note("Preview ready hai — Library > Projects se kholo")}}; // .12: dusra build chal raha ho to beech me ready toast nahi
  const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&(p.generatedHtml===html||JSON.stringify(p.videoSpec||null)===JSON.stringify(result.videoSpec||null))):null;
- if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;existing.status="ready";window.__krishnChatProjectId=existing.serverProjectId||existing.id;savePR();openOrNote(existing);return}
+ if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;existing.status="ready";const _bn=detail.answers?.businessName||result.businessName||result.businessData?.businessName;if(_bn){existing.name=String(_bn).slice(0,60);existing.businessName=existing.name}if(detail.chatId&&typeof currentChatId!=="undefined"&&detail.chatId===currentChatId)window.__krishnChatProjectId=existing.serverProjectId||existing.id;savePR();openOrNote(existing);return}
  const spec=isVideo?normalizeVideoSpec(result.videoSpec,result.businessName||detail.prompt):null;
- const name=isVideo?(spec.title||"My video").slice(0,60):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
+ const name=isVideo?(spec.title||"My video").slice(0,60):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,detail.answers?.businessName||result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
  const project=mkProj(name,0,"Ready","site");
  project.generatedHtml=html;project.buildReceipt=result.buildReceipt||undefined;project.serverProjectId=result.projectId||undefined;project.brief=result.projectBrief||undefined;project.pipeline={events:safeArr(result.events),skills:safeArr(result.skillsUsed),components:[],patterns:safeArr(result.patternsLearned).map(x=>(x&&x.role)||x),quality:(spec&&spec.quality)||result.quality||null,planner:result.planner||null};project.backend=result.backend||project.backend||null;
  if(isVideo){project.videoSpec=spec;project.videoUpload=detail.videoUpload||(spec.source==="upload"?videoUploadMeta(getKrishnVideoUpload()):undefined);
@@ -4223,8 +4266,9 @@ window.addEventListener("krishn:build-generated",event=>{
  project.files=isVideo?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(spec).length/102.4)/10)+" KB"},...(project.videoUpload?[{name:project.videoUpload.name,size:project.videoUpload.size?Math.round(project.videoUpload.size/104857.6)/10+" MB":"on this device"}]:[])]:[{name:"index.html",size:Math.max(1,Math.round(html.length/102.4)/10)+" KB"}];
  project.hist=[{n:1,msg:"Generated",t:Date.now(),html:html&&html.length<=250000?html:undefined}];
  project.status="ready";
+ if(!isVideo)project.businessName=name;
  PR.unshift(project);savePR();paintLB();
- window.__krishnChatProjectId=project.serverProjectId||project.id;
+ if(detail.chatId&&typeof currentChatId!=="undefined"&&detail.chatId===currentChatId)window.__krishnChatProjectId=project.serverProjectId||project.id; // .12: background/dusri chat ka build current chat ka preview hijack nahi karega
  try{const _jobs=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-jobs"))||"[]");
   _jobs.forEach(j=>{if((project.serverProjectId&&j.projectId===project.serverProjectId)||(detail.chatId&&j.chatId===detail.chatId)){j.status="done";j.stage="preview-ready";j.delivered=true;j.projectId=project.serverProjectId||j.projectId;j.updatedAt=Date.now()}});
   localStorage.setItem(window.KRISHN_LS("krishn-jobs"),JSON.stringify(_jobs))}catch(e){}
@@ -4420,21 +4464,21 @@ if(!window.__krishnPreviewBridge){
 }
 window.KRISHN_LINK_PROJECT_TO_CHAT=function(projectId){
  const p=PR.find(x=>(x.serverProjectId||x.id)===projectId);
- if(p){cur=p;window.__krishnChatProjectId=p.serverProjectId||p.id}
+ if(p){cur=p;window.__krishnChatProjectId=p.serverProjectId||p.id;if(typeof currentChatId!=="undefined"&&currentChatId&&p.chatId!==currentChatId){p.chatId=currentChatId;savePR()}}
  return p||null;
 };
 window.KRISHN_OPEN_PROJECT_CHAT=function(p){
  if(!p)return;cur=p;window.__krishnChatProjectId=p.serverProjectId||p.id;
  if(p.chatId&&loadChats().some(c=>c.id===p.chatId)){closePages();window.KRISHN_OPEN_CHAT(p.chatId);return}
- closePages();currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ closePages();currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);p.chatId=currentChatId;savePR();
  cm.innerHTML="";chatHistory.length=0;activeThinkingClear=null;_restoredJobCardId=null;
  $("#cwt").textContent=p.name.length>18?p.name.slice(0,18)+"…":p.name;
  cw.hidden=false;window.__krishnChatStarted=true;updateSuggestionChips();
  add("a","Ye chat “"+p.name+"” project se linked hai. Edit likho — jaise “hero blue karo” — change sach mein project mein lagega.");
  const ci=$("#ci");ci.placeholder="Ask or edit "+p.name+"…";updateSendState();ci.focus();
 };
-function openProj(p){if(!p)return;cur=p;window.__krishnChatProjectId=p.serverProjectId||p.id;closePages();push(()=>p.name,(b,f)=>{f.project=p;cur=p;pProject(b,f)})}
-window.KRISHN_CLEAR_CURRENT_PROJECT=function(){cur=null};
+function openProj(p){if(!p)return;cur=p;if(p.chatId&&typeof currentChatId!=="undefined"&&p.chatId===currentChatId)window.__krishnChatProjectId=p.serverProjectId||p.id;closePages();push(()=>p.name,(b,f)=>{f.project=p;cur=p;pProject(b,f)})} // .12: Library se purana project kholna current chat ka preview-link nahi badlega
+window.KRISHN_CLEAR_CURRENT_PROJECT=function(){cur=null;window.__krishnChatProjectId=null};
 window.KRISHN_PROJECT_READY=function(id){const p=PR.find(x=>(x.serverProjectId||x.id)===id);return !!(p&&(p.generatedHtml||p.videoSpec))};
 function openFullPreview(html,project){
  document.querySelectorAll(".pvfs").forEach(el=>el.remove());
@@ -4675,9 +4719,9 @@ function dedupeBy(list,keyFn){
 window.KRISHN_DEDUPE_BY=dedupeBy;
 const cardH=(o,tpl)=>{
  const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";
- const ready=!!(o.status==="ready"||o.generatedHtml||o.videoSpec);
- const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.businessName):(o.name||"Project"));
- const status=tpl?"Template":ready?"Ready · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
+ const ready=!!(o.generatedHtml||o.videoSpec); // .12: Ready sirf asli preview ho tab; status flag akela kaafi nahi
+ const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName):(o.name||"Project"));
+ const status=tpl?"Template":ready?"Ready · "+(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
  const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":ready?"Ready":(o.buildMode||"Website");
  return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
@@ -4687,15 +4731,15 @@ paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BU
   const jobRowH=j=>`<button class="chat-row" data-job="${j.jobId}"><span class="chat-av">K</span><span><b>${esc(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Build").slice(0,48))}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></span><time></time></button>`;
   const buildingRows=jobRows.filter(j=>j.status!=="failed"),failedRows=jobRows.filter(j=>j.status==="failed");
   lgEl.innerHTML=safeJoin(buildingRows.map(jobRowH),"")
-   +safeJoin(chats.map(c=>{const msgs=safeArr(c.messages);const last=msgs[msgs.length-1];const when=c.updatedAt?new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";const jobLabel=window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({chatId:c.id}):"";return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc(c.title||"Chat")}</b><small>${esc(jobLabel||sanitizeUserText(last?last.content:""))}</small></span><time>${when}</time></button>`}),"")
+   +safeJoin(chats.map(c=>{const msgs=safeArr(c.messages);const last=msgs[msgs.length-1];const when=c.updatedAt?new Date(c.updatedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";const jobLabel=window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({chatId:c.id}):"";return `<button class="chat-row" data-chat="${c.id}"><span class="chat-av">${esc(c.avatar||"U")}</span><span><b>${esc((()=>{const _t=c.title||"Chat";return window.KRISHN_CLEAN_TITLE&&((/\b(banao|bana do|banado|build|create|make)\b/i.test(_t)&&/\b(website|site|florist|gym|restaurant|cafe|salon|shop|store|clinic|hotel|bakery|coaching)\b/i.test(_t))||(_t.length>45&&/\b(website|florist|gym|restaurant|cafe|salon|store|clinic|hotel)\b/i.test(_t)))?window.KRISHN_CLEAN_TITLE(_t):_t})())}</b><small>${esc(jobLabel||sanitizeUserText(last?last.content:""))}</small></span><time>${when}</time></button>`}),"")
    +safeJoin(failedRows.map(jobRowH),"");
   if(!chats.length&&!jobRows.length){const e=empty("chat","No chats yet. Start a conversation from Home and it will be saved here.");e.style.gridColumn="1/-1";lgEl.append(e)}
   lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
- else if(lt==="p"){let list=dedupeBy(safeArr(PR).filter(p=>p&&p.id),p=>p.serverProjectId||p.id);if(flt==="Recents")list=list.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);
+ else if(lt==="p"){let list=dedupeBy(safeArr(PR).filter(p=>p&&p.id),p=>p.serverProjectId||p.id);if(flt==="Recents")list=list.sort((a,b)=>(((b.generatedHtml||b.videoSpec)?1:0)-((a.generatedHtml||a.videoSpec)?1:0))||((b.ts||0)-(a.ts||0))).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);
   // .10: Ready upar, building beech mein, purane failed sabse neeche.
   // Pin sirf apne status group ke andar upar rakhta hai.
   const byPinTs=(a,b)=>((b.pin?1:0)-(a.pin?1:0))||((b.ts||0)-(a.ts||0));
-  const isReady=p=>!!(p.status==="ready"||p.generatedHtml||p.videoSpec);
+  const isReady=p=>!!(p.generatedHtml||p.videoSpec);
   const readyList=list.filter(isReady).sort(byPinTs),draftList=list.filter(p=>!isReady(p)).sort(byPinTs);
   const jobCardH=j=>{const title=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Website").slice(0,40);return `<div class="lcard" data-job="${j.jobId}"><div class="th" style="${thumbStyle(title)}">${thumbH(title,j.status==="failed"?"Failed":"Building")}</div><b title="${esc(title)}">${esc(title)}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></div>`};
   const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId)&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -4743,9 +4787,15 @@ addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerC
 
 paintLB();
 // Chat title sheet rows open the matching project screen.
-window.KRISHN_OPEN_PROJECT=()=>{const linked=window.__krishnChatProjectId?PR.find(x=>(x.serverProjectId||x.id)===window.__krishnChatProjectId):null;
- const p=linked||(cur&&cur.chatId&&typeof currentChatId!=="undefined"&&cur.chatId===currentChatId?cur:null);
- if(p){openProj(p);return true}return false};
+window.KRISHN_OPEN_PROJECT=()=>{const cid=typeof currentChatId!=="undefined"?currentChatId:null;if(!cid)return false;
+ // .12: fresh build chal raha ho to purana preview kabhi nahi — saaf
+ // message caller dikhayega. Preview sirf isi chat ka ready project.
+ const _jobs=window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[];
+ if(_jobs.some(j=>j.chatId===cid&&["queued","running"].includes(j.status)&&j.kind!=="edit"&&j.projectId!==window.__krishnChatProjectId))return false;
+ if(activeComposerController&&document.querySelector(".ai-pending"))return false;
+ const linked=window.__krishnChatProjectId?PR.find(x=>(x.serverProjectId||x.id)===window.__krishnChatProjectId):null;
+ const p=(linked&&linked.chatId===cid)?linked:(cur&&cur.chatId===cid)?cur:PR.find(x=>x.chatId===cid&&(x.generatedHtml||x.videoSpec))||null;
+ if(p&&(p.generatedHtml||p.videoSpec)){openProj(p);return true}return false};
 window.KRISHN_PROJECT_PAGE=function(k){
  const map={drafts:["Drafts",pDrafts],files:null,analytics:["Analytics",pAnalytics],db:["Database",pDatabase],people:["Users",pUsers],storage:["Storage",pStorage],ai:["AI",pAI],pay:["Payments",pPayments],mail:["Emails",pEmails],web:["Domains",null],shd:["Security",pSecurityProj],usage:["Usage",pUsage],gear:["Settings",pProjSettings],dv:["Developer",pDeveloper],hist:["History",pHistory],gift:["Get free credits",pReferral],key:["Secrets",pSecrets]};
  if(k==="conn"){openCN();return}
