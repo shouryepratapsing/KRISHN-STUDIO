@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-29.08",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-29.09",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-29.08 -->
+<!-- krishn-build:2026-12-29.09 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-29.08";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-29.09";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -1684,7 +1684,7 @@ function showClarifyQuestion(prompt,model,mode,dimension,followupFor){
 // the API as structured data; the model must not invent what was skipped.
 function siteTypeGuess(prompt){
  const t=String(prompt||"").toLowerCase();
- if(/admin|dashboard|control panel|crm|erp/.test(t))return "admin";
+ if(/admin|dashboard|control panel|crm|erp/.test(t)&&!/salon|restaurant|cafe|gym|shop|store|florist|clinic|hotel|booking|cart|menu/.test(t))return "admin";
  if(/chat\s*(bot|ai|app|ui)?|ai chat|chatbot|ai assistant/.test(t))return "chat-ai";
  if(/\bcar\b/.test(t)&&/wash|detail|shop|service/.test(t))return "booking-service";
  if(/shopping|e-?commerce|online (shop|store)|shop(ping)? (website|site|app)|store (website|site)|sell|cart|checkout|dukaan/.test(t))return "commerce";
@@ -2503,6 +2503,7 @@ window.KRISHN_JOB_LABEL_FOR=function({chatId,projectId}={}){
  const list=window.KRISHN_DEDUPE_JOBS?window.KRISHN_DEDUPE_JOBS(raw):raw;
  const job=list.find(x=>(chatId&&x.chatId===chatId)||(projectId&&x.projectId===projectId));
  if(!job||(job.delivered&&job.status!=="failed"))return "";
+ if(job.projectId&&window.KRISHN_PROJECT_READY&&window.KRISHN_PROJECT_READY(job.projectId))return "";
  if(job.status==="done"||job.status==="failed"||job.status==="queued"||job.status==="running")return jobStageLabel(job);
  return "";
 };
@@ -2964,7 +2965,7 @@ function saveCurrentChat(){
  const chats=loadChats();const title=chatHistory.find(m=>m.role==="user")?.content||"Chat";
  const entry={id:currentChatId,title:title.slice(0,60),messages:(window.KRISHN_DEDUPE_RETRY_MESSAGES?window.KRISHN_DEDUPE_RETRY_MESSAGES(chatHistory.slice(-40)):chatHistory.slice(-40)),updatedAt:Date.now(),avatar:(u.name||"U")[0].toUpperCase(),
   agentMode:(typeof GM!=="undefined"&&GM.v)||"Plan",buildMode:(typeof GT!=="undefined"&&GT.v)||"Website",
-  projectId:window.KRISHN_CURRENT_PROJECT?(window.KRISHN_CURRENT_PROJECT.serverProjectId||window.KRISHN_CURRENT_PROJECT.id):(window.__krishnChatProjectId||null)};
+  projectId:window.__krishnChatProjectId||null};
  const i=chats.findIndex(c=>c.id===currentChatId);
  if(i>=0)chats.splice(i,1);
  chats.unshift(entry);
@@ -2995,6 +2996,7 @@ window.KRISHN_OPEN_CHAT=function(id){
  window.__krishnChatProjectId=chat.projectId||null;
  if(typeof setG==="function"){try{setG(GM,chat.agentMode==="Build"?"Build":"Plan");if(chat.buildMode)setG(GT,chat.buildMode)}catch(e){}}
  if(chat.projectId&&window.KRISHN_LINK_PROJECT_TO_CHAT)window.KRISHN_LINK_PROJECT_TO_CHAT(chat.projectId);
+ else if(window.KRISHN_CLEAR_CURRENT_PROJECT)window.KRISHN_CLEAR_CURRENT_PROJECT();
  // The cm wipe removed any progress/thinking card DOM; reset the stale
  // guard so beginThinking can recreate the card below (build .12).
  activeThinkingClear=null;_restoredJobCardId=null;
@@ -3008,7 +3010,7 @@ window.KRISHN_OPEN_CHAT=function(id){
  cm.scrollTop=cm.scrollHeight;
  if(window.KRISHN_CHECK_PENDING_JOBS)window.KRISHN_CHECK_PENDING_JOBS();
 };
-function openCW(t,opts){currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);cm.innerHTML="";chatHistory.length=0;
+function openCW(t,opts){currentChatId="chat-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);cm.innerHTML="";chatHistory.length=0;window.__krishnChatProjectId=null;if(window.KRISHN_CLEAR_CURRENT_PROJECT)window.KRISHN_CLEAR_CURRENT_PROJECT();
  if(!(opts&&opts.keepMode)&&typeof setG==="function"){try{setG(GM,"Plan")}catch(e){}}
  window.__krishnChatStarted=true;updateSuggestionChips();
  $("#cwt").textContent=t.length>18?t.slice(0,18)+"…":t;cw.hidden=false;closeSheet();add("u",t);updateSendState()}
@@ -3077,7 +3079,7 @@ function shortMsg(m){m=String(m==null?"":m).trim();if(!m)return m;
  const first=m.split(/(?<=[.!?])\s+/)[0];
  return first.length<=110?first:first.slice(0,107).trim()+"…"}
 window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),Math.min(5200,1900+t.textContent.length*28))}
-$("#cwp").onclick=()=>{if(window.KRISHN_CURRENT_PROJECT&&window.KRISHN_OPEN_PROJECT){window.KRISHN_OPEN_PROJECT();return}toast("Build a project first — its preview will open here")};
+$("#cwp").onclick=()=>{if(window.KRISHN_OPEN_PROJECT&&window.KRISHN_OPEN_PROJECT())return;toast("Build a project first — its preview will open here")};
 // connectors screen
 const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspect code, review issues and track pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Publish sites, review deploy previews, manage domains and inspect build status.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Manage DNS, domains, edge services and website security settings.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Manage domains, renewals, DNS records and domain settings.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Manage websites, hosting services, domains and server settings.","","hostinger","hostinger","Code & hosting"]]],
 ["Database & backend",[["Supabase","S","#3ecf8e","Work with Postgres data, authentication, file storage and realtime app features.","","supabase","supabase","Database & backend"],["Firebase","F","#dd2c00","Build with app authentication, Firestore data, file storage and hosting.","","firebase","firebase","Database & backend"],["MongoDB Atlas","M","#47a248","Organize Atlas projects and clusters, and review database deployment settings.","","mongodb","mongodb-atlas","Database & backend"],["Neon","N","#00c47c","Create Postgres databases and branches, and manage connection details.","","neon","neon","Database & backend"],["Cloudinary","C","#3448c5","Upload, transform, optimize and deliver images and videos.","","cloudinary","cloudinary","Database & backend"],["Cloudflare R2","R","#f38020","Store project files and media in S3-compatible object storage buckets.","","cloudflare","cloudflare-r2","Database & backend"],["AWS S3","S","#ff9900","Store files and backups, organize buckets and manage object access.","","amazons3","aws-s3","Database & backend"]]],
@@ -4125,7 +4127,7 @@ if(!Array.isArray(PR))PR=[];
 // Older builds seeded 4 demo projects (one "Published", one "Shared") into
 // every account. Remove that exact untouched set; real projects stay.
 if(PR.length===4&&PR.every(p=>!p.generatedHtml&&["coffee","habit","wedding","pet"].includes(p.demo)&&["Coffee shop site","Habit tracker","Wedding invite","Pet store"].includes(p.name))){PR=[];st("pr",PR)}
-const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined})));
+const savePR=()=>st("pr",PR.map(p=>({...p,secv:undefined,hist:(p.hist||[]).slice(0,3).map(h=>({...h,html:undefined}))})));
 // Repair titles saved by older builds that leaked internal prefixes.
 try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())||/\b(banaia|banao|web bana)\b/i.test(p.name))){const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.name,p.brief?.businessData?.businessName):p.name;if(clean&&clean!==p.name){p.name=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
@@ -4138,7 +4140,7 @@ window.addEventListener("krishn:build-generated",event=>{
  if(isVideo&&!result.videoSpec&&typeof result.html!=="string"){add("a","Build API returned no video spec. Nothing was saved.");return}
  const html=typeof result.html==="string"?result.html:"";
  const existing=result.projectId?PR.find(p=>p.serverProjectId===result.projectId&&(p.generatedHtml===html||JSON.stringify(p.videoSpec||null)===JSON.stringify(result.videoSpec||null))):null;
- if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;savePR();cw.hidden=true;openProj(existing);return}
+ if(existing){if(detail.chatId)existing.chatId=detail.chatId;if(detail.videoUpload)existing.videoUpload=detail.videoUpload;existing.status="ready";window.__krishnChatProjectId=existing.serverProjectId||existing.id;savePR();cw.hidden=true;openProj(existing);return}
  const spec=isVideo?normalizeVideoSpec(result.videoSpec,result.businessName||detail.prompt):null;
  const name=isVideo?(spec.title||"My video").slice(0,60):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(detail.prompt,result.businessName||result.businessData?.businessName):(detail.prompt||"New project").slice(0,48));
  const project=mkProj(name,0,"Generated with "+result.model,"site");
@@ -4150,7 +4152,13 @@ window.addEventListener("krishn:build-generated",event=>{
  project.dimension=detail.dimension||"2D";
  project.files=isVideo?[{name:"video-spec.json",size:Math.max(1,Math.round(JSON.stringify(spec).length/102.4)/10)+" KB"},...(project.videoUpload?[{name:project.videoUpload.name,size:project.videoUpload.size?Math.round(project.videoUpload.size/104857.6)/10+" MB":"on this device"}]:[])]:[{name:"index.html",size:Math.max(1,Math.round(html.length/102.4)/10)+" KB"}];
  project.hist=[{n:1,msg:"Generated with "+result.model,t:Date.now(),html:html&&html.length<=250000?html:undefined}];
- PR.unshift(project);savePR();paintLB();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
+ project.status="ready";
+ PR.unshift(project);savePR();paintLB();
+ window.__krishnChatProjectId=project.serverProjectId||project.id;
+ try{const _jobs=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-jobs"))||"[]");
+  _jobs.forEach(j=>{if((project.serverProjectId&&j.projectId===project.serverProjectId)||(detail.chatId&&j.chatId===detail.chatId)){j.status="done";j.stage="preview-ready";j.delivered=true;j.projectId=project.serverProjectId||j.projectId;j.updatedAt=Date.now()}});
+  localStorage.setItem(window.KRISHN_LS("krishn-jobs"),JSON.stringify(_jobs))}catch(e){}
+ if(typeof saveCurrentChat==="function"&&detail.chatId&&detail.chatId===currentChatId)saveCurrentChat();if(window.KRISHN_FIRE_HOOK)window.KRISHN_FIRE_HOOK("Project created",{project:project.name,mode:project.buildMode});cw.hidden=true;openProj(project);
 });
 window.addEventListener("krishn:job-edit-done",event=>{
  const {result,projectId,prompt}=event.detail||{};if(!result?.html&&!result?.videoSpec)return;
@@ -4355,7 +4363,9 @@ window.KRISHN_OPEN_PROJECT_CHAT=function(p){
  add("a","Ye chat “"+p.name+"” project se linked hai. Edit likho — jaise “hero blue karo” — change sach mein project mein lagega.");
  const ci=$("#ci");ci.placeholder="Ask or edit "+p.name+"…";updateSendState();ci.focus();
 };
-function openProj(p){cur=p;push(()=>p.name,(b,f)=>{f.project=p;cur=p;pProject(b,f)})}
+function openProj(p){if(!p)return;cur=p;window.__krishnChatProjectId=p.serverProjectId||p.id;closePages();push(()=>p.name,(b,f)=>{f.project=p;cur=p;pProject(b,f)})}
+window.KRISHN_CLEAR_CURRENT_PROJECT=function(){cur=null};
+window.KRISHN_PROJECT_READY=function(id){const p=PR.find(x=>(x.serverProjectId||x.id)===id);return !!(p&&(p.generatedHtml||p.videoSpec))};
 function openFullPreview(html,project){
  document.querySelectorAll(".pvfs").forEach(el=>el.remove());
  const ov=E("div","pvfs");ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Full screen preview");
@@ -4641,7 +4651,9 @@ addEventListener("keydown",e=>{const m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerC
 
 paintLB();
 // Chat title sheet rows open the matching project screen.
-window.KRISHN_OPEN_PROJECT=()=>{if(cur)push(()=>cur.name,pProject)};
+window.KRISHN_OPEN_PROJECT=()=>{const linked=window.__krishnChatProjectId?PR.find(x=>(x.serverProjectId||x.id)===window.__krishnChatProjectId):null;
+ const p=linked||(cur&&cur.chatId&&typeof currentChatId!=="undefined"&&cur.chatId===currentChatId?cur:null);
+ if(p){openProj(p);return true}return false};
 window.KRISHN_PROJECT_PAGE=function(k){
  const map={drafts:["Drafts",pDrafts],files:null,analytics:["Analytics",pAnalytics],db:["Database",pDatabase],people:["Users",pUsers],storage:["Storage",pStorage],ai:["AI",pAI],pay:["Payments",pPayments],mail:["Emails",pEmails],web:["Domains",null],shd:["Security",pSecurityProj],usage:["Usage",pUsage],gear:["Settings",pProjSettings],dv:["Developer",pDeveloper],hist:["History",pHistory],gift:["Get free credits",pReferral],key:["Secrets",pSecrets]};
  if(k==="conn"){openCN();return}
