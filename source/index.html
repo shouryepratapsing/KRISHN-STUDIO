@@ -10,7 +10,7 @@
 // never resurrect the old build. No permanent one-shot guard: a failed or
 // still-stale attempt retries on return (visibility/online/pageshow).
 (function(){
- var BUILD="2026-12-29.07",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
+ var BUILD="2026-12-29.08",DIGITS=BUILD.replace(/[^0-9]/g,""),last=0,busy=false;
  function params(){try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}}
  function go(digits,extra){var p=params();p.set("v",digits);if(extra)p.set("krishn-r",extra);else p.delete("krishn-r");location.replace(location.pathname+"?"+p.toString()+location.hash)}
  function rewrite(p){try{history.replaceState(null,"",location.pathname+(p.toString()?"?"+p.toString():"")+location.hash)}catch(e){go(DIGITS)}}
@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-29.07 -->
+<!-- krishn-build:2026-12-29.08 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .kcheckout{--kcard:#1d1d1f;--ktx:#f5f5f7;--kmut:#98989d;
 <script>
 const $=s=>document.querySelector(s);
 const debounce=(fn,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const KRISHN_BUILD="2026-12-29.07";window.KRISHN_BUILD=KRISHN_BUILD;
+const KRISHN_BUILD="2026-12-29.08";window.KRISHN_BUILD=KRISHN_BUILD;
 // Local data is keyed by Clerk user id so a different account on this device
 // never sees the previous account's chats/projects/settings/memory.
 // KRISHN_UID is the last signed-in user; auth boot reloads once if it changed.
@@ -4112,7 +4112,11 @@ const DEMOS={
  dash:n=>doc(n,`body{background:#f6f7fb;color:#151826;padding:18px}h1{font-size:24px;margin-bottom:14px}.s{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{padding:14px;border-radius:16px;background:#fff;box-shadow:0 4px 14px -8px rgba(0,0,0,.3)}.k span{color:#6b7280;font-size:13px}.k b{display:block;font-size:24px}.ch{margin-top:12px;padding:16px;border-radius:16px;background:#fff;display:flex;align-items:flex-end;gap:8px;height:150px}.ch i{flex:1;border-radius:8px 8px 0 0;background:#6366f1}`,`<h1>Dashboard</h1><div class="s"><div class="k"><span>Revenue</span><b>₹84k</b></div><div class="k"><span>Orders</span><b>1,204</b></div><div class="k"><span>Visitors</span><b>9.8k</b></div><div class="k"><span>Conversion</span><b>3.4%</b></div></div><div class="ch"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:95%"></i></div>`),
  portfolio:n=>doc(n,`body{background:#faf9f7;color:#1c1917;padding:22px 18px}h1{font-size:30px}p{color:#78716c;margin:6px 0 20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g i{display:block;border-radius:14px;aspect-ratio:1}.g i:nth-child(1){background:#fda4af;grid-row:span 2;aspect-ratio:auto}.g i:nth-child(2){background:#fcd34d}.g i:nth-child(3){background:#86efac}.g i:nth-child(4){background:#93c5fd}.g i:nth-child(5){background:#c4b5fd}`,`<h1>${n}</h1><p>Selected work, 2026</p><div class="g"><i></i><i></i><i></i><i></i><i></i></div>`),
  site:n=>doc(n,`body{background:#0b0b10;color:#f4f4f6;text-align:center;padding:60px 24px}h1{font-size:36px}p{color:#a1a1ad;margin-top:10px}`,`<h1>${n}</h1><p>Your project starts here.</p>`)};
-const genHTML=p=>p.generatedHtml||(DEMOS[p.demo]||DEMOS.site)(esc(p.name));
+const _genericDemoHtml=h=>typeof h==="string"&&/Demo data dashboard/.test(h)&&/>Record [1-6]</.test(h)&&/Welcome Overview/.test(h);
+const genHTML=p=>{if(p.generatedHtml&&!_genericDemoHtml(p.generatedHtml))return p.generatedHtml;
+ // .08: failed/unbuilt project preview = honest build-failed page with the
+ // project name, NEVER the old generic demo dashboard / starter demo.
+ return doc(esc(p.name),`body{background:#0f1115;color:#f5f5f7;font-family:system-ui,sans-serif;padding:48px 24px;text-align:center}h1{font-size:28px}p{color:#a1a1aa;line-height:1.6}`,`<h1>${esc(p.name)}</h1><p>Build complete nahi hua — credits wapas kar diye gaye hain.</p><p>Chat me jaakar Retry dabao, dobara charge nahi hoga.</p>`)};
 
 // ---- model ----
 function mkProj(name,w,sub,demo){return{id:rid(),name,w:w||0,sub:sub||"Edited just now",ts:Date.now(),pin:false,pub:false,vis:String((typeof g==="function"?g("vis_def","Private"):"Private")).toLowerCase(),mine:true,shared:false,files:[],drafts:[{id:rid(),n:"Main",cur:true}],hist:[],db:false,collabs:[],users:{},buckets:[],secrets:[],secv:{},comments:[],demo:demo||"site"}}
@@ -4677,11 +4681,18 @@ applyLang();
     let settled=false,driveError=null,finalJob=null;
     const drive=(starter?starter():this.advanceJob(jobId)).then(j=>{finalJob=j}).catch(e=>{driveError=e}).finally(()=>{settled=true});
     const deadline=Date.now()+15*60*1000;
+    // .08 retry race fix: a manual Retry polls the job BEFORE the retry
+    // POST flips it queued, so the poll saw the OLD "failed" status and
+    // threw instantly — Retry looked like a no-op. Ignore a failed status
+    // until the drive settles or we have seen queued/running first.
+    let _sawActive=!starter;const _driveStart=Date.now();
     while(!settled&&Date.now()<deadline){
      if(signal?.aborted){const e=new Error("Polling stopped; build continues in background.");e.name="AbortError";e.jobId=jobId;throw e}
      const job=await this.getJob(jobId).catch(()=>null);
-     if(job&&window.KRISHN_JOB_UPDATE)window.KRISHN_JOB_UPDATE(job);
-     if(job&&(job.status==="done"||job.status==="failed")){finalJob=job;break}
+     if(job&&["queued","running"].includes(job.status))_sawActive=true;
+     if(job&&window.KRISHN_JOB_UPDATE&&(_sawActive||job.status!=="failed"))window.KRISHN_JOB_UPDATE(job);
+     if(job&&job.status==="done"){finalJob=job;break}
+     if(job&&job.status==="failed"&&(_sawActive||Date.now()-_driveStart>20000)){finalJob=job;break}
      await Promise.race([drive,new Promise(r=>setTimeout(r,1200))]);
     }
     await drive.catch(()=>{});
