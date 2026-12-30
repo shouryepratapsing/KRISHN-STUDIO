@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-30.16 -->
+<!-- krishn-build:2026-12-31.17 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -4346,26 +4346,27 @@ function previewSafeHtml(html,project){
    text=text.replace(/https?:\/\/(?:images\.unsplash\.com\/photo-[a-z0-9-]+[^"'\s)]*|images\.pexels\.com\/photos\/\d+\/[^"'\s)]+|picsum\.photos\/[^"'\s)]+|source\.unsplash\.com\/[^"'\s)]+)/gi,m=>{const k=_key(m);if(_allowed.has(k)&&!_seen.has(k)){_seen.add(k);return m}return _next()||m});
    text=text.replace(/add your phone number here|your phone number here/gi,"Book online — we will confirm your slot").replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi,"");
  }
- // Pill DOM repair (was CSS-only: hamburger-only stored header stayed
- // empty). Brand+links+Book always, extra header/nav chrome removed.
+ // .17 JAD FIX: preview pehle HAR header ko pill se replace karke
+ // pill CSS inject karta tha — shell H1/H2/H3 + kits isiliye kabhi dikhe
+ // hi nahi, teeno site same floating pill. Ab: shell/designed header
+ // wala page bilkul nahi chheda jata. Sirf legacy toota/empty header
+ // repair hota hai, wo bhi flat full-width bar se — pill kabhi nahi.
  (function(){
+   const _hdr=(text.match(/<header\b[\s\S]*?<\/header>/i)||[])[0]||"";
+   const _hdrText=_hdr.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+   const _designed=/data-shell="header"|data-krishn-header=/.test(_hdr);
+   if(_designed||_hdrText.length>=12)return;
    const _brand=String((project&&(project.name||project.businessName))||"").trim()||((text.match(/<title[^>]*>([^<|]+)/i)||[])[1]||"").trim()||"Home";
    const _esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-   const _inner='<a href="#top" class="krishn-pill-brand" style="font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+_esc(_brand)+'</a><nav class="krishn-pill-links" style="display:flex;gap:14px;align-items:center"><a href="#services" style="color:#fff;text-decoration:none">Services</a><a href="#gallery" style="color:#fff;text-decoration:none">Gallery</a><a href="#contact" style="color:#fff;text-decoration:none">Contact</a></nav><a href="#booking" class="krishn-pill-book" style="background:#fff;color:#111;padding:9px 16px;border-radius:999px;font-weight:700;text-decoration:none;white-space:nowrap">Book</a>';
-   const _pill='<header class="site-header" id="krishn-pill">'+_inner+"</header>";
-   if(/<header\b[\s\S]*?<\/header>/i.test(text)){let _done=false;text=text.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi,m=>{if(_done)return "";_done=true;return _pill});text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>/krishn-pill-links/.test(m)?m:"")}
-   else if(/<nav\b[\s\S]*?<\/nav>/i.test(text)){let _done=false;text=text.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,m=>{if(_done)return "";_done=true;return _pill})}
-   else if(/<body[^>]*>/i.test(text))text=text.replace(/<body[^>]*>/i,m=>m+_pill);
+   const _bar='<header class="krishn-repair-bar" style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;padding:14px clamp(16px,5vw,48px);background:var(--bg,#fff);color:var(--ink,#14171d);border-bottom:1px solid rgba(127,127,127,.25)"><a href="#top" style="font-weight:700;color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+_esc(_brand)+'</a><nav style="display:flex;gap:16px;align-items:center"><a href="#services" style="color:inherit;text-decoration:none">Services</a><a href="#gallery" style="color:inherit;text-decoration:none">Gallery</a><a href="#contact" style="color:inherit;text-decoration:none">Contact</a></nav><a href="#booking" style="background:var(--accent,#14171d);color:var(--on-accent,#fff);padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center">Book</a></header>';
+   if(_hdr)text=text.replace(_hdr,_bar);
+   else if(/<body[^>]*>/i.test(text))text=text.replace(/<body[^>]*>/i,m=>m+_bar);
  })();
  if(_isCar){text=text.replace(/featured vehicles|our vehicles|vehicle inventory|cars for sale|buy a car/gi,"Our Services").replace(/test drive/gi,"Book a wash")}
  if(_isCar&&!/<h1\b/i.test(text)){const _b=String((project&&(project.name||project.businessName))||"Krishn Car Shop");text=text.replace(/<\/header>/i,'</header><section class="hero" id="top" style="padding:28px 20px 36px;max-width:1120px;margin:0 auto"><p class="krishn-hero-brand" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px">'+_b+'</p><h1 style="margin:0 0 14px">A cleaner car, without the wait</h1><p style="max-width:680px;line-height:1.65;margin:0 0 20px">Foam wash, polishing, detailing and interior cleaning done carefully, with simple online booking.</p><a href="#booking" style="display:inline-block;background:#111;color:#fff;padding:14px 24px;border-radius:999px;font-weight:800;text-decoration:none">Book now</a></section>')}
  if(_isCar&&!/<h1\b[\s\S]*?<\/h1>\s*(?:<p[^>]*>[\s\S]*?<\/p>\s*)?<div class="krishn-hero-media"/i.test(text)&&/<h1\b[\s\S]*?<\/h1>/i.test(text)){const _heroPool=["https://images.pexels.com/photos/6873179/pexels-photo-6873179.jpeg?auto=compress&cs=tinysrgb&w=1600","https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1600&q=80&auto=format&fit=crop","https://images.pexels.com/photos/6872609/pexels-photo-6872609.jpeg?auto=compress&cs=tinysrgb&w=1600"];const _heroSrc=_heroPool.find(u=>!text.includes(u.split("?")[0]))||_heroPool[0];text=text.replace(/(<h1\b[\s\S]*?<\/h1>)/i,'$1<div class="krishn-hero-media" style="margin-top:28px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#101318,#2563eb)"><img src="'+_heroSrc+'" alt="Car wash foam" fetchpriority="high" style="width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block;opacity:1;visibility:visible"></div>')}
- const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:104px}section,footer,div[id],h1[id],h2[id]{scroll-margin-top:104px}main{padding-top:8px}section:empty{display:none!important}h1,h2,h3{color:inherit}'
- +'body>header,body>nav,header.site-header,header.navbar,nav.navbar{position:sticky!important;top:10px;z-index:50;display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap!important;overflow:hidden;margin:10px auto!important;border-radius:999px;padding:8px 14px!important;width:calc(100% - 24px);max-width:1120px;min-height:52px;max-height:68px;background:rgba(16,18,24,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.32)}'
- +'header nav,nav nav,header ul{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;overflow:hidden;list-style:none}'
- +(/background(?:-color)?\s*:\s*(?:#fff|#f[0-9a-f]{5}|white|cream)/i.test(text)&&!/background(?:-color)?\s*:\s*(?:#0[0-9a-f]{5}|#1[0-9a-f]{5})/i.test(text)?'h1,h2,h3,h4{color:#14171d!important}':'')
- +'header a,nav a{white-space:nowrap;font-size:14px}.krishn-pill-book{background:#fff!important;color:#111!important}.krishn-pill-brand,.krishn-pill-links a{color:#fff!important}img{max-width:100%;object-fit:cover}'
- +'.hero,[class*="hero"],section:first-of-type{opacity:1!important;transform:none!important;visibility:visible!important}.krishn-hero-media{background:linear-gradient(135deg,#101318,#2563eb)!important}.krishn-hero-media img{opacity:1!important;visibility:visible!important;display:block!important;min-height:280px}.krishn-pill-brand,.krishn-pill-book{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center}#krishn-pill button{display:none!important}section{padding-block:clamp(36px,6vw,60px)!important;margin-block:0!important}section:not(.hero):not([class*="hero"]){min-height:0!important}@media(max-width:640px){body>header,body>nav{padding:7px 12px!important;min-height:48px;max-height:60px}.krishn-pill-links{display:none!important}header nav a:not(:last-child){display:none!important}}'
+ const _chromeFix='<style id="krishn-preview-chrome-fix">html{scroll-padding-top:104px}section[id],footer[id],div[id],h1[id],h2[id]{scroll-margin-top:104px}section:empty{display:none!important}'
+ +'img{max-width:100%}@media(max-width:640px){.krishn-repair-bar nav{display:none!important}}'
  +'</style>';
  text=text.replace(/<style id="krishn-preview-chrome-fix">[\s\S]*?<\/style>/i,"");
  text=/<\/head>/i.test(text)?text.replace(/<\/head>/i,_chromeFix+"</head>"):_chromeFix+text;
@@ -4706,7 +4707,7 @@ const thumbH=(name,label)=>`<span class="thinit">${esc(String(name||"P").trim().
 function dedupeJobs(jobs){
  const byKey=new Map();
  for(const j of safeArr(jobs)){if(!j||!j.jobId)continue;
-  const key=j.projectId?"p:"+j.projectId:j.chatId?"c:"+j.chatId:"j:"+j.jobId;
+  const key=j.chatId?"c:"+j.chatId:j.projectId?"p:"+j.projectId:"t:"+String(j.prompt||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().slice(0,80); // .17: retry naye projectId se duplicate error card banata tha
   const prev=byKey.get(key);
   if(!prev||(j.updatedAt||0)>=(prev.updatedAt||0))byKey.set(key,j);
  }
@@ -4721,7 +4722,7 @@ function dedupeBy(list,keyFn){
 window.KRISHN_DEDUPE_BY=dedupeBy;
 const cardH=(o,tpl)=>{
  const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";
- const ready=!!(o.generatedHtml||o.videoSpec||o.status==="ready"||o.delivered); // .15: server-ready project bhi Ready badge, html local load ho ya na ho
+ const ready=!!(o.generatedHtml||o.videoSpec); // .17: Ready sirf asli delivered html/video par — status/delivered flag akela jhootha Ready deta tha
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName):(o.name||"Project"));
  const status=tpl?"Template":ready?"Ready · "+(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
  const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":ready?"Ready":(o.buildMode||"Website");
@@ -4741,10 +4742,10 @@ paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BU
   // .10: Ready upar, building beech mein, purane failed sabse neeche.
   // Pin sirf apne status group ke andar upar rakhta hai.
   const byPinTs=(a,b)=>((b.pin?1:0)-(a.pin?1:0))||((b.ts||0)-(a.ts||0));
-  const isReady=p=>!!(p.generatedHtml||p.videoSpec||p.status==="ready"||p.delivered);
+  const isReady=p=>!!(p.generatedHtml||p.videoSpec);
   const readyList=list.filter(isReady).sort(byPinTs),draftList=list.filter(p=>!isReady(p)).sort(byPinTs);
   const jobCardH=j=>{const title=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Website").slice(0,40);return `<div class="lcard" data-job="${j.jobId}"><div class="th" style="${thumbStyle(title)}">${thumbH(title,j.status==="failed"?"Failed":"Building")}</div><b title="${esc(title)}">${esc(title)}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></div>`};
-  const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId)&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId||(j.chatId&&p.chatId===j.chatId&&(p.generatedHtml||p.videoSpec)))&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const buildingCards=jobCards.filter(j=>j.status!=="failed"),failedCards=jobCards.filter(j=>j.status==="failed");
   lgEl.innerHTML=safeJoin(readyList.map(p=>cardH(p)),"")+safeJoin(buildingCards.map(jobCardH),"")+safeJoin(draftList.map(p=>cardH(p)),"")+safeJoin(failedCards.map(jobCardH),"");
   if(!list.length&&!jobCards.length){const e=empty("folder",flt==="All"?"No projects yet. Tap + to start one.":"No projects match this filter");e.style.gridColumn="1/-1";lgEl.append(e)}
