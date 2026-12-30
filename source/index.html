@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-29.12 -->
+<!-- krishn-build:2026-12-30.14 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -163,6 +163,8 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .cws hr{margin:10px 4px}
 .toast{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));z-index:300;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.readyb{position:absolute;top:8px;left:8px;z-index:2;background:#1d7a3a;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
+.th{position:relative}
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
 #cnl{flex:1;overflow:auto;padding-bottom:12px}.cnc{margin:10px 6px 0;color:var(--ink3);font-size:13.5px}
@@ -1762,7 +1764,7 @@ function extractPromptFacts(prompt){
  const typeWord="(?:florist|flower shop|gym|fitness centre|fitness center|restaurant|cafe|café|dhaba|salon|spa|clinic|hotel|bakery|coaching|studio|store|shop|boutique|jewellers|sweets|car wash|garage|pharmacy|hospital|school|academy)";
  if(!businessName){
   const m=t.match(new RegExp("([A-Z][A-Za-z0-9&'’.-]*(?:\\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3})\\s+("+typeWord+")\\b","i"));
-  if(m){const head=stripStop(m[1]);if(head&&!citySet.has(head.toLowerCase()))businessName=validBrand(head+" "+m[2].replace(/\b\w/g,c=>c.toUpperCase()))}
+  if(m){const head=stripStop(m[1]);if(head&&!citySet.has(head.toLowerCase()))businessName=validBrand(head)}
  }
  if(!businessName){
   const m=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3})\s+ke liye\b/);
@@ -1770,7 +1772,7 @@ function extractPromptFacts(prompt){
  }
  if(!businessName){
   const m=t.match(new RegExp("^([a-z][a-z0-9&'’.-]*(?:\\s+(?:&|and|[a-z][a-z0-9&'’.-]*)){1,3})\\s+("+typeWord+")\\b","i"));
-  if(m&&!/\b(banao|website|meri|mera|ek|mujhe)\b/i.test(m[1]))businessName=validBrand((m[1]+" "+m[2]).replace(/\b\w/g,c=>c.toUpperCase()));
+  if(m&&!/\b(banao|website|meri|mera|ek|mujhe)\b/i.test(m[1]))businessName=validBrand(m[1].replace(/\b\w/g,c=>c.toUpperCase()));
  }
  let city="";
  for(const c of KRISHN_CITIES){if(new RegExp("\\b"+c.replace(/ /g,"\\s+")+"\\b","i").test(t)){city=c;break}}
@@ -3183,7 +3185,7 @@ function shortMsg(m){m=sanitizeUserText(String(m==null?"":m).trim(),"Kuch gadbad
  if(m.length<=110)return m;
  const first=m.split(/(?<=[.!?])\s+/)[0];
  return first.length<=110?first:first.slice(0,107).trim()+"…"}
-window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),Math.min(5200,1900+t.textContent.length*28))}
+window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3500)}window.KRISHN_CLEAR_TOASTS=()=>{document.querySelectorAll(".toast.show").forEach(x=>x.classList.remove("show"))};
 $("#cwp").onclick=()=>{if(window.KRISHN_OPEN_PROJECT&&window.KRISHN_OPEN_PROJECT())return;const _building=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).some(j=>j.chatId===currentChatId&&["queued","running"].includes(j.status));toast(_building?"Build chal raha hai — ready hote hi preview yahin khulega, purana project nahi dikhega":"Is chat ka project abhi ready nahi hai — build complete hote hi preview yahin khulega")};
 // connectors screen
 const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspect code, review issues and track pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Publish sites, review deploy previews, manage domains and inspect build status.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Manage DNS, domains, edge services and website security settings.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Manage domains, renewals, DNS records and domain settings.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Manage websites, hosting services, domains and server settings.","","hostinger","hostinger","Code & hosting"]]],
@@ -3656,7 +3658,7 @@ const XI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 
 // toast that sits above every v2 layer
 const tz=E("div","toast");tz.id="toast2";tz.setAttribute("role","status");tz.style.zIndex=95;app.appendChild(tz);
-let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),Math.min(5200,2200+tz.textContent.length*28))}
+let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),3500)}
 function copy(t,m){const fb=()=>{const a=E("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");note(m||"Copied")}catch(e){note("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(t).then(()=>note(m||"Copied"),fb)}catch(e){fb()}}
 function openLink(url,label){if(!url){note((label||"This link")+" coming soon");return}note("Opening link");const w=window.open(url,"_blank","noopener");if(!w)location.href=url}
 function download(name,text,type){const a=E("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();note("Download started: "+name);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -4723,7 +4725,7 @@ const cardH=(o,tpl)=>{
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName):(o.name||"Project"));
  const status=tpl?"Template":ready?"Ready · "+(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
  const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":ready?"Ready":(o.buildMode||"Website");
- return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
+ return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${ready&&!tpl?'<span class="readyb">Ready</span>':""}${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb">${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
   chats=dedupeBy(safeArr(chats).filter(c=>c&&c.id),c=>c.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
