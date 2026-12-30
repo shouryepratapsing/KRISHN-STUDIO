@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-30.14 -->
+<!-- krishn-build:2026-12-30.15 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -2615,7 +2615,7 @@ window.KRISHN_JOB_RECORDS=loadJobRegistry;
 function paintJobStage(stage,events){
  const rows=document.querySelectorAll(".ai-pending .gen-step");if(!rows.length)return;
  const isVideo=document.querySelector(".ai-pending")?.dataset.mode==="Video";
- const map=isVideo?{queued:0,understanding:0,memory:0,plan:1,"video-plan":1,script:1,scenes:2,workers:2,generating:2,captions:2,audio:2,judges:3,quality:3,repair:3,testers:4,generated:5,rendering:5,"video-spec":5,"preview-ready":6}:{queued:0,understanding:0,memory:0,plan:1,components:2,"design-learning":2,skills:3,generating:4,generated:5,quality:5,repair:5,"preview-ready":6};
+ const map=isVideo?{queued:0,understanding:0,memory:0,plan:1,"video-plan":1,script:1,scenes:2,workers:2,generating:2,captions:2,audio:2,judges:3,quality:3,repair:3,testers:4,generated:5,rendering:5,"video-spec":5,"preview-ready":6}:{queued:0,understanding:0,memory:0,classification:1,plan:1,"design-decision":2,components:2,"design-learning":2,skills:3,composition:4,generating:4,generated:5,quality:5,"code-judge":5,judge:5,tester:5,backend:3,repair:5,"preview-ready":6};
  // Monotonic: server stage is truth, highlight never moves backwards
  // (skills/components event order used to make it lag Library status).
  const card=document.querySelector(".ai-pending");
@@ -4721,7 +4721,7 @@ function dedupeBy(list,keyFn){
 window.KRISHN_DEDUPE_BY=dedupeBy;
 const cardH=(o,tpl)=>{
  const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";
- const ready=!!(o.generatedHtml||o.videoSpec); // .12: Ready sirf asli preview ho tab; status flag akela kaafi nahi
+ const ready=!!(o.generatedHtml||o.videoSpec||o.status==="ready"||o.delivered); // .15: server-ready project bhi Ready badge, html local load ho ya na ho
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName):(o.name||"Project"));
  const status=tpl?"Template":ready?"Ready · "+(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
  const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":ready?"Ready":(o.buildMode||"Website");
@@ -4741,7 +4741,7 @@ paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BU
   // .10: Ready upar, building beech mein, purane failed sabse neeche.
   // Pin sirf apne status group ke andar upar rakhta hai.
   const byPinTs=(a,b)=>((b.pin?1:0)-(a.pin?1:0))||((b.ts||0)-(a.ts||0));
-  const isReady=p=>!!(p.generatedHtml||p.videoSpec);
+  const isReady=p=>!!(p.generatedHtml||p.videoSpec||p.status==="ready"||p.delivered);
   const readyList=list.filter(isReady).sort(byPinTs),draftList=list.filter(p=>!isReady(p)).sort(byPinTs);
   const jobCardH=j=>{const title=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Website").slice(0,40);return `<div class="lcard" data-job="${j.jobId}"><div class="th" style="${thumbStyle(title)}">${thumbH(title,j.status==="failed"?"Failed":"Building")}</div><b title="${esc(title)}">${esc(title)}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></div>`};
   const jobCards=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>!list.some(p=>(p.serverProjectId||p.id)===j.projectId)&&(j.status==="failed"||(!j.delivered&&["queued","running"].includes(j.status)))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
