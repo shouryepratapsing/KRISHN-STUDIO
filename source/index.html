@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-31.23 -->
+<!-- krishn-build:2026-12-31.24 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1761,6 +1761,7 @@ function extractPromptFacts(prompt){
   if(named)businessName=validBrand(named[1]);
   if(!businessName){const must=t.match(new RegExp("(?:naam|name)\\s+(?:must be|should be|will be|hai|is)\\s+([A-Z][A-Za-z0-9&'’.-]*(?:\\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3}?)(?=\\s+(?:"+KRISHN_CITIES.join("|")+"|menu|booking|prices|plans|bouquets|cart|checkout|delivery|hours|trainers|schedule|trial|occasions|website|site)\\b|[,.;]|$)"));if(must)businessName=validBrand(must[1])}
  }
+ if(!businessName){const se=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3})\s+(?:naam se|name se|ke naam se)\b/)||t.match(/\bfor\s+([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3}?)(?=\s+(?:in|website|site|restaurant|gym|florist|salon|cafe|shop|store)\b|[,.;]|$)/);if(se)businessName=validBrand(stripStop(se[1]))}
  if(!businessName){const q=t.match(/["“]([^"”]{2,48})["”]|'([^']{2,48})'/);if(q)businessName=validBrand(q[1]||q[2])}
  const typeWord="(?:florist|flower shop|gym|fitness centre|fitness center|restaurant|cafe|café|dhaba|salon|spa|clinic|hotel|bakery|coaching|studio|store|shop|boutique|jewellers|sweets|car wash|garage|pharmacy|hospital|school|academy)";
  // .19 JAD FIX: brand pehle, style baad me. "Saffron & Smoke — warm dark
@@ -2766,9 +2767,9 @@ window.KRISHN_OPEN_JOB_CHAT=function(rec){
   if(rec.prompt)messages.push({role:"user",content:rec.prompt,ts:rec.updatedAt||Date.now()});
   if(rec.status==="failed")messages.push({role:"assistant",content:buildFailText(),ts:Date.now()});
   chats.unshift({id:chatId,title:cleanProjectTitle(rec.prompt),messages,updatedAt:Date.now(),avatar:"K",agentMode:"Build",buildMode:rec.mode||"Website",projectId:rec.projectId||null});
-  try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
- }
- if(rec.chatId!==chatId)upsertJobRecord({jobId:rec.jobId,chatId,updatedAt:Date.now()});
+  try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,100)))}catch(e){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,20)))}catch(_){}}
+  }
+  if(rec.chatId!==chatId)upsertJobRecord({jobId:rec.jobId,chatId,updatedAt:Date.now()});
  if(window.KRISHN_OPEN_CHAT){window.KRISHN_OPEN_CHAT(chatId);return true}
  return false;
 };
@@ -3103,7 +3104,9 @@ function saveCurrentChat(){
  const i=chats.findIndex(c=>c.id===currentChatId);
  if(i>=0)chats.splice(i,1);
  chats.unshift(entry);
- try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(chats.slice(0,50)))}catch(e){}
+ const _slimChats=list=>list.map(c=>({...c,messages:safeArr(c.messages).slice(-40).map(m=>({role:m.role,content:String(m.content||"").slice(0,4000)}))}));
+  let _saved=false;for(const n of [100,50,20,5]){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(_slimChats(chats.slice(0,n))));_saved=true;break}catch(e){}}
+  if(!_saved){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(_slimChats([entry])))}catch(e){}}
  if(typeof paintLB==="function")paintLB();
  queueChatSync(entry);
 }
@@ -3121,7 +3124,7 @@ window.KRISHN_SYNC_CHATS=async function(){const lgEl=$("#lg");const showSkel=!!(
   try{const r=await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(meta.id),{method:"GET"});if(!r.ok)continue;const chat=(await r.json()).data?.chat;if(chat?.id){byId.set(chat.id,chat);changed=true}}catch(e){}}
  const remoteIds=new Set(remote.map(c=>c.id));
  for(const c of local){if(!remoteIds.has(c.id))queueChatSync(c)}
- if(changed){const merged=[...byId.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,50);try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(merged))}catch(e){}if(typeof paintLB==="function")paintLB()}
+ if(changed){const merged=[...byId.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,100);try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(merged))}catch(e){}if(typeof paintLB==="function")paintLB()}
 }catch(e){}finally{if(showSkel){lgEl.removeAttribute("aria-busy");if(typeof paintLB==="function")paintLB()}}};
 window.KRISHN_DELETE_CHAT=async function(id){try{localStorage.setItem(window.KRISHN_LS("krishn-chats"),JSON.stringify(loadChats().filter(c=>c.id!==id)))}catch(e){}if(typeof paintLB==="function")paintLB();try{if(window.KRISHN_API&&window.KRISHN_AUTH?.clerk?.session)await window.KRISHN_API.request("/v1/chats/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}};
 window.KRISHN_OPEN_CHAT=function(id){
@@ -4281,8 +4284,9 @@ if(!Array.isArray(PR))PR=[];
 // every account. Remove that exact untouched set; real projects stay.
 if(PR.length===4&&PR.every(p=>!p.generatedHtml&&["coffee","habit","wedding","pet"].includes(p.demo)&&["Coffee shop site","Habit tracker","Wedding invite","Pet store"].includes(p.name))){PR=[];st("pr",PR)}
 const savePR=()=>{PR.sort((x,y)=>(((y&&y.ts)||0)-((x&&x.ts)||0)));PR.forEach(p=>{if(p){p.hasHtml=!!p.generatedHtml||!!(p.hasHtml&&(p.serverProjectId||p.htmlBytes>0||p.status==="ready"));p.hasVideo=!!p.videoSpec||!!(p.hasVideo&&(p.serverProjectId||p.status==="ready"));if(p.generatedHtml)p.htmlBytes=p.generatedHtml.length}});const slim=(full)=>PR.map(p=>({...p,secv:undefined,hasHtml:!!p.generatedHtml||!!p.hasHtml,hasVideo:!!p.videoSpec||!!p.hasVideo,htmlBytes:p.generatedHtml?p.generatedHtml.length:(p.htmlBytes||0),generatedHtml:full?p.generatedHtml:undefined,pipeline:full?p.pipeline:undefined,brief:full?p.brief:undefined,hist:(p.hist||[]).slice(0,3).map(h=>({...h,html:full?h.html:undefined}))}));
- const _verify=()=>{try{const saved=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return Array.isArray(saved.pr)&&saved.pr.length===PR.length&&saved.pr.every((p,i)=>p.id===PR[i].id&&!!p.hasHtml===!!PR[i].hasHtml)}catch(e){return false}};
- st("pr",slim(true));if(!_verify()){st("pr",slim(false));if(!_verify()){const keep=PR.slice(0,30);st("pr",slim(false).slice(0,30))}}};
+ const _verify=()=>{try{const saved=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return Array.isArray(saved.pr)&&PR.slice(0,3).every(p=>saved.pr.some(s=>s.id===p.id))}catch(e){return false}};
+ const _budget=()=>{let used=0;return PR.map(p=>{const s={...p,secv:undefined,hasHtml:!!p.generatedHtml||!!p.hasHtml,hasVideo:!!p.videoSpec||!!p.hasVideo,htmlBytes:p.generatedHtml?p.generatedHtml.length:(p.htmlBytes||0),pipeline:undefined,brief:undefined,hist:(p.hist||[]).slice(0,3).map(h=>({...h,html:undefined}))};const h=p.generatedHtml||"";if(h&&used+h.length<=1800000){s.generatedHtml=h;used+=h.length}else s.generatedHtml=undefined;return s})};
+ st("pr",_budget());if(!_verify()){st("pr",slim(false));if(!_verify()){st("pr",slim(false).slice(0,200))}}};
 // Repair titles saved by older builds that leaked internal prefixes.
 try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:|must be|should be|name must)/i.test(p.name.trim())||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42||/^new project$/i.test(p.name.trim())||/^[a-z]+ website$/i.test(p.name.trim())||(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(p.name)))){const _tb=p.generatedHtml?((p.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";let _chatSrc="";try{const _ch=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]").find(c=>c.id===p.chatId);if(_ch){const _u=safeArr(_ch.messages).find(m=>m.role==="user");_chatSrc=(_u&&_u.content)||_ch.title||""}}catch(e){}
 const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.prompt||_chatSrc||p.name,p.brief?.businessData?.businessName||p.brief?.businessName||(p.businessName&&!/^[a-z]+ website$/i.test(p.businessName)?p.businessName:"")||_tb):p.name;if(clean&&clean!==p.name&&!/^new project$/i.test(clean)){p.name=clean;p.businessName=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
@@ -4779,8 +4783,8 @@ const cardH=(o,tpl)=>{
  const readyBadge=ready||!!o.hasHtml||!!o.hasVideo||(o.status==="ready"&&!!(o.serverProjectId||o.htmlBytes>0)); // .20: server-delivered project (html localStorage se slim) bhi Ready — status akela nahi, server id/htmlBytes lazmi
  const _titleBrand=o.generatedHtml?((o.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.prompt||o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName||(_titleBrand&&!(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(_titleBrand))?_titleBrand:"")):(o.name||"Project"));
- const status=tpl?"Template":readyBadge?(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
- const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":readyBadge?(o.buildMode||"Website"):(o.buildMode||"Website");
+ const status=tpl?"Template":readyBadge?("Ready · "+(o.buildMode||"Website")):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
+ const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":readyBadge?"Ready":(o.buildMode||"Website");
  return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${readyBadge&&!tpl?'<span class="readyb">Ready</span>':""}${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb"${readyBadge&&!tpl?' style="left:72px"':""}>${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
 window.KRISHN_CARD_H=cardH;
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
@@ -4795,8 +4799,8 @@ paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BU
    +safeJoin(failedRows.map(jobRowH),"");
   if(!chats.length&&!jobRows.length){const e=empty("chat","No chats yet.",btn("Start building","",()=>{const t=$("#ta")||document.querySelector("textarea");if(t)t.focus()}));e.style.gridColumn="1/-1";lgEl.append(e)}
   lc.textContent=chats.length?(uiLang()==="hi"?chats.length+" सहेजी चैट":chats.length+" saved chat"+(chats.length===1?"":"s")):""}
- else if(lt==="p"){let list=(()=>{const byKey=new Map();for(const p of safeArr(PR).filter(p=>p&&p.id)){const k=p.chatId?("c:"+p.chatId+"|"+(p.buildMode||"Website")):(p.serverProjectId||p.id);const prev=byKey.get(k);const score=x=>(x.generatedHtml||x.videoSpec||x.hasHtml||x.hasVideo)?1:0;if(!prev||score(p)>score(prev)||(score(p)===score(prev)&&(p.ts||0)>(prev.ts||0)))byKey.set(k,p)}return [...byKey.values()]})(); // .18: duplicate me ready wala jeete
-  if(flt==="Recents")list=list.sort((a,b)=>(((b.generatedHtml||b.videoSpec)?1:0)-((a.generatedHtml||a.videoSpec)?1:0))||((b.ts||0)-(a.ts||0))).slice(0,8);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);
+ else if(lt==="p"){let list=(()=>{const byKey=new Map();for(const p of safeArr(PR).filter(p=>p&&p.id)){const k=p.serverProjectId?("s:"+p.serverProjectId):(p.chatId?("c:"+p.chatId+"|"+(p.buildMode||"Website")+"|"+String(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.prompt||p.name,p.businessName):p.name).toLowerCase()):p.id);const prev=byKey.get(k);const score=x=>(x.generatedHtml||x.videoSpec||x.hasHtml||x.hasVideo)?1:0;if(!prev||score(p)>score(prev)||(score(p)===score(prev)&&(p.ts||0)>(prev.ts||0)))byKey.set(k,p)}return [...byKey.values()]})(); // .18: duplicate me ready wala jeete
+  if(flt==="Recents")list=list.sort((a,b)=>((b.ts||0)-(a.ts||0))).slice(0,30);else if(flt==="Favorites")list=list.filter(p=>p.pin);else if(flt==="Created by me")list=list.filter(p=>p.mine);else if(flt==="Shared with me")list=list.filter(p=>p.shared);
   // .10: Ready upar, building beech mein, purane failed sabse neeche.
   // Pin sirf apne status group ke andar upar rakhta hai.
   const byPinTs=(a,b)=>((b.pin?1:0)-(a.pin?1:0))||((b.ts||0)-(a.ts||0));
