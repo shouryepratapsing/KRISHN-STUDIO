@@ -58,7 +58,7 @@
 <meta name="twitter:description" content="Create websites and videos with AI from a simple prompt.">
 <meta name="twitter:image" content="https://app.krishn.studio/og-poster-v2.jpg">
 
-<!-- krishn-build:2026-12-31.25 -->
+<!-- krishn-build:2026-12-31.26 -->
 <meta name="claude:search" content="A mobile-first KRISHN STUDIO workspace: Website and Video builds (App, Game and Model coming soon), free chat with a daily limit, build credits by size, a monochrome Library, connectors, and profile settings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -163,7 +163,7 @@ body{transition:background-color .35s}body[data-tab="2"]{background:#e7e7ea}:roo
 .cws hr{margin:10px 4px}
 .toast{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));z-index:300;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a3a3e;color:#f4f4f6;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-.readyb{position:absolute;top:8px;left:8px;z-index:2;background:#1d7a3a;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
+.readyb{position:absolute;top:8px;left:8px;z-index:5;display:inline-block;background:#1d7a3a;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
 .th{position:relative}
 :root[data-theme="light"] .toast{background:#16161a;color:#fff}
 
@@ -1750,13 +1750,13 @@ function extractPromptFacts(prompt){
  const stop=new Set(["the","a","an","ek","meri","mera","mere","my","website","site","web","build","make","create","new","nayi","naya","premium","best","modern","online","please","mujhe","chahiye","ke","ki","ka","for","in","at","and","aur","with","design","landing","page","home","sundar","achhi","accha","hai","hoga","is","naam","name","must","should","be","title","dukaan","wala","wali","liye","bhi","bahut","saare","si","se","toh","jo","jisme","isme","usme","kar","karke","do","dijiye","banani","banana","ekdum","acchi","achha","warm","dark","light","bold","energetic","soft","fresh","pastel","fine","dining","royal","classic","elegant","luxury","bright","clean","minimal","cozy","cosy","vibrant","colourful","colorful","theme","style","look","restaurant","gym","florist","salon","cafe","dhaba","shop","store","studio","boutique","clinic","hotel","bakery","spa","flower","flowers","everywhere","har","sab","jagah","only","exactly","header","hero","footer","title"]);
  const citySet=new Set(KRISHN_CITIES.map(c=>c.toLowerCase()));
  const tidy=x=>String(x||"").replace(/^[\s"'“”‘’]+|[\s"'“”‘’.,;:]+$/g,"").replace(/\s+/g," ").trim();
- const validBrand=x=>{x=tidy(String(x||"").replace(/\s+(?:—|–|-|\||:)\s+(?:warm|dark|light|bold|energetic|soft|fresh|pastel|premium|modern|fine|dining|restaurant|gym|florist|salon|cafe|website|site|banao)\b.*$/i,"").replace(/\s+(?:everywhere|har\s+jagah|sab\s+jagah|only|exactly|in\s+(?:the\s+)?(?:header|hero|footer|title))\b.*$/i,""));if(!x||x.length<2||x.length>48)return "";const w=x.split(" ");if(w.length>5)return "";if(stop.has(w[0].toLowerCase()))return "";if(w.every(v=>stop.has(v.toLowerCase())))return "";if(citySet.has(x.toLowerCase()))return "";if(/\b(banao|banado|chahiye|ke liye)\b/i.test(x))return "";return x};
+ const validBrand=x=>{x=tidy(String(x||"").replace(/\s+(?:—|–|-|\||:)\s+(?:warm|dark|light|bold|energetic|soft|fresh|pastel|premium|modern|fine|dining|restaurant|gym|florist|salon|cafe|website|site|banao)\b.*$/i,"").replace(/\s+(?:everywhere|har\s+jagah|sab\s+jagah|only|exactly|must be|should be|will be|naam must|name must|in\s+(?:the\s+)?(?:header|hero|footer|title))\b.*$/i,""));if(!x||x.length<2||x.length>48)return "";const w=x.split(" ");if(w.length>5)return "";if(stop.has(w[0].toLowerCase()))return "";if(w.every(v=>stop.has(v.toLowerCase())))return "";if(citySet.has(x.toLowerCase()))return "";if(/\b(banao|banado|chahiye|ke liye)\b/i.test(x))return "";return x};
  const stripStop=x=>{const w=tidy(x).split(" ").filter(Boolean);while(w.length&&stop.has(w[0].toLowerCase()))w.shift();return w.join(" ")};
  let businessName="";
  const beforeNaam=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4})\s+(?:ka\s+)?naam\s+hai\b/);
  if(beforeNaam)businessName=validBrand(stripStop(beforeNaam[1]));
  if(!businessName){
-  const named=t.match(/(?:naam|name)\s*(?:must be|should be|will be|hai|is|:|=)?\s+["“']?([A-Za-z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Za-z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:hai|hoga|rakho|rakhna|ke liye|ki website|ka website|website|site|in|mein|me|everywhere|har|sab|only|exactly)\b)/i)
+  const named=t.match(/(?:naam|name)\s*(?:must be|should be|will be|hai|is|:|=)?\s+["“']?([A-Za-z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Za-z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:hai|hoga|rakho|rakhna|ke liye|ki website|ka website|website|site|in|mein|me|everywhere|har|sab|only|exactly|must be|should be|will be|must|should|will|be|is)\b)/i)
    ||t.match(/\b(?:called|named)\s+["“']?([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:in|mein|me|website|site)\b)/);
   if(named)businessName=validBrand(named[1]);
   if(!businessName){const must=t.match(new RegExp("(?:naam|name)\\s+(?:must be|should be|will be|hai|is)\\s+([A-Z][A-Za-z0-9&'’.-]*(?:\\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,3}?)(?=\\s+(?:"+KRISHN_CITIES.join("|")+"|menu|booking|prices|plans|bouquets|cart|checkout|delivery|hours|trainers|schedule|trial|occasions|website|site)\\b|[,.;]|$)"));if(must)businessName=validBrand(must[1])}
@@ -1866,6 +1866,8 @@ function websiteQuestions(prompt){
 function showWebsiteQuestions(prompt,model,mode,dimension){
  const questions=websiteQuestions(prompt);
  const _facts=extractPromptFacts(prompt);const answers={};if(_facts.businessName)answers.businessName=_facts.businessName;if(_facts.city)answers.location=_facts.city;
+ // .26 confirm card: naam pakka na ho (mila nahi/chhota) toh pehle confirm, galat naam build me ghuse hi nahi
+ if(!_facts.businessName||_facts.businessName.length<3)questions.unshift({key:"businessName",q:"Business ka naam kya rakhein?",options:[],input:"Naam likho — jaise Saffron & Smoke"});
  if(!questions.length){runBuildPrompt(prompt,{model,mode,dimension,answers});return}
  let qi=0;
  const askNext=()=>{
@@ -2588,7 +2590,7 @@ window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 // Clean project/job titles: internal prompt prefixes (user instructions,
 // workspace instructions, Build request:) must never leak into the UI.
 function cleanProjectTitle(raw,businessName){
- businessName=String(businessName||"").replace(/^\s*(?:(?:business|shop|brand)?\s*(?:name|naam)\s+)?(?:must be|should be|will be|is|hai)\s+/i,"").replace(/\s+(?:everywhere|har\s+jagah|sab\s+jagah|only|exactly)\b.*$/i,"").trim();
+ businessName=String(businessName||"").replace(/^\s*(?:(?:business|shop|brand)?\s*(?:name|naam)\s+)?(?:must be|should be|will be|is|hai)\s+/i,"").replace(/\s+(?:everywhere|har\s+jagah|sab\s+jagah|only|exactly|must be|should be|will be)\b.*$/i,"").replace(/\s+(?:must|should|will|be|is|hai|naam|name)\s*$/i,"").trim();
  const _genericBn=!businessName||/^new project$/i.test(businessName)||/^[a-z]+ website$/i.test(businessName)||(typeof isStyleOnlyName==="function"&&isStyleOnlyName(businessName));
  if(!_genericBn)return businessName.slice(0,60);
  let t=String(raw||"").replace(/\s+/g," ").trim();
@@ -3236,7 +3238,7 @@ function shortMsg(m){m=sanitizeUserText(String(m==null?"":m).trim(),"Kuch gadbad
  for(const[r,v]of R)if(r.test(m))return v;
  const w=m.replace(/[.…]+$/,"").split(/\s+/).filter(Boolean);
  return w.slice(0,2).join(" ").replace(/[—–:;,]+$/,"")}
-window.__shortMsg=shortMsg;let tt;function toast(m){const t=$("#toast");t.textContent=shortMsg(m);t.title=String(m||"");t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3500)}window.KRISHN_CLEAR_TOASTS=()=>{document.querySelectorAll(".toast.show").forEach(x=>x.classList.remove("show"))};
+window.__shortMsg=shortMsg;const _tq=[];let _tid=0;function toast(m){const t=$("#toast");const id=++_tid;_tq.push({id,text:shortMsg(m)});while(_tq.length>3)_tq.shift();t.style.pointerEvents="none";t.textContent=_tq[_tq.length-1].text;t.title=String(m||"");t.classList.remove("show");void t.offsetWidth;t.classList.add("show");setTimeout(()=>{const i=_tq.findIndex(x=>x.id===id);if(i>=0)_tq.splice(i,1);if(!_tq.length)t.classList.remove("show");else t.textContent=_tq[_tq.length-1].text},2600)}window.KRISHN_CLEAR_TOASTS=()=>{_tq.length=0;document.querySelectorAll(".toast.show").forEach(x=>x.classList.remove("show"))};
 $("#cwp").onclick=()=>{if(window.KRISHN_OPEN_PROJECT&&window.KRISHN_OPEN_PROJECT())return;const _building=(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).some(j=>j.chatId===currentChatId&&["queued","running"].includes(j.status));toast(_building?"Build chal raha hai — ready hote hi preview yahin khulega, purana project nahi dikhega":"Is chat ka project abhi ready nahi hai — build complete hote hi preview yahin khulega")};
 // connectors screen
 const CN=[["Code & hosting",[["GitHub","G","#24292f","Browse repositories, inspect code, review issues and track pull requests.","","github","github","Code & hosting"],["Netlify","N","#00ad9f","Publish sites, review deploy previews, manage domains and inspect build status.","","netlify","netlify","Code & hosting"],["Cloudflare","C","#f38020","Manage DNS, domains, edge services and website security settings.","","cloudflare","cloudflare","Code & hosting"],["Namecheap","N","#de3723","Manage domains, renewals, DNS records and domain settings.","","namecheap","namecheap","Code & hosting"],["Hostinger","H","#673de6","Manage websites, hosting services, domains and server settings.","","hostinger","hostinger","Code & hosting"]]],
@@ -3709,7 +3711,7 @@ const XI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 
 // toast that sits above every v2 layer
 const tz=E("div","toast");tz.id="toast2";tz.setAttribute("role","status");tz.style.zIndex=95;app.appendChild(tz);
-let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),3500)}
+let tt2;function note(m){tz.textContent=(window.__shortMsg||shortMsg)(m);tz.classList.remove("show");void tz.offsetWidth;tz.classList.add("show");tz.dataset.exp=String(Date.now()+2600);clearTimeout(tt2);tt2=setTimeout(()=>tz.classList.remove("show"),2600)}
 function copy(t,m){const fb=()=>{const a=E("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");note(m||"Copied")}catch(e){note("Couldn't copy")}a.remove()};try{navigator.clipboard.writeText(t).then(()=>note(m||"Copied"),fb)}catch(e){fb()}}
 function openLink(url,label){if(!url){note((label||"This link")+" coming soon");return}note("Opening link");const w=window.open(url,"_blank","noopener");if(!w)location.href=url}
 function download(name,text,type){const a=E("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();note("Download started: "+name);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -4290,7 +4292,7 @@ const savePR=()=>{PR.sort((x,y)=>(((y&&y.ts)||0)-((x&&x.ts)||0)));PR.forEach(p=>
  const _budget=()=>{let used=0;return PR.map(p=>{const s={...p,secv:undefined,hasHtml:!!p.generatedHtml||!!p.hasHtml,hasVideo:!!p.videoSpec||!!p.hasVideo,htmlBytes:p.generatedHtml?p.generatedHtml.length:(p.htmlBytes||0),pipeline:undefined,brief:undefined,hist:(p.hist||[]).slice(0,3).map(h=>({...h,html:undefined}))};const h=p.generatedHtml||"";if(h&&used+h.length<=1800000){s.generatedHtml=h;used+=h.length}else s.generatedHtml=undefined;return s})};
  st("pr",_budget());if(!_verify()){st("pr",slim(false));if(!_verify()){st("pr",slim(false).slice(0,200))}}};
 // Repair titles saved by older builds that leaked internal prefixes.
-try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:|must be|should be|name must)/i.test(p.name.trim())||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42||/^new project$/i.test(p.name.trim())||/^[a-z]+ website$/i.test(p.name.trim())||(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(p.name)))){const _tb=p.generatedHtml?((p.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";let _chatSrc="";try{const _ch=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]").find(c=>c.id===p.chatId);if(_ch){const _u=safeArr(_ch.messages).find(m=>m.role==="user");_chatSrc=(_u&&_u.content)||_ch.title||""}}catch(e){}
+try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:|must be|should be|name must)/i.test(p.name.trim())||/\b(must be|should be|everywhere)\b/i.test(p.name)||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42||/^new project$/i.test(p.name.trim())||/^[a-z]+ website$/i.test(p.name.trim())||(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(p.name)))){const _tb=p.generatedHtml?((p.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";let _chatSrc="";try{const _ch=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]").find(c=>c.id===p.chatId);if(_ch){const _u=safeArr(_ch.messages).find(m=>m.role==="user");_chatSrc=(_u&&_u.content)||_ch.title||""}}catch(e){}
 const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.prompt||_chatSrc||p.name,p.brief?.businessData?.businessName||p.brief?.businessName||(p.businessName&&!/^[a-z]+ website$/i.test(p.businessName)?p.businessName:"")||_tb):p.name;if(clean&&clean!==p.name&&!/^new project$/i.test(clean)){p.name=clean;p.businessName=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
@@ -4782,7 +4784,7 @@ window.KRISHN_DEDUPE_BY=dedupeBy;
 const cardH=(o,tpl)=>{
  const jobLabel=!tpl&&window.KRISHN_JOB_LABEL_FOR?window.KRISHN_JOB_LABEL_FOR({projectId:o.serverProjectId||o.id}):"";
  const ready=!!(o.generatedHtml||o.videoSpec); // .17: Ready sirf asli delivered html/video par — status/delivered flag akela jhootha Ready deta tha
- const readyBadge=ready||!!o.hasHtml||!!o.hasVideo||(o.status==="ready"&&!!(o.serverProjectId||o.htmlBytes>0)); // .20: server-delivered project (html localStorage se slim) bhi Ready — status akela nahi, server id/htmlBytes lazmi
+ const readyBadge=ready||!!o.hasHtml||!!o.hasVideo||(o.status==="ready"&&!!(o.serverProjectId||o.htmlBytes>0)); // .26 Venice: Ready sirf ready+preview saboot par
  const _titleBrand=o.generatedHtml?((o.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.prompt||o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName||(_titleBrand&&!(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(_titleBrand))?_titleBrand:"")):(o.name||"Project"));
  const status=tpl?"Template":readyBadge?("Ready · "+(o.buildMode||"Website")):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
