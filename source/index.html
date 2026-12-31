@@ -1747,7 +1747,7 @@ function extractPromptFacts(prompt){
  let t=String(prompt||"").replace(/\s+/g," ").trim();
  const at=t.toLowerCase().lastIndexOf("build request:");if(at>=0)t=t.slice(at+"build request:".length).trim();
  t=t.split(/DESIGN\.md/i)[0].trim();
- const stop=new Set(["the","a","an","ek","meri","mera","mere","my","website","site","web","build","make","create","new","nayi","naya","premium","best","modern","online","please","mujhe","chahiye","ke","ki","ka","for","in","at","and","aur","with","design","landing","page","home","sundar","achhi","accha","hai","hoga","is","naam","name","dukaan","wala","wali","liye","bhi","bahut","saare","si","se","toh","jo","jisme","isme","usme","kar","karke","do","dijiye","banani","banana","ekdum","acchi","achha","warm","dark","light","bold","energetic","soft","fresh","pastel","fine","dining","royal","classic","elegant","luxury","bright","clean","minimal","cozy","cosy","vibrant","colourful","colorful","theme","style","look","restaurant","gym","florist","salon","cafe","dhaba","shop","store","studio","boutique","clinic","hotel","bakery","spa","flower","flowers"]);
+ const stop=new Set(["the","a","an","ek","meri","mera","mere","my","website","site","web","build","make","create","new","nayi","naya","premium","best","modern","online","please","mujhe","chahiye","ke","ki","ka","for","in","at","and","aur","with","design","landing","page","home","sundar","achhi","accha","hai","hoga","is","naam","name","must","should","be","title","dukaan","wala","wali","liye","bhi","bahut","saare","si","se","toh","jo","jisme","isme","usme","kar","karke","do","dijiye","banani","banana","ekdum","acchi","achha","warm","dark","light","bold","energetic","soft","fresh","pastel","fine","dining","royal","classic","elegant","luxury","bright","clean","minimal","cozy","cosy","vibrant","colourful","colorful","theme","style","look","restaurant","gym","florist","salon","cafe","dhaba","shop","store","studio","boutique","clinic","hotel","bakery","spa","flower","flowers"]);
  const citySet=new Set(KRISHN_CITIES.map(c=>c.toLowerCase()));
  const tidy=x=>String(x||"").replace(/^[\s"'“”‘’]+|[\s"'“”‘’.,;:]+$/g,"").replace(/\s+/g," ").trim();
  const validBrand=x=>{x=tidy(String(x||"").replace(/\s+(?:—|–|-|\||:)\s+(?:warm|dark|light|bold|energetic|soft|fresh|pastel|premium|modern|fine|dining|restaurant|gym|florist|salon|cafe|website|site|banao)\b.*$/i,""));if(!x||x.length<2||x.length>48)return "";const w=x.split(" ");if(w.length>5)return "";if(stop.has(w[0].toLowerCase()))return "";if(w.every(v=>stop.has(v.toLowerCase())))return "";if(citySet.has(x.toLowerCase()))return "";if(/\b(banao|banado|chahiye|ke liye)\b/i.test(x))return "";return x};
@@ -1756,7 +1756,7 @@ function extractPromptFacts(prompt){
  const beforeNaam=t.match(/([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4})\s+(?:ka\s+)?naam\s+hai\b/);
  if(beforeNaam)businessName=validBrand(stripStop(beforeNaam[1]));
  if(!businessName){
-  const named=t.match(/(?:naam|name)\s*(?:hai|is|:|=)?\s+["“']?([A-Za-z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Za-z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:hai|hoga|rakho|rakhna|ke liye|ki website|ka website|website|site|in|mein|me)\b)/i)
+  const named=t.match(/(?:naam|name)\s*(?:must be|should be|will be|hai|is|:|=)?\s+["“']?([A-Za-z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Za-z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:hai|hoga|rakho|rakhna|ke liye|ki website|ka website|website|site|in|mein|me)\b)/i)
    ||t.match(/\b(?:called|named)\s+["“']?([A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:&|[A-Z][A-Za-z0-9&'’.-]*)){0,4}?)(?=$|["”']|[,.;]|\s+(?:in|mein|me|website|site)\b)/);
   if(named)businessName=validBrand(named[1]);
  }
@@ -2585,10 +2585,11 @@ window.KRISHN_JOB_STAGE_LABEL=jobStageLabel;
 // Clean project/job titles: internal prompt prefixes (user instructions,
 // workspace instructions, Build request:) must never leak into the UI.
 function cleanProjectTitle(raw,businessName){
+ businessName=String(businessName||"").replace(/^\s*(?:(?:business|shop|brand)?\s*(?:name|naam)\s+)?(?:must be|should be|will be|is|hai)\s+/i,"").trim();
  if(businessName&&String(businessName).trim()&&!/^new project$/i.test(String(businessName).trim())&&!(typeof isStyleOnlyName==="function"&&isStyleOnlyName(businessName)))return String(businessName).trim().slice(0,60);
  let t=String(raw||"").replace(/\s+/g," ").trim();
  const at=t.toLowerCase().lastIndexOf("build request:");if(at>=0)t=t.slice(at+"build request:".length).trim();
- t=t.replace(/^(user instructions|workspace instructions|remembered about the user|skill "[^"]*")\s*:\s*/i,"");
+ t=t.replace(/^(user instructions|workspace instructions|remembered about the user|skill "[^"]*")\s*:\s*/i,"");t=t.replace(/^(?:(?:business|shop|brand)\s+)?(?:name|naam)\s+(?:must be|should be|will be|is|hai)\s+/i,"").replace(/^(?:must be|should be|will be)\s+/i,"");
  t=t.split(/DESIGN\.md/i)[0].trim();
  const facts=typeof extractPromptFacts==="function"?extractPromptFacts(t):{businessName:""};
  if(facts.businessName)return facts.businessName.slice(0,60);
@@ -4281,7 +4282,7 @@ const savePR=()=>{PR.forEach(p=>{if(p){p.hasHtml=!!p.generatedHtml||!!(p.hasHtml
  const _verify=()=>{try{const saved=JSON.parse(localStorage.getItem(window.KRISHN_LS("v2"))||"{}");return Array.isArray(saved.pr)&&saved.pr.length===PR.length&&saved.pr.every((p,i)=>p.id===PR[i].id&&!!p.hasHtml===!!PR[i].hasHtml)}catch(e){return false}};
  st("pr",slim(true));if(!_verify()){st("pr",slim(false));if(!_verify()){const keep=PR.slice(0,30);st("pr",slim(false).slice(0,30))}}};
 // Repair titles saved by older builds that leaked internal prefixes.
-try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:)/i.test(p.name.trim())||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42||/^new project$/i.test(p.name.trim())||(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(p.name)))){const _tb=p.generatedHtml?((p.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.prompt||p.name,p.brief?.businessData?.businessName||p.brief?.businessName||p.businessName||_tb):p.name;if(clean&&clean!==p.name&&!/^new project$/i.test(clean)){p.name=clean;p.businessName=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
+try{let _fixed=false;PR.forEach(p=>{if(p&&typeof p.name==="string"&&(/^(user instructions|workspace instructions|build request:|must be|should be|name must)/i.test(p.name.trim())||/\b(banaia|banao|web bana|ke liye)\b/i.test(p.name)||p.name.trim().length>42||/^new project$/i.test(p.name.trim())||(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(p.name)))){const _tb=p.generatedHtml?((p.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";const clean=window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(p.prompt||p.name,p.brief?.businessData?.businessName||p.brief?.businessName||p.businessName||_tb):p.name;if(clean&&clean!==p.name&&!/^new project$/i.test(clean)){p.name=clean;p.businessName=clean;_fixed=true}}});if(_fixed)savePR()}catch(e){}
 let cur=null;Object.defineProperty(window,"KRISHN_CURRENT_PROJECT",{get:()=>cur});
 const P=()=>cur||PR[0];
 const touch=p=>{p.ts=Date.now();p.sub="Edited just now";savePR()};
@@ -4773,14 +4774,14 @@ const cardH=(o,tpl)=>{
  const readyBadge=ready||!!o.hasHtml||!!o.hasVideo||(o.status==="ready"&&!!(o.serverProjectId||o.htmlBytes>0)); // .20: server-delivered project (html localStorage se slim) bhi Ready — status akela nahi, server id/htmlBytes lazmi
  const _titleBrand=o.generatedHtml?((o.generatedHtml.match(/<title[^>]*>([^<|—-]+)/i)||[])[1]||"").trim().replace(/&amp;/g,"&"):"";
  const nm=tpl?(o.name||"Template"):(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(o.prompt||o.name,o.brief?.businessData?.businessName||o.brief?.businessName||o.businessName||(_titleBrand&&!(window.KRISHN_IS_STYLE_NAME&&window.KRISHN_IS_STYLE_NAME(_titleBrand))?_titleBrand:"")):(o.name||"Project"));
- const status=tpl?"Template":readyBadge?"Ready · "+(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
- const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":readyBadge?"Ready":(o.buildMode||"Website");
+ const status=tpl?"Template":readyBadge?(o.buildMode||"Website"):/nahi bana|failed/i.test(jobLabel)?"Failed · "+(o.buildMode||"Website"):jobLabel?jobLabel:"Draft · "+(o.buildMode||"Website");
+ const thumbLabel=tpl?"Template":/nahi bana|failed/i.test(jobLabel)?"Failed":/ban rah[ai]|line mein|building/i.test(jobLabel)?"Building":readyBadge?(o.buildMode||"Website"):(o.buildMode||"Website");
  return `<div class="lcard" data-${tpl?"tpl":"id"}="${o.id}"><div class="th" style="${thumbStyle(nm)}">${readyBadge&&!tpl?'<span class="readyb">Ready</span>':""}${thumbH(nm,thumbLabel)}${o.pin?`<span class="pinb"${readyBadge&&!tpl?' style="left:72px"':""}>${sv("pin")}</span>`:""}<button class="dots" aria-label="Menu">${sv("dots")}</button></div><b title="${esc(nm)}">${esc(nm)}</b><small>${esc(status)}${o.folder?" · "+esc(o.folder):""}</small></div>`};
 window.KRISHN_CARD_H=cardH;
 paintLB=function(){const lgEl=$("#lg"),lc=$("#lc");if(window.KRISHN_SYNC_STOP_BUTTON)window.KRISHN_SYNC_STOP_BUTTON();document.querySelectorAll(".lt button").forEach(b=>b.classList.toggle("on",b.dataset.t===lt));fl.hidden=lt!=="p";fl.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f===flt));
  if(lt==="c"){let chats=[];try{chats=JSON.parse(localStorage.getItem(window.KRISHN_LS("krishn-chats"))||"[]")}catch(e){}
   chats=dedupeBy(safeArr(chats).filter(c=>c&&c.id),c=>c.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const jobRows=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>(j.status==="failed"||(!j.delivered&&["queued","running","done"].includes(j.status)))&&!chats.some(c=>c.id===j.chatId));
+  const _chatTitles=new Set(chats.map(c=>String(c.title||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()));const jobRows=dedupeJobs(window.KRISHN_JOB_RECORDS?window.KRISHN_JOB_RECORDS():[]).filter(j=>(j.status==="failed"||(!j.delivered&&["queued","running","done"].includes(j.status)))&&!chats.some(c=>c.id===j.chatId)&&!(j.status==="done"&&_chatTitles.has(String(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):j.prompt||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim())));
   const jobRowH=j=>`<button class="chat-row" data-job="${j.jobId}"><span class="chat-av">K</span><span><b>${esc(window.KRISHN_CLEAN_TITLE?window.KRISHN_CLEAN_TITLE(j.prompt):(j.prompt||"Build").slice(0,48))}</b><small>${esc(window.KRISHN_JOB_STAGE_LABEL?window.KRISHN_JOB_STAGE_LABEL(j):"Website ban rahi hai…")}</small></span><time></time></button>`;
   const buildingRows=jobRows.filter(j=>j.status!=="failed"),failedRows=jobRows.filter(j=>j.status==="failed");
   lgEl.innerHTML=safeJoin(buildingRows.map(jobRowH),"")
